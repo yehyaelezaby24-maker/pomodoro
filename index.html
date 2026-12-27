@@ -624,7 +624,7 @@ $('zen').onclick=()=>zen(!document.body.classList.contains('zen'));
 addEventListener('keydown',e=>{if(e.key==='Escape')zen(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)zen(false)});
 addEventListener('hashchange',()=>zen(false));
-const KEYS=['pomo3','pomoNotes2','pomoExam','pomoTask','pomoCity','pomoColor','pomoTheme','pomoSura','pomoQari'];
+const KEYS=['pomo3','pomoNotes2','pomoExam','pomoTask','pomoCity','pomoColor','pomoTheme','pomoSura','pomoQari','mudawen_notion_v3'];
 const backup=()=>JSON.stringify({app:'pomo',data:Object.fromEntries(KEYS.map(k=>[k,read(k)]).filter(x=>x[1]!==null))});
 $('bfile').hidden=/claude/.test(location.hostname);
 $('bsave').onclick=()=>{$('btext').value=backup();$('btext').select();toast('النسخة جاهزة، انسخها واحفظها')};
@@ -855,5 +855,6 @@ async function view(f){
 <script src="adhkar.js"></script>
 <script src="settings.js"></script><script src="up.js"></script>
 <script src="tour.js" defer></script>
+<script src="mudawen.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدوّن | Mudawen — النسخة النهائية (Production v4.0)</title>
+  <meta name="description" content="منصة الطالب الشاملة: ملاحظات بأسلوب Notion، أقسام للمواد والمحاضرات، حاسبة GPA، لوحة رسم، مكتبة ملفات ومحرر، وبطاقات مذاكرة نشطة." />
+  <meta name="theme-color" content="#2383e2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --bg-app: #ffffff;
+      --bg-sidebar: #f7f6f3;
+      --bg-surface: #f1f1ef;
+      --bg-hover: #efefef;
+      --bg-callout: #f1f5fb;
+      --border-callout: #2383e2;
+      --bg-code: #1e1e1e;
+      --text-code: #e4e4e7;
+      --text-primary: #37352f;
+      --text-secondary: #6b6860;
+      --text-muted: #9b9a97;
+      --border: #eae9e5;
+      --accent: #2383e2;
+      --accent-soft: #dbeafe;
+      --accent-text: #1d4ed8;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.16);
+      --editor-font-size: 15px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #191918;
+      --bg-sidebar: #20201e;
+      --bg-surface: #282825;
+      --bg-hover: #30302c;
+      --bg-callout: #1c2838;
+      --border-callout: #60a5fa;
+      --bg-code: #111110;
+      --text-code: #e4e4e7;
+      --text-primary: #eaeae6;
+      --text-secondary: #b4b4ac;
+      --text-muted: #84847c;
+      --border: #32322e;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.18);
+      --accent-text: #93c5fd;
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="sepia"] {
+      --bg-app: #faf4e8;
+      --bg-sidebar: #f2e8d5;
+      --bg-surface: #eadec8;
+      --bg-hover: #e1d2b8;
+      --bg-callout: #efe5cf;
+      --border-callout: #b45309;
+      --bg-code: #2c261f;
+      --text-code: #f5ede0;
+      --text-primary: #3b2f20;
+      --text-secondary: #68553d;
+      --text-muted: #937d60;
+      --border: #dfd1b8;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.14);
+      --accent-text: #92400e;
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.12);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.14);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.12);
+      --shadow-sm: 0 1px 2px rgba(59, 47, 32, 0.08);
+      --shadow-lg: 0 14px 36px rgba(59, 47, 32, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "IBM Plex Sans Arabic", "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-mono-code { font-family: "JetBrains Mono", monospace; }
+    .bg-app { background: var(--bg-app); }
+    .bg-sidebar { background: var(--bg-sidebar); }
+    .bg-surface { background: var(--bg-surface); }
+    .border-theme { border-color: var(--border); }
+    .text-primary { color: var(--text-primary); }
+    .text-secondary { color: var(--text-secondary); }
+    .text-muted { color: var(--text-muted); }
+    .accent-bg { background: var(--accent); color: #fff; }
+    .accent-soft { background: var(--accent-soft); color: var(--accent-text); }
+    .hover-surface:hover { background: var(--bg-hover); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    [contenteditable="true"]:focus { outline: none; }
+    [contenteditable="true"]:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .editor-text { font-size: var(--editor-font-size); }
+
+    .block-row:hover .block-controls,
+    .block-row:focus-within .block-controls { opacity: 1; }
+    .block-controls { opacity: 0; transition: opacity 0.15s ease; }
+    @media (max-width: 768px) { .block-controls { opacity: 0.75; } }
+
+    .callout-box {
+      background: var(--bg-callout);
+      border-right: 4px solid var(--border-callout);
+    }
+
+    .perspective-1000 { perspective: 1000px; }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      border-radius: 1.25rem;
+      border: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-back {
+      transform: rotateY(180deg);
+      background: var(--bg-callout);
+      border-color: var(--border-callout);
+    }
+
+    .menu-shadow {
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-app);
+    }
+
+    .dropzone-active {
+      border-color: var(--accent) !important;
+      background: var(--accent-soft) !important;
+    }
+
+    @media print {
+      aside, header, .no-print, .block-controls { display: none !important; }
+      main { overflow: visible !important; height: auto !important; padding: 0 !important; }
+      body { overflow: visible !important; background: #fff !important; color: #000 !important; }
+    }
+
+    .notion-card {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .notion-card:hover {
+      background: var(--bg-sidebar);
+      border-color: var(--text-muted);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .notion-cover {
+      height: 112px;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .notion-cover { height: 84px; }
+    }
+  </style>
+</head>
+<body class="overflow-hidden">
+  <div id="app" class="flex h-screen w-screen overflow-hidden relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-72 shrink-0 bg-sidebar border-l border-theme flex flex-col h-full z-40 fixed md:static right-0 top-0 transition-transform duration-200 translate-x-full md:translate-x-0">
+      <!-- Brand -->
+      <div class="px-4 py-3 border-b border-theme flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg accent-bg flex items-center justify-center shrink-0 font-bold text-sm shadow-sm">م</div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm leading-tight truncate flex items-center gap-1.5">
+              مدوّن <span class="px-1.5 py-0.2 rounded text-[10px] accent-soft font-mono-code">v4.0</span>
+            </div>
+            <div class="text-[11px] text-muted truncate">النسخة النهائية • +62 ميزة</div>
+          </div>
+        </div>
+        <button id="closeSidebarMobile" class="md:hidden p-1.5 rounded-lg hover-surface text-secondary" title="إغلاق">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Search Trigger -->
+      <div class="px-3 pt-2.5 space-y-1.5">
+        <button id="openSearchBtn" class="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-surface hover-surface text-secondary text-xs border border-theme transition">
+          <span class="flex items-center gap-2">
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            <span>بحث شامل...</span>
+          </span>
+          <kbd class="px-1.5 py-0.5 rounded bg-app border border-theme text-[10px] font-mono-code text-muted" dir="ltr">⌘K</kbd>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <div class="flex-1 overflow-y-auto px-3 py-2.5 space-y-4">
+        <!-- Core Modules -->
+        <div class="space-y-0.5">
+          <button data-nav-view="welcome" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover-surface">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>ابدأ هنا (دليل سريع)</span>
+          </button>
+          <button data-nav-view="dashboard" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover-surface">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>لوحة التحكم والمهام</span>
+          </button>
+          <button data-nav-view="courses" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover-surface">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="book-marked" class="w-4 h-4"></i>
+              <span>المواد المسجلة</span>
+            </span>
+            <span id="navCoursesCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-surface text-muted">0</span>
+          </button>
+          <button data-nav-view="gpa" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover-surface">
+            <i data-lucide="calculator" class="w-4 h-4"></i>
+            <span>حاسبة الـ GPA والمعدل</span>
+          </button>
+          <button data-nav-view="files" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover-surface">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>مكتبة الملفات والمحرر</span>
+            </span>
+            <span id="navFilesCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-surface text-muted">0</span>
+          </button>
+          <button data-nav-view="schedule" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover-surface">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <span>الجدول الأسبوعي والغياب</span>
+          </button>
+          <button data-nav-view="flashcardsHub" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition hover-surface">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              <span>بنك بطاقات المذاكرة</span>
+            </span>
+            <span id="navCardsCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-surface text-muted">0</span>
+          </button>
+        </div>
+
+        <!-- Pinned Pages -->
+        <div id="pinnedSection" class="space-y-1 hidden">
+          <div class="px-2 text-[10px] font-bold text-muted flex items-center gap-1">
+            <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>
+            <span>المفضلة المثبتة</span>
+          </div>
+          <div id="pinnedNavContainer" class="space-y-0.5"></div>
+        </div>
+
+        <!-- Courses & Notes Tree -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between px-2">
+            <span class="text-[10px] font-bold text-muted">ملاحظات المواد</span>
+            <button id="openTemplateModalBtn" class="text-[10px] accent-soft px-1.5 py-0.5 rounded font-medium hover:opacity-80">+ قالب</button>
+          </div>
+          <div id="coursesNavContainer" class="space-y-3 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-2.5 border-t border-theme space-y-2">
+        <div class="flex items-center justify-between gap-1.5">
+          <button id="openFeaturesBtn" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg accent-soft text-[11px] font-semibold hover:opacity-90 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>دليل 62 ميزة</span>
+          </button>
+          <button id="openBackupBtn" class="px-2 py-1.5 rounded-lg bg-surface hover-surface border border-theme text-[11px] font-medium text-secondary flex items-center gap-1" title="نسخة احتياطية واستيراد">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="openClearAllBtn" class="px-2 py-1.5 rounded-lg border border-transparent text-[11px] font-medium flex items-center gap-1 hover:opacity-85 transition" style="background: var(--danger-soft); color: var(--danger);" title="مسح كل البيانات والبدء من الصفر">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between px-2.5 py-1 rounded-lg text-[10px]" style="background: var(--success-soft); color: var(--success);">
+          <span class="flex items-center gap-1.5 font-medium">
+            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-current"></span>
+            <span id="syncStatusText">محفوظ محلياً • Offline-First</span>
+          </span>
+          <i data-lucide="shield-check" class="w-3 h-3"></i>
+        </div>
+
+        <div class="flex items-center justify-between gap-1 bg-surface p-0.5 rounded-lg border border-theme">
+          <button data-theme-btn="light" class="flex-1 flex items-center justify-center gap-1 py-1 rounded-md text-[11px] font-medium transition">
+            <i data-lucide="sun" class="w-3 h-3"></i><span>فاتح</span>
+          </button>
+          <button data-theme-btn="sepia" class="flex-1 flex items-center justify-center gap-1 py-1 rounded-md text-[11px] font-medium transition">
+            <i data-lucide="book-open" class="w-3 h-3"></i><span>ورقي</span>
+          </button>
+          <button data-theme-btn="dark" class="flex-1 flex items-center justify-center gap-1 py-1 rounded-md text-[11px] font-medium transition">
+            <i data-lucide="moon" class="w-3 h-3"></i><span>داكن</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0 h-full bg-app">
+
+      <!-- Top Bar -->
+      <header class="h-14 shrink-0 border-b border-theme px-3 sm:px-4 flex items-center justify-between gap-2 bg-app/95">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="toggleSidebarBtn" class="p-2 rounded-lg hover-surface text-secondary shrink-0" title="القائمة الجانبية">
+            <i data-lucide="panel-right" class="w-4 h-4"></i>
+          </button>
+          <div id="breadcrumb" class="flex items-center gap-1.5 text-xs sm:text-sm truncate"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Ambient Rain Noise -->
+          <button id="ambientBtn" class="hidden md:flex p-2 rounded-lg hover-surface text-secondary border border-transparent hover:border-theme transition" title="صوت تركيز هادئ (مطر)">
+            <i data-lucide="cloud-rain" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Pomodoro Widget -->
+          <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-surface border border-theme text-xs">
+            <button id="pomodoroToggleBtn" class="flex items-center gap-1 font-medium hover:opacity-80" title="تشغيل/إيقاف Pomodoro">
+              <i id="pomodoroIcon" data-lucide="play" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+              <span id="pomodoroDisplay" class="font-mono-code font-semibold" dir="ltr">25:00</span>
+            </button>
+            <button id="pomodoroModeBtn" class="text-[10px] px-1.5 py-0.5 rounded bg-app border border-theme text-muted hover:text-primary" title="تغيير مدة الجلسة">25د</button>
+            <button id="pomodoroResetBtn" class="text-muted hover:text-primary p-0.5" title="إعادة ضبط">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <!-- Editor / Study Switcher (shown on page view) -->
+          <div id="modeSwitcher" class="flex items-center bg-surface border border-theme rounded-lg p-0.5 hidden">
+            <button data-mode="editor" class="px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span class="hidden md:inline">المحرر</span>
+            </button>
+            <button data-mode="study" class="px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 transition">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span class="hidden md:inline">البطاقات</span>
+            </button>
+          </div>
+
+          <!-- Page Actions -->
+          <div id="pageHeaderActions" class="flex items-center gap-1 hidden">
+            <button id="undoBtn" class="p-1.5 rounded-lg hover-surface text-secondary" title="تراجع (Undo)">
+              <i data-lucide="undo-2" class="w-4 h-4"></i>
+            </button>
+            <button id="fontSizeBtn" class="p-1.5 rounded-lg hover-surface text-secondary text-xs font-bold" title="تغيير حجم الخط">A±</button>
+            <button id="zenModeBtn" class="hidden sm:flex p-1.5 rounded-lg hover-surface text-secondary" title="وضع التركيز الكامل">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
+            <button id="exportBtn" class="p-1.5 rounded-lg hover-surface text-secondary" title="تصدير Markdown / PDF">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main id="mainContent" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
+        <div id="viewContainer" class="max-w-4xl mx-auto pb-28"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slash Menu -->
+  <div id="slashMenu" class="fixed z-50 w-64 rounded-xl menu-shadow p-1.5 hidden">
+    <div class="px-2.5 py-1 text-[11px] font-semibold text-muted flex items-center justify-between">
+      <span>أضف كتلة جديدة</span>
+      <span class="font-mono-code text-[10px]">/</span>
+    </div>
+    <div id="slashMenuItems" class="space-y-0.5 max-h-72 overflow-y-auto"></div>
+  </div>
+
+  <!-- Search Modal (Cmd+K) -->
+  <div id="searchModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] hidden items-start justify-center pt-16 px-4">
+    <div class="w-full max-w-lg rounded-2xl menu-shadow overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-theme">
+        <i data-lucide="search" class="w-4 h-4 text-muted"></i>
+        <input id="searchInput" type="text" placeholder="ابحث في الملاحظات، المواد، الملفات، الأكواد..." class="w-full bg-transparent text-sm outline-none text-primary placeholder:text-muted" />
+        <button id="closeSearchBtn" class="text-xs px-2 py-0.5 rounded bg-surface text-muted border border-theme">ESC</button>
+      </div>
+      <div id="searchResults" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Template Modal -->
+  <div id="templateModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] hidden items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl menu-shadow overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
+        <div class="font-bold text-sm">إنشاء صفحة من قالب جاهز</div>
+        <button data-close-modal="templateModal" class="p-1 rounded-lg hover-surface text-secondary"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-secondary mb-1">اختر المادة</label>
+          <select id="templateCourseSelect" class="w-full bg-surface border border-theme rounded-lg px-3 py-2 text-xs text-primary outline-none"></select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button data-pick-template="lecture" class="p-3 rounded-xl border border-theme bg-sidebar hover-surface text-right transition">
+            <div class="text-lg mb-1">🎓</div>
+            <div class="text-xs font-bold text-primary">ملخص محاضرة</div>
+            <div class="text-[11px] text-muted">أهداف + نقاط + سؤال مراجعة + مهام</div>
+          </button>
+          <button data-pick-template="exam" class="p-3 rounded-xl border border-theme bg-sidebar hover-surface text-right transition">
+            <div class="text-lg mb-1">🔥</div>
+            <div class="text-xs font-bold text-primary">مراجعة امتحان</div>
+            <div class="text-[11px] text-muted">قوانين + 3 بطاقات + تشيك ليست</div>
+          </button>
+          <button data-pick-template="lab" class="p-3 rounded-xl border border-theme bg-sidebar hover-surface text-right transition">
+            <div class="text-lg mb-1">🧪</div>
+            <div class="text-xs font-bold text-primary">تقرير معمل / عملي</div>
+            <div class="text-[11px] text-muted">خطوات + كود/معادلة + جدول نتائج</div>
+          </button>
+          <button data-pick-template="blank" class="p-3 rounded-xl border border-theme bg-sidebar hover-surface text-right transition">
+            <div class="text-lg mb-1">📄</div>
+            <div class="text-xs font-bold text-primary">صفحة فارغة</div>
+            <div class="text-[11px] text-muted">ابدأ الكتابة بحرية</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] hidden items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl menu-shadow overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="file-code-2" class="w-4 h-4" style="color: var(--accent);"></i>
+          <span>تصدير الصفحة (Markdown / PDF)</span>
+        </div>
+        <button data-close-modal="exportModal" class="p-1 rounded-lg hover-surface text-secondary"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <textarea id="exportTextarea" readonly dir="auto" class="w-full h-64 p-3 rounded-xl bg-surface border border-theme font-mono-code text-xs leading-relaxed outline-none resize-none text-primary"></textarea>
+      </div>
+      <div class="px-4 py-3 border-t border-theme flex flex-wrap items-center justify-between gap-2 bg-sidebar">
+        <button id="printPdfBtn" class="px-3.5 py-1.5 rounded-lg bg-app border border-theme hover-surface text-xs font-medium text-primary flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i><span>طباعة / PDF</span>
+        </button>
+        <button id="copyExportBtn" class="px-4 py-1.5 rounded-lg accent-bg text-xs font-medium flex items-center gap-1.5 hover:opacity-90">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>نسخ Markdown</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup JSON Modal -->
+  <div id="backupModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] hidden items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl menu-shadow overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4" style="color: var(--accent);"></i>
+          <span>النسخ الاحتياطي والاستيراد (JSON)</span>
+        </div>
+        <button data-close-modal="backupModal" class="p-1 rounded-lg hover-surface text-secondary"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-4">
+        <p class="text-xs text-secondary leading-relaxed">احفظ نسخة كاملة من كل ملاحظاتك وموادك وحسابات الـ GPA وجدولك وملفاتك النصية على جهازك كملف JSON واسترجعها في أي وقت.</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="downloadBackupBtn" class="flex-1 py-2.5 rounded-xl accent-bg text-xs font-semibold flex items-center justify-center gap-2 hover:opacity-90">
+            <i data-lucide="download" class="w-4 h-4"></i><span>تحميل نسخة احتياطية</span>
+          </button>
+          <label class="flex-1 py-2.5 rounded-xl bg-surface border border-theme hover-surface text-xs font-semibold text-primary flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i><span>استيراد نسخة JSON</span>
+            <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="resetDemoBtn" class="flex-1 py-2 rounded-xl bg-surface border border-theme hover-surface text-xs font-medium text-primary">
+            استعادة البيانات التجريبية
+          </button>
+          <button id="backupOpenClearBtn" class="flex-1 py-2 rounded-xl text-xs font-semibold hover:opacity-85" style="color: var(--danger); background: var(--danger-soft);">
+            مسح كل حاجة نهائياً
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 56 Features Directory Modal -->
+  <div id="featuresModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] hidden items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl menu-shadow overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4" style="color: var(--accent);"></i>
+          <span>دليل المميزات المفعلة في مدوّن v4.0 (62 ميزة)</span>
+        </div>
+        <button data-close-modal="featuresModal" class="p-1 rounded-lg hover-surface text-secondary"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-3 border-b border-theme bg-sidebar">
+        <input id="featuresFilterInput" type="text" placeholder="ابحث عن ميزة..." class="w-full bg-app border border-theme rounded-lg px-3 py-1.5 text-xs outline-none text-primary placeholder:text-muted" />
+      </div>
+      <div id="featuresListContainer" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- File Editor Modal -->
+  <div id="fileEditorModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-4xl rounded-2xl menu-shadow overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-theme bg-sidebar">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <i data-lucide="file-edit" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <input id="editFileNameInput" type="text" class="bg-app border border-theme rounded-lg px-2.5 py-1 text-xs font-semibold text-primary outline-none flex-1 min-w-0" />
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="saveFileEditsBtn" class="px-3.5 py-1.5 rounded-lg accent-bg text-xs font-semibold flex items-center gap-1 hover:opacity-90">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i><span>حفظ</span>
+          </button>
+          <button id="downloadEditedFileBtn" class="px-3 py-1.5 rounded-lg bg-app border border-theme hover-surface text-xs font-medium text-primary flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">تحميل</span>
+          </button>
+          <button data-close-modal="fileEditorModal" class="p-1.5 rounded-lg hover-surface text-secondary"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 border-b border-theme flex flex-wrap items-center gap-2 text-[11px] bg-app">
+        <span id="fileMetaBadge" class="px-2 py-0.5 rounded bg-surface text-secondary font-mono-code"></span>
+        <select id="editFileCourseSelect" class="bg-surface border border-theme rounded-md px-2 py-0.5 text-[11px] text-primary outline-none"></select>
+        <input id="editFileNoteInput" type="text" placeholder="ملاحظة أو وصف للملف..." class="flex-1 min-w-[160px] bg-surface border border-theme rounded-md px-2.5 py-0.5 text-[11px] text-primary outline-none" />
+      </div>
+
+      <div id="filePreviewBody" class="flex-1 overflow-y-auto p-4 bg-app min-h-[300px]"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Drawing / Sketch Modal -->
+  <div id="drawingModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-3xl rounded-2xl menu-shadow overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-theme bg-sidebar">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <i data-lucide="pen-tool" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+          <input id="drawTitleInput" type="text" value="رسم توضيحي للمحاضرة" placeholder="اسم الرسمة أو الصفحة..." class="bg-app border border-theme rounded-lg px-2.5 py-1 text-xs font-semibold text-primary outline-none flex-1 min-w-[140px]" />
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="saveDrawingBtn" class="px-3.5 py-1.5 rounded-lg accent-bg text-xs font-semibold flex items-center gap-1 hover:opacity-90">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i><span>حفظ الرسمة</span>
+          </button>
+          <button data-close-modal="drawingModal" class="p-1.5 rounded-lg hover-surface text-secondary"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="px-4 py-2 border-b border-theme flex flex-wrap items-center gap-2 bg-app text-xs">
+        <div class="flex items-center gap-1">
+          <button type="button" data-draw-color="#1f2328" class="w-6 h-6 rounded-full border-2 border-theme" style="background:#1f2328;" title="أسود"></button>
+          <button type="button" data-draw-color="#2563eb" class="w-6 h-6 rounded-full border-2 border-theme" style="background:#2563eb;" title="أزرق"></button>
+          <button type="button" data-draw-color="#dc2626" class="w-6 h-6 rounded-full border-2 border-theme" style="background:#dc2626;" title="أحمر"></button>
+          <button type="button" data-draw-color="#16a34a" class="w-6 h-6 rounded-full border-2 border-theme" style="background:#16a34a;" title="أخضر"></button>
+          <button type="button" data-draw-color="#d97706" class="w-6 h-6 rounded-full border-2 border-theme" style="background:#d97706;" title="برتقالي"></button>
+        </div>
+        <span class="h-4 w-px bg-gray-300/60 mx-1"></span>
+        <button type="button" id="drawEraserBtn" class="px-2.5 py-1 rounded-lg bg-surface border border-theme text-[11px] font-medium flex items-center gap-1">
+          <i data-lucide="eraser" class="w-3.5 h-3.5"></i><span>ممحاة</span>
+        </button>
+        <label class="flex items-center gap-1.5 text-[11px] text-secondary mr-1">
+          <span>السمك</span>
+          <input id="drawSizeInput" type="range" min="1" max="16" value="3" class="w-20" />
+        </label>
+        <button type="button" id="clearCanvasBtn" class="mr-auto px-2.5 py-1 rounded-lg text-[11px] font-medium" style="background: var(--danger-soft); color: var(--danger);">
+          مسح اللوحة
+        </button>
+      </div>
+
+      <div class="p-3 bg-surface overflow-auto flex justify-center items-center">
+        <canvas id="drawCanvas" width="760" height="420" class="bg-white rounded-xl border border-theme shadow-sm w-full max-w-[760px] touch-none cursor-crosshair"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All Confirmation Modal -->
+  <div id="clearAllModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl menu-shadow overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-theme">
+        <div class="font-bold text-sm flex items-center gap-2" style="color: var(--danger);">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+          <span>مسح كل البيانات؟</span>
+        </div>
+        <button data-close-modal="clearAllModal" class="p-1 rounded-lg hover-surface text-secondary"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-4">
+        <p class="text-xs text-secondary leading-relaxed">
+          الخطوة دي هتمسح كل <strong>المواد، المحاضرات، المهام، الملفات المرفوعة، الجدول الأسبوعي، وحسابات الـ GPA</strong> المحفوظة محلياً عشان تبدأ صفحة بيضاء جديدة تماماً.
+        </p>
+        <div class="flex flex-col gap-2">
+          <button id="confirmClearAllBtn" class="w-full py-2.5 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 hover:opacity-90 transition" style="background: var(--danger);">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>نعم، امسح كل حاجة وابدأ من الصفر</span>
+          </button>
+          <button id="clearRestoreDemoBtn" class="w-full py-2 rounded-xl bg-surface border border-theme hover-surface text-xs font-medium text-primary transition">
+            استعادة البيانات التجريبية بدل المسح
+          </button>
+          <button data-close-modal="clearAllModal" class="w-full py-2 rounded-xl text-xs font-medium text-muted hover:text-primary transition">
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input id="noteImageUploadInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-xl text-xs font-medium menu-shadow hidden items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" style="color: var(--success);"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mudawen_notion_v3';
+
+    const GRADE_SCALES = {
+      standard: [
+        { label: 'A / A+', points: 4.0 },
+        { label: 'B+', points: 3.5 },
+        { label: 'B', points: 3.0 },
+        { label: 'C+', points: 2.5 },
+        { label: 'C', points: 2.0 },
+        { label: 'D+', points: 1.5 },
+        { label: 'D', points: 1.0 },
+        { label: 'F', points: 0.0 }
+      ],
+      plusminus: [
+        { label: 'A+', points: 4.0 },
+        { label: 'A', points: 4.0 },
+        { label: 'A-', points: 3.7 },
+        { label: 'B+', points: 3.3 },
+        { label: 'B', points: 3.0 },
+        { label: 'B-', points: 2.7 },
+        { label: 'C+', points: 2.3 },
+        { label: 'C', points: 2.0 },
+        { label: 'C-', points: 1.7 },
+        { label: 'D+', points: 1.3 },
+        { label: 'D', points: 1.0 },
+        { label: 'F', points: 0.0 }
+      ]
+    };
+
+    const FEATURES_LIST = [
+      ['المحرر والكتابة', 'محرر كتل ذكي (Block-based Editor)'],
+      ['المحرر والكتابة', 'قائمة أوامر / السريعة لإدراج الكتل'],
+      ['المحرر والكتابة', 'تعديل العنوان والمحتوى لحظياً (Inline)'],
+      ['المحرر والكتابة', 'دعم كامل للعربي والإنجليزي (BiDi / RTL)'],
+      ['المحرر والكتابة', 'كتلة فقرة نصية'],
+      ['المحرر والكتابة', 'كتلة عنوان قسم رئيسي'],
+      ['المحرر والكتابة', 'كتلة قائمة مهام مع عداد إنجاز'],
+      ['المحرر والكتابة', 'كتلة سؤال/إجابة تتحول لبطاقة تلقائياً'],
+      ['المحرر والكتابة', 'كتلة ملاحظة مهمة (Callout)'],
+      ['المحرر والكتابة', 'كتلة كود برمجي LTR مع زر نسخ'],
+      ['المحرر والكتابة', 'كتلة معادلات وصيغ رياضية وكيميائية'],
+      ['المحرر والكتابة', 'كتلة اقتباس (Quote)'],
+      ['المحرر والكتابة', 'كتلة جدول قابل للتعديل'],
+      ['المحرر والكتابة', 'كتلة فاصل بصري (Divider)'],
+      ['المحرر والكتابة', 'إعادة ترتيب الكتل لأعلى وأسفل'],
+      ['المحرر والكتابة', 'حذف الكتل بنقرة واحدة'],
+      ['المحرر والكتابة', 'تراجع عن التعديلات (Undo)'],
+      ['المحرر والكتابة', 'التحكم في حجم الخط (صغير/عادي/كبير)'],
+      ['المحرر والكتابة', 'وضع التركيز الكامل (Zen Mode)'],
+      ['المحرر والكتابة', 'عداد الكلمات والأحرف ووقت القراءة'],
+      ['تنظيم الصفحات', 'تثبيت الصفحات في المفضلة (Pin/Star)'],
+      ['تنظيم الصفحات', 'قوالب جاهزة (محاضرة/امتحان/معمل/فارغة)'],
+      ['تنظيم الصفحات', 'تكرار أي صفحة (Duplicate Page)'],
+      ['تنظيم الصفحات', 'حذف الصفحات'],
+      ['تنظيم الصفحات', 'تغيير أيقونة الصفحة (Emoji)'],
+      ['تنظيم الصفحات', 'إضافة وحذف الوسوم (Tags)'],
+      ['المواد والامتحانات', 'إضافة مواد دراسية جديدة ببيانات كاملة'],
+      ['المواد والامتحانات', 'تعديل اسم وكود ودكتور وساعات وموعد امتحان المادة'],
+      ['المواد والامتحانات', 'حذف المادة وتحديث كل الشاشات تلقائياً'],
+      ['المواد والامتحانات', 'ألوان تمييز لكل مادة'],
+      ['المواد والامتحانات', 'عداد تنازلي لأقرب امتحان في اللوحة'],
+      ['المواد والامتحانات', 'إدارة المهام والتسليمات المرتبطة بالمواد'],
+      ['حاسبة الـ GPA', 'حاسبة المعدل الفصلي (Semester GPA)'],
+      ['حاسبة الـ GPA', 'حاسبة المعدل التراكمي (Cumulative GPA)'],
+      ['حاسبة الـ GPA', 'مخطط المعدل المستهدف (Target GPA)'],
+      ['حاسبة الـ GPA', 'تبديل سلم التقديرات (4.0 القياسي / +/-)'],
+      ['حاسبة الـ GPA', 'شريط ومؤشر بصري للأداء الأكاديمي'],
+      ['مكتبة الملفات', 'رفع ملفات بكل الأنواع (Upload Any File)'],
+      ['مكتبة الملفات', 'رفع بالسحب والإفلات (Drag & Drop)'],
+      ['مكتبة الملفات', 'تصفية الملفات حسب النوع وحسب المادة'],
+      ['مكتبة الملفات', 'معاينة الصور وPDF والصوت والفيديو مدمجة'],
+      ['مكتبة الملفات', 'محرر مباشر لملفات TXT/MD/Code/CSV/JSON/HTML'],
+      ['مكتبة الملفات', 'إعادة تسمية وإضافة ملاحظة لأي ملف'],
+      ['مكتبة الملفات', 'تحميل الملف المعدّل مباشرة على جهازك'],
+      ['مكتبة الملفات', 'حفظ التعديلات محلياً في المتصفح'],
+      ['المذاكرة والجدول', 'بطاقات المذاكرة النشطة بأنيميشن ثلاثي الأبعاد'],
+      ['المذاكرة والجدول', 'بنك البطاقات المجمع لكل المواد مع Shuffle'],
+      ['المذاكرة والجدول', 'تتبع البطاقات المتقنة والمراجعة'],
+      ['المذاكرة والجدول', 'الجدول الدراسي الأسبوعي (إضافة/حذف محاضرات)'],
+      ['المذاكرة والجدول', 'سجل الحضور والغياب مع تنبيه نسبة الخطر'],
+      ['المذاكرة والجدول', 'مؤقت Pomodoro (25د / 50د / 5د) + عداد الجلسات'],
+      ['المذاكرة والجدول', 'صوت مطر هادئ للتركيز بدون إنترنت (Web Audio)'],
+      ['عام وحفظ البيانات', 'بحث شامل فوري (⌘K / Ctrl+K)'],
+      ['عام وحفظ البيانات', '3 أوضاع إضاءة (فاتح / ورقي Sepia / داكن)'],
+      ['عام وحفظ البيانات', 'تصدير الصفحة كـ Markdown وطباعة PDF'],
+      ['عام وحفظ البيانات', 'نسخة احتياطية كاملة (Export/Import JSON)'],
+      ['نسخة الإنتاج (v4.0)', 'سيكشن مستقل لكل مادة مع محاضراتها وملفاتها'],
+      ['نسخة الإنتاج (v4.0)', 'لوحة رسم تفاعلية (Canvas) بالماوس واللمس داخل النوت والملفات'],
+      ['نسخة الإنتاج (v4.0)', 'إرفاق الصور ووصفها مباشرة داخل المحاضرات'],
+      ['نسخة الإنتاج (v4.0)', 'شريط تنسيق غني (Bold / Italic / Underline / تظليل)'],
+      ['نسخة الإنتاج (v4.0)', 'روابط المحاضرات المرتبطة تلقائياً (Backlinks)'],
+      ['نسخة الإنتاج (v4.0)', 'تحليل التقدم والحضور حسب المادة في لوحة التحكم']
+    ];
+
+    const DEFAULT_STATE = {
+      theme: (window.parent !== window && parent.document.documentElement.getAttribute('data-theme')) || 'light',
+      fontSize: 15, // 13 | 15 | 18
+      activeView: 'welcome', // welcome | dashboard | courses | gpa | files | schedule | flashcardsHub | page
+      activePageId: 'p-cs-1',
+      activeCourseId: 'c-cs',
+      mode: 'editor', // editor | study
+      pomoSessions: 2,
+      scratchpad: 'فكرة سريعة: اسأل المعيد عن الفرق بين AVL و Red-Black Tree يوم الثلاثاء.',
+      gpaConfig: {
+        scale: 'standard',
+        prevGpa: 3.45,
+        prevCredits: 45,
+        targetGpa: 3.60
+      },
+      courses: [
+        {
+          id: 'c-cs', code: 'CS201', name: 'هياكل البيانات والخوارزميات',
+          instructor: 'د. أحمد منصور', credits: 3, grade: 'A / A+', color: '#2563eb',
+          examDate: '2027-01-12', attended: 10, absent: 1, maxAbsent: 3
+        },
+        {
+          id: 'c-chem', code: 'CHEM104', name: 'الكيمياء العضوية',
+          instructor: 'د. سارة حسن', credits: 3, grade: 'B+', color: '#16a34a',
+          examDate: '2027-01-16', attended: 9, absent: 2, maxAbsent: 3
+        },
+        {
+          id: 'c-econ', code: 'ECON110', name: 'مبادئ الاقتصاد الكلي',
+          instructor: 'د. كريم علي', credits: 2, grade: 'A / A+', color: '#d97706',
+          examDate: '2027-01-20', attended: 8, absent: 0, maxAbsent: 3
+        },
+        {
+          id: 'c-math', code: 'MATH202', name: 'التفاضل والتكامل المتقدم',
+          instructor: 'د. محمد فتحي', credits: 4, grade: 'B', color: '#7c3aed',
+          examDate: '2027-01-24', attended: 11, absent: 1, maxAbsent: 4
+        }
+      ],
+      schedule: [
+        { id: 's-1', day: 'الأحد', time: '09:00 - 10:30', courseId: 'c-cs', room: 'مدرج 2' },
+        { id: 's-2', day: 'الاثنين', time: '11:00 - 12:30', courseId: 'c-chem', room: 'معمل B' },
+        { id: 's-3', day: 'الثلاثاء', time: '10:00 - 11:30', courseId: 'c-math', room: 'قاعة 104' },
+        { id: 's-4', day: 'الأربعاء', time: '12:00 - 01:30', courseId: 'c-econ', room: 'مدرج 5' }
+      ],
+      files: [
+        {
+          id: 'f-1',
+          name: 'bst_notes_summary.md',
+          mime: 'text/markdown',
+          size: 320,
+          courseId: 'c-cs',
+          updatedAt: 'اليوم',
+          note: 'ملخص سريع قبل الميدتيرم — قابل للتعديل مباشرة',
+          kind: 'text',
+          content: '# ملخص Binary Search Trees\n\n- البحث: O(log n) في المتوسط\n- أسوأ حالة: O(n) لو الشجرة مش متوازنة\n- الحل: AVL أو Red-Black Trees\n\n## كود مهم\n```python\ndef inorder(node):\n    if node:\n        inorder(node.left)\n        print(node.val)\n        inorder(node.right)\n```'
+        },
+        {
+          id: 'f-2',
+          name: 'grades_export.csv',
+          mime: 'text/csv',
+          size: 145,
+          courseId: 'c-math',
+          updatedAt: 'أمس',
+          note: 'درجات الكويزات والأسايمنتس',
+          kind: 'text',
+          content: 'Item,Score,Total\nQuiz 1,9,10\nQuiz 2,8.5,10\nAssignment 1,18,20\nMidterm,27,30'
+        }
+      ],
+      pages: [
+        {
+          id: 'p-cs-1',
+          courseId: 'c-cs',
+          coverIdx: 0,
+          icon: '🌳',
+          title: 'المحاضرة ٤: الأشجار الثنائية (Binary Search Trees)',
+          updatedAt: 'منذ ١٠ دقائق',
+          pinned: true,
+          tags: ['ميدتيرم', 'مهم جداً'],
+          blocks: [
+            { id: 'b-1', type: 'callout', content: 'قاعدة أساسية في الامتحان: أي قيمة في الفرع الأيسر أصغر من العقدة الحالية، وأي قيمة في الفرع الأيمن أكبر منها.' },
+            { id: 'b-2', type: 'heading', content: '١. تعقيد الوقت (Time Complexity)' },
+            { id: 'b-3', type: 'paragraph', content: 'لما الـ Binary Search Tree تكون متوازنة (Balanced)، عمليات الـ Search وInsert وDelete بتاخد O(log n). أما في أسوأ حالة (Skewed Tree) فبتتحول لـ Linked List وبتاخد O(n).' },
+            { id: 'b-4', type: 'table', rows: [['العملية', 'المتوسط', 'أسوأ حالة'], ['Search', 'O(log n)', 'O(n)'], ['Insert', 'O(log n)', 'O(n)'], ['Delete', 'O(log n)', 'O(n)']] },
+            { id: 'b-5', type: 'code', lang: 'python', content: 'def search_bst(node, target):\n    if node is None or node.val == target:\n        return node\n    if target < node.val:\n        return search_bst(node.left, target)\n    return search_bst(node.right, target)' },
+            { id: 'b-6', type: 'toggle', question: 'إيه الفرق بين In-order و Pre-order traversal في الـ BST؟', answer: 'الـ In-order (Left → Root → Right) بيطبع العناصر مترتبة تصاعدياً، أما الـ Pre-order (Root → Left → Right) مفيد لنسخ هيكل الشجرة.', open: true },
+            { id: 'b-7', type: 'toggle', question: 'إمتى نستخدم AVL Tree بدل BST العادية؟', answer: 'لما البيانات تدخل بترتيب شبه تصاعدي أو تنازلي؛ الـ AVL بتعمل Rotations تلقائياً للحفاظ على التوازن.', open: false },
+            { id: 'b-8', type: 'todo', content: 'حل شيت رقم ٤ (مسائل الـ Deletion cases)', checked: true },
+            { id: 'b-9', type: 'todo', content: 'تطبيق In-order Traversal باستخدام Stack بدون Recursion', checked: false }
+          ]
+        },
+        {
+          id: 'p-chem-1',
+          courseId: 'c-chem',
+          icon: '🧪',
+          title: 'تفاعلات الألكينات (Alkene Reactions)',
+          updatedAt: 'منذ ساعتين',
+          pinned: false,
+          tags: ['عملي'],
+          blocks: [
+            { id: 'b-30', type: 'callout', content: 'قاعدة ماركوفنيكوف: ذرة الهيدروجين ترتبط بذرة الكربون اللي عليها عدد أكبر من ذرات الهيدروجين.' },
+            { id: 'b-31', type: 'formula', content: 'R-CH=CH₂ + HBr  →  R-CH(Br)-CH₃   (Major Product)' },
+            { id: 'b-32', type: 'toggle', question: 'ما هو شرط الحصول على Anti-Markovnikov product؟', answer: 'إضافة HBr في وجود البيروكسيد (Peroxides / ROOR).', open: false }
+          ]
+        },
+        {
+          id: 'p-econ-1',
+          courseId: 'c-econ',
+          icon: '📊',
+          title: 'الناتج المحلي الإجمالي (GDP) ومكوناته',
+          updatedAt: 'منذ ٣ أيام',
+          pinned: false,
+          tags: ['فاينال'],
+          blocks: [
+            { id: 'b-40', type: 'formula', content: 'GDP = C + I + G + (X - M)' },
+            { id: 'b-41', type: 'quote', content: 'الاقتصاد ليس مجرد أرقام، بل هو علم فهم الاختيارات تحت ندرة الموارد.' },
+            { id: 'b-42', type: 'toggle', question: 'إيه الفرق بين GDP الاسمي والحقيقي؟', answer: 'الاسمي بأسعار السنة الحالية (شامل التضخم)، أما الحقيقي بأسعار سنة أساس ثابتة.', open: false }
+          ]
+        }
+      ],
+      tasks: [
+        { id: 't-1', title: 'تسليم أسايمنت الأشجار الثنائية', courseId: 'c-cs', due: 'غداً', done: false },
+        { id: 't-2', title: 'مراجعة تفاعلات الألكينات قبل المعمل', courseId: 'c-chem', due: 'الخميس', done: false },
+        { id: 't-3', title: 'حل تمارين التكامل الثنائي', courseId: 'c-math', due: 'الأحد القادم', done: true }
+      ]
+    };
+
+    const BLOCK_TYPES = [
+      { type: 'paragraph', icon: 'pilcrow', label: 'فقرة نصية', desc: 'نص عادي يدعم عربي وإنجليزي' },
+      { type: 'heading', icon: 'heading-2', label: 'عنوان قسم', desc: 'عنوان بارز لتنظيم المحاضرة' },
+      { type: 'todo', icon: 'check-square', label: 'مهمة (Checklist)', desc: 'سطر بعلامة صح للمتابعة' },
+      { type: 'toggle', icon: 'chevron-down-square', label: 'بطاقة سؤال/إجابة', desc: 'تتحول تلقائياً لـ Flashcard' },
+      { type: 'callout', icon: 'lightbulb', label: 'ملاحظة مميزة', desc: 'لتثبيت قاعدة أو معلومة امتحان' },
+      { type: 'quote', icon: 'quote', label: 'اقتباس', desc: 'للتعريفات والمقولات المهمة' },
+      { type: 'table', icon: 'table', label: 'جدول قابل للتعديل', desc: 'لمقارنة المفاهيم والبيانات' },
+      { type: 'code', icon: 'code-2', label: 'كتلة كود (LTR)', desc: 'لأكواد البرمجة مع زر نسخ' },
+      { type: 'formula', icon: 'sigma', label: 'معادلة / صيغة', desc: 'للمعادلات الرياضية والكيميائية' },
+      { type: 'image', icon: 'image', label: 'صورة مرفقة', desc: 'أضف صورة أو تصوير سبورة للمحاضرة' },
+      { type: 'drawing', icon: 'pen-tool', label: 'لوحة رسم / سكتش', desc: 'ارسم مخطط أو فكرة واحفظها في النوت' },
+      { type: 'divider', icon: 'minus', label: 'فاصل بصري', desc: 'خط فاصل بين الأقسام' }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.pages) || !Array.isArray(parsed.courses)) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    let undoStack = [];
+    let slashTargetPageId = null;
+    let slashInsertAfterBlockId = null;
+    let flashcardIndex = 0;
+    let flashcardFlipped = false;
+    let flashcardMastered = {};
+    let hubShuffledOrder = null;
+    let fileFilterType = 'all';
+    let fileFilterCourse = 'all';
+    let editingFileId = null;
+    let editingCourseId = null;
+    let drawTargetMode = 'file'; // 'file' | 'block'
+    let drawColor = '#1f2328';
+    let drawErasing = false;
+    let isDrawing = false;
+
+    // Pomodoro state
+    const POMO_MODES = [{ label: '25د', sec: 25 * 60 }, { label: '50د', sec: 50 * 60 }, { label: '5د', sec: 5 * 60 }];
+    let pomoModeIdx = 0;
+    let pomoSeconds = POMO_MODES[0].sec;
+    let pomoRunning = false;
+    let pomoInterval = null;
+
+    // Ambient Noise (Web Audio API)
+    let audioCtx = null;
+    let noiseNode = null;
+    let ambientOn = false;
+
+    function uid(prefix) { return prefix + '-' + Math.random().toString(36).slice(2, 9); }
+
+    function pushUndoSnapshot() {
+      try {
+        undoStack.push(JSON.stringify(state.pages));
+        if (undoStack.length > 20) undoStack.shift();
+      } catch (e) {}
+    }
+
+    function saveState(quiet = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        if (!quiet) showToast('تنبيه: المساحة المحلية ممتلئة — احذف الملفات الكبيرة أو صدّر نسخة JSON');
+      }
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+      if (dot && txt) {
+        txt.textContent = 'جارٍ الحفظ...';
+        dot.style.opacity = '0.4';
+        clearTimeout(window.__syncTimer);
+        window.__syncTimer = setTimeout(() => {
+          txt.textContent = 'محفوظ محلياً • Offline-First';
+          dot.style.opacity = '1';
+        }, 420);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function getActivePage() {
+      return state.pages.find(p => p.id === state.activePageId) || state.pages[0] || null;
+    }
+
+    function getCourse(id) {
+      return state.courses.find(c => c.id === id);
+    }
+
+    function getScaleArray() {
+      return GRADE_SCALES[state.gpaConfig.scale] || GRADE_SCALES.standard;
+    }
+
+    function getGradePoints(label) {
+      const scale = getScaleArray();
+      const found = scale.find(g => g.label === label);
+      if (found) return found.points;
+      const fallback = [...GRADE_SCALES.standard, ...GRADE_SCALES.plusminus].find(g => g.label === label);
+      return fallback ? fallback.points : 0;
+    }
+
+    function computeGpaMetrics() {
+      let semCredits = 0;
+      let semPoints = 0;
+      state.courses.forEach(c => {
+        const cr = Math.max(0, Number(c.credits) || 0);
+        const pts = getGradePoints(c.grade);
+        semCredits += cr;
+        semPoints += cr * pts;
+      });
+      const semGpa = semCredits > 0 ? semPoints / semCredits : 0;
+
+      const prevCr = Math.max(0, Number(state.gpaConfig.prevCredits) || 0);
+      const prevG = Math.max(0, Math.min(4, Number(state.gpaConfig.prevGpa) || 0));
+      const totalCredits = prevCr + semCredits;
+      const cumGpa = totalCredits > 0 ? ((prevG * prevCr) + semPoints) / totalCredits : 0;
+
+      const target = Math.max(0, Math.min(4, Number(state.gpaConfig.targetGpa) || 0));
+      let neededAvg = null;
+      if (semCredits > 0) {
+        neededAvg = ((target * totalCredits) - (prevG * prevCr)) / semCredits;
+      }
+
+      return { semCredits, semPoints, semGpa, totalCredits, cumGpa, neededAvg };
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'light');
+      document.documentElement.style.setProperty('--editor-font-size', (state.fontSize || 15) + 'px');
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        const active = btn.getAttribute('data-theme-btn') === state.theme;
+        btn.style.background = active ? 'var(--bg-app)' : 'transparent';
+        btn.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+        btn.style.boxShadow = active ? 'var(--shadow-sm)' : 'none';
+      });
+    }
+
+    function renderSidebar() {
+      document.getElementById('navCoursesCount').textContent = state.courses.length;
+      document.getElementById('navFilesCount').textContent = state.files.length;
+      const totalCards = state.pages.reduce((s, p) => s + p.blocks.filter(b => b.type === 'toggle').length, 0);
+      document.getElementById('navCardsCount').textContent = totalCards;
+
+      document.querySelectorAll('[data-nav-view]').forEach(btn => {
+        const isActive = state.activeView === btn.getAttribute('data-nav-view');
+        btn.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition ${isActive ? 'accent-soft font-semibold' : 'font-medium hover-surface text-primary'}`;
+      });
+
+      // Pinned
+      const pinned = state.pages.filter(p => p.pinned);
+      const pinnedSec = document.getElementById('pinnedSection');
+      const pinnedCont = document.getElementById('pinnedNavContainer');
+      if (pinned.length > 0) {
+        pinnedSec.classList.remove('hidden');
+        pinnedCont.innerHTML = pinned.map(p => {
+          const active = state.activeView === 'page' && state.activePageId === p.id;
+          return `<button data-open-page="${p.id}" class="w-full flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs text-right transition ${active ? 'accent-soft font-semibold' : 'text-secondary hover-surface'}"><span class="shrink-0">${p.icon || '📄'}</span><span class="truncate">${escapeHtml(p.title)}</span></button>`;
+        }).join('');
+      } else {
+        pinnedSec.classList.add('hidden');
+      }
+
+      // Courses Tree
+      const container = document.getElementById('coursesNavContainer');
+      container.innerHTML = state.courses.map(course => {
+        const pages = state.pages.filter(p => p.courseId === course.id);
+        return `
+          <div class="space-y-0.5">
+            <div class="flex items-center justify-between px-2 py-0.5">
+              <button data-open-course="${course.id}" class="flex items-center gap-1.5 min-w-0 text-right hover:text-primary transition flex-1" title="فتح سيكشن المادة ومحاضراتها">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background: ${course.color};"></span>
+                <span class="text-[11px] font-bold ${state.activeView === 'courseDetail' && state.activeCourseId === course.id ? 'text-primary' : 'text-secondary'} truncate">${escapeHtml(course.name)}</span>
+              </button>
+              <button data-add-page="${course.id}" class="p-1 rounded hover-surface text-muted hover:text-primary shrink-0" title="إضافة محاضرة">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+            <div class="space-y-0.5 pr-1">
+              ${pages.length === 0 ? `<div class="px-2.5 py-1 text-[10px] text-muted">لا توجد صفحات بعد</div>` : pages.map(page => {
+                const isActive = state.activeView === 'page' && state.activePageId === page.id;
+                return `<button data-open-page="${page.id}" class="w-full flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs text-right transition ${isActive ? 'accent-soft font-semibold' : 'text-secondary hover-surface'}"><span class="shrink-0">${page.icon || '📄'}</span><span class="truncate">${escapeHtml(page.title)}</span></button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-open-page]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeView = 'page';
+          state.activePageId = btn.getAttribute('data-open-page');
+          flashcardIndex = 0; flashcardFlipped = false;
+          saveState(true); render(); closeMobileSidebar();
+        });
+      });
+
+      document.querySelectorAll('[data-open-course]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeView = 'courseDetail';
+          state.activeCourseId = btn.getAttribute('data-open-course');
+          saveState(true); render(); closeMobileSidebar();
+        });
+      });
+
+      document.querySelectorAll('[data-add-page]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          createNewPageFromTemplate(btn.getAttribute('data-add-page'), 'lecture');
+        });
+      });
+    }
+
+    function createNewPageFromTemplate(courseId, tpl) {
+      const course = getCourse(courseId) || state.courses[0];
+      if (!course) { showToast('أضف مادة دراسية أولاً'); return; }
+      const count = state.pages.filter(p => p.courseId === course.id).length + 1;
+      let icon = '📝', title = `محاضرة ${count} — ${course.code}`, tags = ['جديد'], blocks = [];
+
+      if (tpl === 'lecture') {
+        blocks = [
+          { id: uid('b'), type: 'callout', content: 'أهم نقطة في المحاضرة: لخّصها في جملة واحدة هنا.' },
+          { id: uid('b'), type: 'heading', content: 'الأفكار الرئيسية' },
+          { id: uid('b'), type: 'paragraph', content: '' },
+          { id: uid('b'), type: 'toggle', question: 'سؤال مراجعة من المحاضرة؟', answer: 'اكتب الإجابة المختصرة هنا لتظهر في البطاقات.', open: true },
+          { id: uid('b'), type: 'todo', content: 'مراجعة الشرح وحل التمارين', checked: false }
+        ];
+      } else if (tpl === 'exam') {
+        icon = '🔥'; title = `مراجعة امتحان ${course.code}`; tags = ['امتحان', 'مراجعة'];
+        blocks = [
+          { id: uid('b'), type: 'callout', content: 'خطة المراجعة: ركّز على القوانين + حل امتحانات سابقة.' },
+          { id: uid('b'), type: 'formula', content: 'Law = Key Formula Here' },
+          { id: uid('b'), type: 'toggle', question: 'أهم سؤال متوقع #1؟', answer: 'الإجابة...', open: false },
+          { id: uid('b'), type: 'toggle', question: 'أهم سؤال متوقع #2؟', answer: 'الإجابة...', open: false },
+          { id: uid('b'), type: 'todo', content: 'حل امتحان السنة الماضية', checked: false }
+        ];
+      } else if (tpl === 'lab') {
+        icon = '🧪'; title = `تقرير معمل ${count} — ${course.code}`; tags = ['عملي'];
+        blocks = [
+          { id: uid('b'), type: 'heading', content: 'الهدف من التجربة' },
+          { id: uid('b'), type: 'paragraph', content: '' },
+          { id: uid('b'), type: 'table', rows: [['المحاولة', 'القيمة المقاسة', 'ملاحظات'], ['1', '', ''], ['2', '', '']] },
+          { id: uid('b'), type: 'quote', content: 'الاستنتاج النهائي من التجربة...' }
+        ];
+      } else {
+        icon = '📄'; title = `صفحة جديدة — ${course.code}`; tags = [];
+        blocks = [{ id: uid('b'), type: 'paragraph', content: '' }];
+      }
+
+      const newPage = { id: uid('p'), courseId: course.id, icon, title, updatedAt: 'الآن', pinned: false, tags, blocks };
+      state.pages.push(newPage);
+      state.activeView = 'page';
+      state.activePageId = newPage.id;
+      state.mode = 'editor';
+      saveState(); render(); showToast('تم إنشاء الصفحة بنجاح'); closeMobileSidebar();
+    }
+
+    function renderHeader() {
+      const bc = document.getElementById('breadcrumb');
+      const ms = document.getElementById('modeSwitcher');
+      const pa = document.getElementById('pageHeaderActions');
+      const labels = {
+        welcome: 'ابدأ هنا — دليل مدوّن',
+        dashboard: 'لوحة التحكم والمهام',
+        courses: 'إدارة المواد المسجلة',
+        gpa: 'حاسبة الـ GPA والمعدل التراكمي',
+        files: 'مكتبة الملفات والمحرر الشامل',
+        schedule: 'الجدول الأسبوعي وسجل الغياب',
+        flashcardsHub: 'بنك بطاقات المذاكرة لكل المواد'
+      };
+
+      if (state.activeView === 'courseDetail') {
+        const c = getCourse(state.activeCourseId) || state.courses[0];
+        bc.innerHTML = `<span class="text-muted hidden sm:inline">المواد /</span> <span class="font-bold text-primary truncate">${escapeHtml(c ? c.code + ' — ' + c.name : 'المادة')}</span>`;
+        ms.classList.add('hidden');
+        pa.classList.add('hidden');
+      } else if (state.activeView !== 'page') {
+        bc.innerHTML = `<span class="font-bold text-primary truncate">${labels[state.activeView] || ''}</span>`;
+        ms.classList.add('hidden');
+        pa.classList.add('hidden');
+      } else {
+        const page = getActivePage();
+        if (!page) { bc.innerHTML = ''; return; }
+        const course = getCourse(page.courseId);
+        bc.innerHTML = `
+          <span class="text-muted hidden sm:inline truncate">${escapeHtml(course ? course.code : '')}</span>
+          <span class="text-muted hidden sm:inline">/</span>
+          <span class="font-bold text-primary truncate">${page.icon} ${escapeHtml(page.title)}</span>
+        `;
+        ms.classList.remove('hidden');
+        pa.classList.remove('hidden');
+        ms.querySelectorAll('[data-mode]').forEach(btn => {
+          const active = btn.getAttribute('data-mode') === state.mode;
+          btn.style.background = active ? 'var(--bg-app)' : 'transparent';
+          btn.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+          btn.style.boxShadow = active ? 'var(--shadow-sm)' : 'none';
+        });
+      }
+    }
+
+    const COVER_PRESETS = [
+      'linear-gradient(120deg, #dbeafe 0%, #ede9fe 50%, #fce7f3 100%)',
+      'linear-gradient(120deg, #dcfce7 0%, #dbeafe 100%)',
+      'linear-gradient(120deg, #fef3c7 0%, #fed7aa 55%, #fecaca 100%)',
+      'linear-gradient(120deg, #1e293b 0%, #334155 100%)',
+      'linear-gradient(120deg, #e0f2fe 0%, #f0fdf4 100%)'
+    ];
+
+    // ---------- VIEW 0: WELCOME / NOTION-STYLE ONBOARDING ----------
+    function renderWelcomeView() {
+      const metrics = computeGpaMetrics();
+      const totalCards = state.pages.reduce((s, p) => s + p.blocks.filter(b => b.type === 'toggle').length, 0);
+      return `
+        <div class="max-w-3xl mx-auto space-y-7">
+          <!-- Notion-style Hero Cover -->
+          <div>
+            <div class="notion-cover border border-theme" style="background: linear-gradient(125deg, #e0e7ff 0%, #dbeafe 42%, #fef3c7 100%);"></div>
+            <div class="px-2 sm:px-4 -mt-8 relative flex items-end justify-between gap-3">
+              <div class="w-16 h-16 rounded-2xl bg-app border border-theme shadow-sm flex items-center justify-center text-3xl">📓</div>
+              <button data-jump-view="page-first" class="mb-1 px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                <span>ابدأ الكتابة الآن</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Intro Copy -->
+          <div class="px-1 sm:px-2 space-y-2">
+            <h1 class="text-2xl sm:text-3xl font-bold text-primary leading-tight">أهلاً بيك في مدوّن — مساحتك الدراسية على طريقة Notion</h1>
+            <p class="text-sm text-secondary leading-relaxed max-w-2xl">
+              بدل ما تتوه بين دفاتر متفرقة وملفات ضايعة، هنا كل حياتك الجامعية متنظمة في مكان واحد هادي وسريع وبيشتغل حتى بدون إنترنت:
+              دوّن محاضراتك بالكتل الذكية، احسب معدلك الـ GPA، ارفع ملفاتك وعدّلها، وذاكر من بطاقات مراجعة بتتعمل لوحدها.
+            </p>
+          </div>
+
+          <!-- 3-Step Quick Onboarding -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-sidebar border border-theme space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-primary flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4" style="color: var(--accent);"></i>
+                <span>ابدأ في 3 خطوات بسيطة</span>
+              </h2>
+              <span class="text-[11px] text-muted">اضغط على أي خطوة لتجربتها</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button data-jump-view="courses" class="notion-card p-3.5 text-right space-y-1">
+                <div class="text-[11px] font-bold" style="color: var(--accent);">خطوة ١</div>
+                <div class="text-xs font-bold text-primary">سجّل موادك الدراسية</div>
+                <div class="text-[11px] text-secondary leading-relaxed">ضيف اسم المادة والساعات وموعد الامتحان.</div>
+              </button>
+              <button data-jump-view="page-first" class="notion-card p-3.5 text-right space-y-1">
+                <div class="text-[11px] font-bold" style="color: var(--accent);">خطوة ٢</div>
+                <div class="text-xs font-bold text-primary">اكتب محاضرتك بأمر /</div>
+                <div class="text-[11px] text-secondary leading-relaxed">أضف عناوين، كود، جداول، أو سؤال وإجابة.</div>
+              </button>
+              <button data-jump-view="gpa" class="notion-card p-3.5 text-right space-y-1">
+                <div class="text-[11px] font-bold" style="color: var(--accent);">خطوة ٣</div>
+                <div class="text-xs font-bold text-primary">احسب GPA وارفع ملفاتك</div>
+                <div class="text-[11px] text-secondary leading-relaxed">تابع معدلك وعدّل ملفاتك واحفظها بسهولة.</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Notion-style Workspace Directory Cards -->
+          <div class="space-y-3">
+            <h2 class="text-sm font-bold text-primary px-1">أقسام مساحتك الدراسية</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <button data-jump-view="dashboard" class="notion-card p-4 text-right flex items-start gap-3">
+                <span class="text-xl shrink-0">🏠</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-primary">لوحة التحكم والمهام</div>
+                  <div class="text-[11px] text-muted mt-0.5">${state.tasks.filter(t => !t.done).length} مهام قريبة • عداد الامتحان</div>
+                </div>
+              </button>
+              <button data-jump-view="courses" class="notion-card p-4 text-right flex items-start gap-3">
+                <span class="text-xl shrink-0">📚</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-primary">المواد المسجلة</div>
+                  <div class="text-[11px] text-muted mt-0.5">${state.courses.length} مواد مضافة</div>
+                </div>
+              </button>
+              <button data-jump-view="gpa" class="notion-card p-4 text-right flex items-start gap-3">
+                <span class="text-xl shrink-0">🎓</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-primary">حاسبة الـ GPA</div>
+                  <div class="text-[11px] text-muted mt-0.5">المعدل الحالي: ${metrics.semGpa.toFixed(2)}</div>
+                </div>
+              </button>
+              <button data-jump-view="files" class="notion-card p-4 text-right flex items-start gap-3">
+                <span class="text-xl shrink-0">📂</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-primary">مكتبة الملفات والمحرر</div>
+                  <div class="text-[11px] text-muted mt-0.5">${state.files.length} ملف • رفع وتعديل وحفظ</div>
+                </div>
+              </button>
+              <button data-jump-view="schedule" class="notion-card p-4 text-right flex items-start gap-3">
+                <span class="text-xl shrink-0">🗓️</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-primary">الجدول وسجل الغياب</div>
+                  <div class="text-[11px] text-muted mt-0.5">${state.schedule.length} محاضرات أسبوعية</div>
+                </div>
+              </button>
+              <button data-jump-view="flashcardsHub" class="notion-card p-4 text-right flex items-start gap-3">
+                <span class="text-xl shrink-0">🃏</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-primary">بنك بطاقات المذاكرة</div>
+                  <div class="text-[11px] text-muted mt-0.5">${totalCards} بطاقة جاهزة للمراجعة</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Full Walkthrough Guide (شرح واضح لكل قسم وميزة) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-sidebar border border-theme space-y-3">
+            <h2 class="text-sm font-bold text-primary flex items-center gap-2">
+              <i data-lucide="book-open-check" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span>دليل سريع: كل حاجة بتشتغل إزاي؟</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-secondary leading-relaxed">
+              <div class="p-3 rounded-xl bg-app border border-theme">
+                <div class="font-bold text-primary mb-0.5">📚 المواد والسيكشنز والمحاضرات</div>
+                اضغط على أي مادة في القائمة الجانبية لفتح سيكشنها الخاص، وأضف محاضراتها بحيث كل محاضرة يبقى ليها نوت مستقلة وبطاقات مراجعة وملفات.
+              </div>
+              <div class="p-3 rounded-xl bg-app border border-theme">
+                <div class="font-bold text-primary mb-0.5">✍️ المحرر والكتابة + الرسم والصور</div>
+                ظلّل أي نص لتنسيقه (عريض/مائل/تظليل)، اكتب <kbd class="px-1 rounded bg-surface border border-theme font-mono-code">/</kbd> لإضافة جداول أو كود أو معادلات، واضغط <strong>ارسم سكتش</strong> أو <strong>أضف صورة</strong> داخل أي محاضرة.
+              </div>
+              <div class="p-3 rounded-xl bg-app border border-theme">
+                <div class="font-bold text-primary mb-0.5">🎓 حاسبة الـ GPA والجدول والغياب</div>
+                غيّر التقديرات المتوقعة لحساب المعدل الفصلي والتراكمي والمستهدف لحظياً، وسجّل مواعيد محاضراتك وعدد مرات الحضور والغياب مع تنبيه الخطر.
+              </div>
+              <div class="p-3 rounded-xl bg-app border border-theme">
+                <div class="font-bold text-primary mb-0.5">📂 مكتبة الملفات + الحفظ والنسخ الاحتياطي</div>
+                ارفع أي نوع ملف بالسحب والإفلات، أنشئ صفحات مكتوبة أو لوحات رسم، عدّل ملفات النصوص والأكواد وحمّلها، أو اعمل نسخة احتياطية JSON / امسح الكل لبدء جديد.
+              </div>
+            </div>
+          </div>
+
+          <!-- 30-second Shortcuts Callout -->
+          <div class="callout-box rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-primary">اختصارات هتسهّل عليك كل حاجة</div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-secondary">
+                <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-app border border-theme font-mono-code">/</kbd> لإضافة كتلة</span>
+                <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-app border border-theme font-mono-code" dir="ltr">⌘K</kbd> بحث شامل</span>
+                <span class="flex items-center gap-1">🌙 3 أوضاع إضاءة مريحة</span>
+                <span class="flex items-center gap-1">💾 حفظ تلقائي أوفلاين</span>
+              </div>
+            </div>
+            <button id="welcomeFeaturesBtn" class="px-3.5 py-2 rounded-xl bg-app border border-theme hover-surface text-xs font-semibold text-primary shrink-0">
+              عرض كل الـ 62 ميزة
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 1: DASHBOARD ----------
+    function renderDashboardView() {
+      const totalCards = state.pages.reduce((s, p) => s + p.blocks.filter(b => b.type === 'toggle').length, 0);
+      const pendingTasks = state.tasks.filter(t => !t.done).length;
+      const metrics = computeGpaMetrics();
+
+      const today = new Date(); today.setHours(0,0,0,0);
+      const upcoming = state.courses
+        .filter(c => c.examDate)
+        .map(c => ({ ...c, diff: Math.ceil((new Date(c.examDate) - today) / (1000*60*60*24)) }))
+        .sort((a, b) => a.diff - b.diff)[0];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-bold text-primary">أهلاً بيك في مدوّن Pro 👋</h1>
+              <p class="text-xs sm:text-sm text-secondary mt-1">كل موادك، معدل الـ GPA، ملفاتك، وبطاقات المذاكرة في مساحة واحدة سريعة أوفلاين.</p>
+            </div>
+            <button data-jump-view="files" class="px-3.5 py-2 rounded-xl accent-bg text-xs font-semibold flex items-center gap-1.5 hover:opacity-90">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>ارفع ملف أو عدّل عليه</span>
+            </button>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-4 rounded-2xl bg-sidebar border border-theme cursor-pointer hover:shadow-sm" data-jump-view="gpa">
+              <div class="text-[11px] text-muted">المعدل الفصلي (GPA)</div>
+              <div class="text-2xl font-bold mt-0.5" style="color: var(--accent);">${metrics.semGpa.toFixed(2)}</div>
+              <div class="text-[10px] text-muted">${metrics.semCredits} ساعة معتمدة</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sidebar border border-theme cursor-pointer hover:shadow-sm" data-jump-view="courses">
+              <div class="text-[11px] text-muted">المواد المسجلة</div>
+              <div class="text-2xl font-bold text-primary mt-0.5">${state.courses.length}</div>
+              <div class="text-[10px] text-muted">${state.pages.length} محاضرة</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sidebar border border-theme cursor-pointer hover:shadow-sm" data-jump-view="flashcardsHub">
+              <div class="text-[11px] text-muted">بطاقات المراجعة</div>
+              <div class="text-2xl font-bold text-primary mt-0.5">${totalCards}</div>
+              <div class="text-[10px] text-muted">${state.pomoSessions} جلسات تركيز</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sidebar border border-theme">
+              <div class="text-[11px] text-muted">أقرب امتحان</div>
+              <div class="text-lg font-bold text-primary mt-0.5 truncate">${upcoming ? (upcoming.diff > 0 ? `بعد ${upcoming.diff} يوم` : 'اليوم!') : '—'}</div>
+              <div class="text-[10px] text-muted truncate">${upcoming ? escapeHtml(upcoming.code + ' • ' + upcoming.examDate) : 'حدد المواعيد'}</div>
+            </div>
+          </div>
+
+          <!-- Course Progress Analytics -->
+          ${state.courses.length > 0 ? `
+            <div class="p-4 rounded-2xl bg-sidebar border border-theme space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-primary flex items-center gap-1.5">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4" style="color: var(--accent);"></i>
+                  <span>تحليل التقدم الدراسي حسب المادة</span>
+                </h2>
+                <span class="text-[11px] text-muted">الحضور • المحاضرات • المهام</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${state.courses.map(c => {
+                  const totalAtt = (c.attended || 0) + (c.absent || 0);
+                  const attRate = totalAtt > 0 ? Math.round(((c.attended || 0) / totalAtt) * 100) : 100;
+                  const lecCount = state.pages.filter(p => p.courseId === c.id).length;
+                  const fileCount = state.files.filter(f => f.courseId === c.id).length;
+                  return `
+                    <div class="p-3 rounded-xl bg-app border border-theme space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-primary truncate">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</span>
+                        <span class="font-mono-code text-[11px] text-secondary shrink-0">${attRate}% حضور</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${attRate}%; background:${c.color};"></div>
+                      </div>
+                      <div class="text-[10px] text-muted">${lecCount} محاضرات • ${fileCount} ملفات • ${c.credits} ساعات</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Tasks -->
+            <div class="rounded-2xl bg-sidebar border border-theme overflow-hidden">
+              <div class="px-4 py-3 border-b border-theme flex items-center justify-between">
+                <h2 class="text-sm font-bold text-primary">مهام قريبة (${pendingTasks} متبقية)</h2>
+              </div>
+              <div class="divide-y" style="border-color: var(--border);">
+                ${state.tasks.map(t => {
+                  const c = getCourse(t.courseId);
+                  return `
+                    <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                      <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" data-task-toggle="${t.id}" ${t.done ? 'checked' : ''} class="w-4 h-4 rounded accent-blue-600 shrink-0" />
+                        <span class="text-xs truncate ${t.done ? 'line-through text-muted' : 'text-primary'}">${escapeHtml(t.title)}</span>
+                      </label>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-app border border-theme text-secondary font-mono-code shrink-0">${escapeHtml(c ? c.code : '')}</span>
+                      <button data-task-del="${t.id}" class="text-muted hover:text-red-500 p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <form id="addTaskForm" class="p-3 border-t border-theme flex items-center gap-2">
+                <input id="newTaskInput" type="text" placeholder="أضف مهمة أو تسليم جديد..." class="flex-1 bg-app border border-theme rounded-lg px-3 py-1.5 text-xs outline-none text-primary" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg accent-bg text-xs font-medium shrink-0">إضافة</button>
+              </form>
+            </div>
+
+            <!-- Quick Scratchpad -->
+            <div class="rounded-2xl bg-sidebar border border-theme flex flex-col">
+              <div class="px-4 py-3 border-b border-theme flex items-center justify-between">
+                <h2 class="text-sm font-bold text-primary flex items-center gap-1.5">
+                  <i data-lucide="sticky-note" class="w-4 h-4" style="color: var(--warning);"></i>
+                  <span>مسودة سريعة (Quick Capture)</span>
+                </h2>
+                <span class="text-[10px] text-muted">حفظ تلقائي</span>
+              </div>
+              <textarea id="scratchpadInput" dir="auto" placeholder="اكتب أي فكرة سريعة، سؤال للدكتور، أو لينك هنا..." class="flex-1 min-h-[160px] p-4 bg-transparent text-xs leading-relaxed outline-none resize-none text-primary">${escapeHtml(state.scratchpad)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 2: COURSES MANAGER ----------
+    function renderCoursesView() {
+      const editing = editingCourseId ? getCourse(editingCourseId) : null;
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-primary">المواد المسجلة 📚</h1>
+            <p class="text-xs text-secondary mt-1">سجّل كل المواد اللي عليك الترم ده — هتتزامن تلقائياً مع القائمة الجانبية، وحاسبة الـ GPA، ومكتبة الملفات، والجدول.</p>
+          </div>
+
+          <!-- Add / Edit Course Form -->
+          <form id="courseForm" class="p-4 sm:p-5 rounded-2xl bg-sidebar border border-theme space-y-3">
+            <div class="text-sm font-bold text-primary flex items-center justify-between">
+              <span>${editing ? 'تعديل بيانات المادة' : 'إضافة مادة دراسية جديدة'}</span>
+              ${editing ? `<button type="button" id="cancelEditCourseBtn" class="text-xs text-muted hover:text-primary">إلغاء التعديل</button>` : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] text-secondary mb-1">اسم المادة *</label>
+                <input id="cName" required value="${editing ? escapeHtml(editing.name) : ''}" placeholder="مثال: برمجة الويب المتقدمة" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs text-primary outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-secondary mb-1">كود المادة</label>
+                <input id="cCode" value="${editing ? escapeHtml(editing.code) : ''}" placeholder="مثال: CS305" dir="ltr" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs text-primary font-mono-code outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-secondary mb-1">اسم الدكتور / المعيد</label>
+                <input id="cInstructor" value="${editing ? escapeHtml(editing.instructor || '') : ''}" placeholder="مثال: د. طارق سعيد" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs text-primary outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-secondary mb-1">عدد الساعات المعتمدة</label>
+                <input id="cCredits" type="number" min="1" max="10" step="1" value="${editing ? editing.credits : 3}" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs text-primary outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-secondary mb-1">موعد الامتحان</label>
+                <input id="cExamDate" type="date" value="${editing ? (editing.examDate || '') : ''}" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs text-primary outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-secondary mb-1">لون التمييز</label>
+                <input id="cColor" type="color" value="${editing ? editing.color : '#2563eb'}" class="w-full h-[34px] bg-app border border-theme rounded-lg p-1 cursor-pointer" />
+              </div>
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="submit" class="px-5 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 flex items-center gap-1.5">
+                <i data-lucide="${editing ? 'save' : 'plus'}" class="w-3.5 h-3.5"></i>
+                <span>${editing ? 'حفظ التعديلات' : 'إضافة المادة للترم'}</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Courses Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${state.courses.map(c => {
+              const pCount = state.pages.filter(p => p.courseId === c.id).length;
+              const fCount = state.files.filter(f => f.courseId === c.id).length;
+              return `
+                <div class="p-4 rounded-2xl bg-sidebar border border-theme flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono-code font-bold text-white" style="background: ${c.color};">${escapeHtml(c.code)}</span>
+                        <span class="text-[11px] text-muted">${c.credits} ساعات</span>
+                        <span class="text-[11px] px-1.5 py-0.5 rounded bg-app border border-theme font-semibold text-primary">${escapeHtml(c.grade)}</span>
+                      </div>
+                      <div class="font-bold text-sm text-primary leading-snug">${escapeHtml(c.name)}</div>
+                      <div class="text-xs text-secondary mt-1">${escapeHtml(c.instructor || 'غير محدد')}</div>
+                      ${c.examDate ? `<div class="text-[11px] text-muted mt-1 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i><span>الامتحان: ${c.examDate}</span></div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-edit-course="${c.id}" class="p-1.5 rounded-lg hover-surface text-secondary" title="تعديل"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button data-del-course="${c.id}" class="p-1.5 rounded-lg hover-surface text-muted hover:text-red-500" title="حذف"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-2.5 border-t border-theme text-[11px]">
+                    <span class="text-muted">${pCount} محاضرة • ${fCount} ملف</span>
+                    <div class="flex items-center gap-1.5">
+                      <button data-open-course-card="${c.id}" class="px-2.5 py-1 rounded-lg bg-app border border-theme hover-surface font-semibold text-primary">فتح السيكشن</button>
+                      <button data-new-note-course="${c.id}" class="accent-soft px-2.5 py-1 rounded-lg font-semibold hover:opacity-80">+ محاضرة</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 2B: COURSE SECTION (Lectures + Notes + Files) ----------
+    function renderCourseDetailView() {
+      const course = getCourse(state.activeCourseId) || state.courses[0];
+      if (!course) {
+        return `<div class="text-center py-20 space-y-3"><div class="text-3xl">📚</div><div class="text-sm font-bold text-primary">مفيش مواد مضافة حالياً</div><button data-jump-courses class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">إضافة مادة جديدة</button></div>`;
+      }
+      const lectures = state.pages.filter(p => p.courseId === course.id);
+      const courseFiles = state.files.filter(f => f.courseId === course.id);
+
+      return `
+        <div class="space-y-6">
+          <!-- Course Hero -->
+          <div class="rounded-2xl border border-theme bg-sidebar overflow-hidden">
+            <div class="h-16" style="background: linear-gradient(120deg, ${course.color}28 0%, ${course.color}0a 100%);"></div>
+            <div class="p-4 sm:p-5 -mt-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono-code font-bold text-white shadow-sm" style="background: ${course.color};">${escapeHtml(course.code)}</span>
+                <h1 class="text-2xl font-bold text-primary mt-2">${escapeHtml(course.name)}</h1>
+                <div class="text-xs text-secondary mt-1 flex flex-wrap items-center gap-3">
+                  <span>${escapeHtml(course.instructor || 'غير محدد')}</span>
+                  <span>• ${course.credits} ساعات</span>
+                  ${course.examDate ? `<span>• الامتحان: ${course.examDate}</span>` : ''}
+                  <span>• غياب: ${course.absent || 0}/${course.maxAbsent || 3}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="courseAddLectureBtn" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>إضافة محاضرة جديدة</span>
+                </button>
+                <button id="courseDrawBtn" class="px-3 py-2 rounded-xl bg-app border border-theme hover-surface text-xs font-medium text-primary flex items-center gap-1.5">
+                  <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>رسمة</span>
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-app border border-theme hover-surface text-xs font-medium text-primary flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>رفع ملف</span>
+                  <input id="courseFileUploadInput" type="file" multiple class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lectures Section -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-primary">محاضرات المادة ونوتسها (${lectures.length})</h2>
+              <button id="courseAddLectureBtn2" class="text-xs accent-soft px-3 py-1 rounded-lg font-semibold hover:opacity-80">+ محاضرة</button>
+            </div>
+            ${lectures.length === 0 ? `
+              <div class="p-8 rounded-2xl border border-dashed border-theme bg-sidebar text-center space-y-2">
+                <div class="text-xs text-muted">لسه مضفتش محاضرات للمادة دي.</div>
+                <button id="courseEmptyAddBtn" class="px-4 py-1.5 rounded-xl accent-bg text-xs font-semibold">أضف أول محاضرة</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${lectures.map(lec => {
+                  const cardsCount = lec.blocks.filter(b => b.type === 'toggle').length;
+                  const imgCount = lec.blocks.filter(b => b.type === 'image' || b.type === 'drawing').length;
+                  return `
+                    <div class="notion-card p-4 flex flex-col justify-between gap-3 cursor-pointer" data-course-open-lec="${lec.id}">
+                      <div class="flex items-start gap-3">
+                        <span class="text-2xl shrink-0">${lec.icon || '📝'}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold text-sm text-primary leading-snug">${escapeHtml(lec.title)}</div>
+                          <div class="text-[11px] text-muted mt-1">آخر تحديث: ${escapeHtml(lec.updatedAt)}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between text-[11px] text-secondary pt-2 border-t border-theme">
+                        <span>${lec.blocks.length} كتل • ${cardsCount} بطاقة • ${imgCount} صور/رسوم</span>
+                        <span class="font-semibold" style="color: var(--accent);">افتح النوت ←</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Course Files Section -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-primary">ملفات ومرفقات المادة (${courseFiles.length})</h2>
+              <button id="courseNewTextFileBtn" class="text-xs bg-surface border border-theme hover-surface px-3 py-1 rounded-lg font-medium text-primary">+ صفحة مكتوبة جديدة</button>
+            </div>
+            ${courseFiles.length === 0 ? `
+              <div class="p-6 rounded-2xl bg-sidebar border border-theme text-center text-xs text-muted">
+                مفيش ملفات مرفوعة للمادة دي لسه — تقدر ترفع صور/PDF أو تعمل صفحة مكتوبة أو لوحة رسم فوق.
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${courseFiles.map(f => `
+                  <div class="p-3.5 rounded-xl bg-sidebar border border-theme flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-primary truncate">${escapeHtml(f.name)}</div>
+                      <div class="text-[10px] text-muted">${formatBytes(f.size)} • ${escapeHtml(f.updatedAt)}</div>
+                    </div>
+                    <button data-course-open-file="${f.id}" class="px-3 py-1 rounded-lg accent-soft text-[11px] font-semibold shrink-0">فتح</button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 3: GPA CALCULATOR ----------
+    function renderGpaView() {
+      const scale = getScaleArray();
+      const m = computeGpaMetrics();
+      const barPct = Math.min(100, Math.round((m.cumGpa / 4.0) * 100));
+      const rating = m.cumGpa >= 3.7 ? 'امتياز مع مرتبة الشرف 🏆' : m.cumGpa >= 3.3 ? 'جيد جداً مرتفع ⭐' : m.cumGpa >= 2.7 ? 'جيد جداً 👍' : m.cumGpa >= 2.0 ? 'جيد / مقبول' : 'يحتاج تركيز ومراجعة ⚠️';
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-primary">حاسبة الـ GPA والمعدل التراكمي 🎓</h1>
+              <p class="text-xs text-secondary mt-1">مربوطة مباشرة بموادك المسجلة — غيّر التقدير المتوقع وشوف معدلك الفصلي والتراكمي فوراً.</p>
+            </div>
+            <select id="gpaScaleSelect" class="bg-sidebar border border-theme rounded-xl px-3 py-2 text-xs font-medium text-primary outline-none">
+              <option value="standard" ${state.gpaConfig.scale === 'standard' ? 'selected' : ''}>نظام 4.0 القياسي (A, B+, B...)</option>
+              <option value="plusminus" ${state.gpaConfig.scale === 'plusminus' ? 'selected' : ''}>نظام 4.0 الدقيق (A, A-, B+...)</option>
+            </select>
+          </div>
+
+          <!-- Results Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-sidebar border border-theme">
+              <div class="text-xs text-muted">المعدل الفصلي (Semester GPA)</div>
+              <div class="text-3xl font-bold mt-1 font-mono-code" style="color: var(--accent);">${m.semGpa.toFixed(2)}</div>
+              <div class="text-[11px] text-muted mt-1">إجمالي الساعات: ${m.semCredits} ساعة</div>
+            </div>
+            <div class="p-4 rounded-2xl border border-theme" style="background: var(--bg-callout); border-color: var(--border-callout);">
+              <div class="text-xs text-secondary font-medium">المعدل التراكمي (Cumulative GPA)</div>
+              <div class="text-3xl font-bold mt-1 font-mono-code text-primary">${m.cumGpa.toFixed(2)}</div>
+              <div class="text-[11px] text-secondary mt-1">${rating}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sidebar border border-theme">
+              <div class="text-xs text-muted">للـ GPA المستهدف (${Number(state.gpaConfig.targetGpa).toFixed(2)})</div>
+              <div class="text-xl font-bold mt-1 font-mono-code ${m.neededAvg !== null && m.neededAvg > 4 ? 'text-red-500' : 'text-primary'}">
+                ${m.neededAvg === null ? '—' : m.neededAvg > 4 ? 'أعلى من 4.0' : m.neededAvg <= 0 ? 'مضمون ✓' : m.neededAvg.toFixed(2)}
+              </div>
+              <div class="text-[11px] text-muted mt-1">المتوسط المطلوب في الترم الحالي</div>
+            </div>
+          </div>
+
+          <!-- Visual Progress Bar -->
+          <div class="p-4 rounded-2xl bg-sidebar border border-theme space-y-2">
+            <div class="flex items-center justify-between text-xs font-medium">
+              <span>مؤشر المعدل التراكمي</span>
+              <span class="font-mono-code">${m.cumGpa.toFixed(2)} / 4.00 (${barPct}%)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-surface overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${barPct}%; background: linear-gradient(90deg, var(--accent), var(--success));"></div>
+            </div>
+          </div>
+
+          <!-- Previous GPA Inputs -->
+          <div class="p-4 rounded-2xl bg-sidebar border border-theme grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] text-secondary mb-1">المعدل التراكمي السابق</label>
+              <input id="prevGpaInput" type="number" step="0.01" min="0" max="4" value="${state.gpaConfig.prevGpa}" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs font-mono-code text-primary outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-secondary mb-1">الساعات المجتازة سابقاً</label>
+              <input id="prevCreditsInput" type="number" step="1" min="0" max="300" value="${state.gpaConfig.prevCredits}" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs font-mono-code text-primary outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-secondary mb-1">المعدل المستهدف (Target)</label>
+              <input id="targetGpaInput" type="number" step="0.01" min="0" max="4" value="${state.gpaConfig.targetGpa}" class="w-full bg-app border border-theme rounded-lg px-3 py-2 text-xs font-mono-code text-primary outline-none" />
+            </div>
+          </div>
+
+          <!-- Courses Grades Table -->
+          <div class="rounded-2xl bg-sidebar border border-theme overflow-x-auto">
+            <table class="w-full text-xs text-right min-w-[480px]">
+              <thead class="border-b border-theme text-muted bg-surface/50">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">المادة</th>
+                  <th class="px-3 py-3 font-semibold w-24">الساعات</th>
+                  <th class="px-3 py-3 font-semibold w-36">التقدير المتوقع</th>
+                  <th class="px-3 py-3 font-semibold w-20">النقاط</th>
+                  <th class="px-3 py-3 font-semibold w-24">المجموع</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border);">
+                ${state.courses.map(c => {
+                  const pts = getGradePoints(c.grade);
+                  const totalPts = pts * (Number(c.credits) || 0);
+                  return `
+                    <tr>
+                      <td class="px-4 py-2.5">
+                        <div class="font-semibold text-primary">${escapeHtml(c.name)}</div>
+                        <div class="text-[10px] text-muted font-mono-code">${escapeHtml(c.code)}</div>
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <input data-gpa-credits="${c.id}" type="number" min="1" max="10" value="${c.credits}" class="w-16 bg-app border border-theme rounded-lg px-2 py-1 text-xs font-mono-code text-primary outline-none" />
+                      </td>
+                      <td class="px-3 py-2.5">
+                        <select data-gpa-grade="${c.id}" class="w-full bg-app border border-theme rounded-lg px-2 py-1 text-xs font-semibold text-primary outline-none">
+                          ${scale.map(g => `<option value="${g.label}" ${c.grade === g.label ? 'selected' : ''}>${g.label} (${g.points.toFixed(1)})</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="px-3 py-2.5 font-mono-code text-secondary">${pts.toFixed(1)}</td>
+                      <td class="px-3 py-2.5 font-mono-code font-bold text-primary">${totalPts.toFixed(1)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 4: FILES VAULT & UNIVERSAL EDITOR ----------
+    function renderFilesView() {
+      const filtered = state.files.filter(f => {
+        const matchCourse = fileFilterCourse === 'all' || f.courseId === fileFilterCourse;
+        const matchType = fileFilterType === 'all'
+          || (fileFilterType === 'text' && f.kind === 'text')
+          || (fileFilterType === 'image' && f.kind === 'image')
+          || (fileFilterType === 'pdf' && f.kind === 'pdf')
+          || (fileFilterType === 'media' && (f.kind === 'audio' || f.kind === 'video'))
+          || (fileFilterType === 'other' && f.kind === 'other');
+        return matchCourse && matchType;
+      });
+
+      const iconForKind = (kind) => {
+        if (kind === 'text') return 'file-code-2';
+        if (kind === 'image') return 'image';
+        if (kind === 'pdf') return 'file-text';
+        if (kind === 'audio') return 'music';
+        if (kind === 'video') return 'video';
+        return 'file';
+      };
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-primary">مكتبة الملفات والمحرر الشامل 📂</h1>
+              <p class="text-xs text-secondary mt-1">ارفع أي نوع ملف (PDF، صور، نصوص، كود، صوت، فيديو، Office) — افتح، عدّل المحتوى أو الملاحظات، احفظ، وحمّل النسخة المعدلة.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="filesNewTextBtn" class="px-3 py-2 rounded-xl bg-sidebar border border-theme hover-surface text-xs font-semibold text-primary flex items-center gap-1.5">
+                <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i><span>صفحة مكتوبة</span>
+              </button>
+              <button id="filesNewDrawBtn" class="px-3 py-2 rounded-xl bg-sidebar border border-theme hover-surface text-xs font-semibold text-primary flex items-center gap-1.5">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>لوحة رسم</span>
+              </button>
+              <label class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:opacity-90">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i><span>رفع ملفات</span>
+                <input id="fileUploadInput" type="file" multiple class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="fileDropZone" class="p-6 rounded-2xl border-2 border-dashed border-theme bg-sidebar text-center transition cursor-pointer">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-app border border-theme flex items-center justify-center mb-2 text-secondary">
+              <i data-lucide="folder-up" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs font-bold text-primary">اسحب وأفلت أي ملف هنا أو اضغط للرفع</div>
+            <div class="text-[11px] text-muted mt-1">يدعم كل الصيغ • ملفات النصوص والأكواد والـ Markdown وCSV وJSON تُفتح في المحرر المباشر</div>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center gap-2">
+            ${[
+              ['all', 'الكل'], ['text', 'نصوص وأكواد'], ['image', 'صور'], ['pdf', 'PDF'], ['media', 'صوت وفيديو'], ['other', 'أخرى']
+            ].map(([k, l]) => `
+              <button data-file-type="${k}" class="px-3 py-1 rounded-full text-xs font-medium border transition ${fileFilterType === k ? 'accent-bg border-transparent' : 'bg-sidebar border-theme text-secondary hover-surface'}">${l}</button>
+            `).join('')}
+            <select id="fileCourseFilter" class="mr-auto bg-sidebar border border-theme rounded-lg px-2.5 py-1 text-xs text-primary outline-none">
+              <option value="all">كل المواد</option>
+              ${state.courses.map(c => `<option value="${c.id}" ${fileFilterCourse === c.id ? 'selected' : ''}>${escapeHtml(c.code + ' — ' + c.name)}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Files Grid -->
+          ${filtered.length === 0 ? `
+            <div class="text-center py-12 rounded-2xl bg-sidebar border border-theme text-xs text-muted">
+              لا توجد ملفات مطابقة — جرّب رفع ملف جديد أو تغيير الفلتر.
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${filtered.map(f => {
+                const c = getCourse(f.courseId);
+                return `
+                  <div class="p-4 rounded-2xl bg-sidebar border border-theme flex flex-col justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-app border border-theme flex items-center justify-center shrink-0" style="color: var(--accent);">
+                        <i data-lucide="${iconForKind(f.kind)}" class="w-5 h-5"></i>
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="font-bold text-xs text-primary truncate" dir="auto">${escapeHtml(f.name)}</div>
+                        <div class="text-[10px] text-muted mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span>${formatBytes(f.size)}</span>•
+                          <span>${escapeHtml(f.updatedAt)}</span>
+                          ${c ? `<span class="px-1.5 py-0.2 rounded bg-app border border-theme font-mono-code">${escapeHtml(c.code)}</span>` : ''}
+                        </div>
+                        ${f.note ? `<div class="text-[11px] text-secondary mt-1.5 line-clamp-2">${escapeHtml(f.note)}</div>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-theme">
+                      <button data-open-file="${f.id}" class="flex-1 py-1.5 rounded-lg accent-soft text-xs font-semibold hover:opacity-85 flex items-center justify-center gap-1">
+                        <i data-lucide="${f.kind === 'text' ? 'edit-3' : 'eye'}" class="w-3.5 h-3.5"></i>
+                        <span>${f.kind === 'text' ? 'فتح وتعديل' : 'معاينة وتفاصيل'}</span>
+                      </button>
+                      <button data-download-file="${f.id}" class="p-1.5 rounded-lg bg-app border border-theme hover-surface text-secondary" title="تحميل">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button data-del-file="${f.id}" class="p-1.5 rounded-lg bg-app border border-theme hover-surface text-muted hover:text-red-500" title="حذف">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 5: SCHEDULE & ATTENDANCE ----------
+    function renderScheduleView() {
+      const days = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-primary">الجدول الأسبوعي وسجل الحضور والغياب 🗓️</h1>
+            <p class="text-xs text-secondary mt-1">نظّم مواعيد محاضراتك وتابع عدد مرات الغياب عشان متعدّيش الحد المسموح.</p>
+          </div>
+
+          <!-- Attendance Tracker -->
+          <div class="rounded-2xl bg-sidebar border border-theme p-4 space-y-3">
+            <h2 class="text-sm font-bold text-primary">سجل الحضور والغياب</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${state.courses.map(c => {
+                const danger = c.absent >= c.maxAbsent;
+                const warn = !danger && c.absent === c.maxAbsent - 1;
+                return `
+                  <div class="p-3 rounded-xl bg-app border border-theme flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-primary truncate">${escapeHtml(c.name)}</div>
+                      <div class="text-[11px] mt-0.5 flex items-center gap-2">
+                        <span style="color: var(--success);">حضور: ${c.attended || 0}</span>
+                        <span style="color: ${danger ? 'var(--danger)' : warn ? 'var(--warning)' : 'var(--text-muted)'};">غياب: ${c.absent || 0}/${c.maxAbsent || 3} ${danger ? '⚠️' : ''}</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-attend-inc="${c.id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold" style="background: var(--success-soft); color: var(--success);" title="تسجيل حضور">+حضور</button>
+                      <button data-absent-inc="${c.id}" class="px-2 py-1 rounded-lg text-[11px] font-semibold" style="background: var(--danger-soft); color: var(--danger);" title="تسجيل غياب">+غياب</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Add Schedule Form -->
+          <form id="scheduleForm" class="p-4 rounded-2xl bg-sidebar border border-theme grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end">
+            <div>
+              <label class="block text-[11px] text-secondary mb-1">اليوم</label>
+              <select id="sDay" class="w-full bg-app border border-theme rounded-lg px-2.5 py-2 text-xs text-primary outline-none">
+                ${days.map(d => `<option value="${d}">${d}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-secondary mb-1">الوقت</label>
+              <input id="sTime" required placeholder="09:00 - 10:30" class="w-full bg-app border border-theme rounded-lg px-2.5 py-2 text-xs text-primary outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-secondary mb-1">المادة</label>
+              <select id="sCourse" class="w-full bg-app border border-theme rounded-lg px-2.5 py-2 text-xs text-primary outline-none">
+                ${state.courses.map(c => `<option value="${c.id}">${escapeHtml(c.code)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-secondary mb-1">القاعة / المدرج</label>
+              <input id="sRoom" placeholder="مدرج 1" class="w-full bg-app border border-theme rounded-lg px-2.5 py-2 text-xs text-primary outline-none" />
+            </div>
+            <button type="submit" class="col-span-2 sm:col-span-1 py-2 rounded-lg accent-bg text-xs font-semibold hover:opacity-90">+ إضافة موعد</button>
+          </form>
+
+          <!-- Weekly List -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${days.map(day => {
+              const items = state.schedule.filter(s => s.day === day);
+              if (items.length === 0) return '';
+              return `
+                <div class="p-3.5 rounded-2xl bg-sidebar border border-theme space-y-2">
+                  <div class="text-xs font-bold text-primary">${day}</div>
+                  ${items.map(item => {
+                    const c = getCourse(item.courseId);
+                    return `
+                      <div class="p-2.5 rounded-xl bg-app border border-theme flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                          <div class="font-semibold text-primary truncate">${escapeHtml(c ? c.name : 'مادة')}</div>
+                          <div class="text-[11px] text-muted">${escapeHtml(item.time)} • ${escapeHtml(item.room || '')}</div>
+                        </div>
+                        <button data-del-sched="${item.id}" class="text-muted hover:text-red-500 p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 6: FLASHCARDS HUB ----------
+    function renderFlashcardsHubView() {
+      let allCards = [];
+      state.pages.forEach(p => {
+        const c = getCourse(p.courseId);
+        p.blocks.filter(b => b.type === 'toggle').forEach(b => {
+          allCards.push({ ...b, pageTitle: p.title, courseCode: c ? c.code : '', courseColor: c ? c.color : '#2563eb' });
+        });
+      });
+
+      if (hubShuffledOrder && hubShuffledOrder.length === allCards.length) {
+        allCards = hubShuffledOrder.map(id => allCards.find(c => c.id === id)).filter(Boolean);
+      }
+
+      if (allCards.length === 0) {
+        return `<div class="text-center py-20 text-sm text-muted">لا توجد بطاقات مراجعة بعد — أضف كتلة "بطاقة سؤال/إجابة" في أي صفحة ملاحظات.</div>`;
+      }
+
+      if (flashcardIndex >= allCards.length) flashcardIndex = 0;
+      const card = allCards[flashcardIndex];
+      const mastered = allCards.filter(c => flashcardMastered[c.id]).length;
+      const pct = Math.round(((flashcardIndex + 1) / allCards.length) * 100);
+
+      return `
+        <div class="max-w-xl mx-auto space-y-5 py-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-bold text-primary">بنك بطاقات المذاكرة الشامل 🧠</h1>
+              <p class="text-xs text-muted">${allCards.length} بطاقة مجمّعة تلقائياً من كل موادك</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="shuffleCardsBtn" class="px-3 py-1.5 rounded-lg bg-surface border border-theme hover-surface text-xs font-medium flex items-center gap-1">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i><span>خلط</span>
+              </button>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold" style="background: var(--success-soft); color: var(--success);">متقن ${mastered}/${allCards.length}</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+            <div class="h-full transition-all" style="width: ${pct}%; background: var(--accent);"></div>
+          </div>
+
+          <div class="perspective-1000 cursor-pointer" id="flashcardBox">
+            <div class="card-inner ${flashcardFlipped ? 'is-flipped' : ''}">
+              <div class="card-face">
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full text-white mb-3" style="background: ${card.courseColor};">${escapeHtml(card.courseCode)} • ${flashcardIndex + 1}/${allCards.length}</span>
+                <div dir="auto" class="text-lg font-bold text-primary leading-relaxed">${escapeHtml(card.question)}</div>
+                <div class="mt-5 text-[11px] text-muted">اضغط على البطاقة لإظهار الإجابة</div>
+              </div>
+              <div class="card-face card-back">
+                <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full accent-soft mb-3">${escapeHtml(card.pageTitle)}</span>
+                <div dir="auto" class="text-base font-medium text-primary leading-relaxed">${escapeHtml(card.answer)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="prevCardBtn" class="px-3.5 py-2 rounded-xl bg-surface border border-theme hover-surface text-xs font-medium">السابق</button>
+            <div class="flex items-center gap-2">
+              <button id="markReviewBtn" class="px-3 py-2 rounded-xl bg-surface border border-theme text-xs font-medium text-secondary">هراجعها تاني</button>
+              <button id="markMasteredBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background: var(--success);">فهمتها ✓</button>
+            </div>
+            <button id="nextCardBtn" class="px-3.5 py-2 rounded-xl bg-surface border border-theme hover-surface text-xs font-medium">التالي</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- VIEW 7: PAGE BLOCK EDITOR ----------
+    function renderBlockHtml(block, index) {
+      const controls = `
+        <div class="block-controls absolute -right-14 top-1 flex items-center gap-0.5 select-none">
+          <button data-add-after="${block.id}" class="p-1 rounded hover-surface text-muted hover:text-primary" title="إضافة كتلة"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+          <button data-move-up="${block.id}" class="p-1 rounded hover-surface text-muted hover:text-primary ${index === 0 ? 'opacity-30 pointer-events-none' : ''}" title="لأعلى"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+          <button data-delete-block="${block.id}" class="p-1 rounded hover-surface text-muted hover:text-red-500" title="حذف"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `;
+
+      if (block.type === 'image' || block.type === 'drawing') {
+        return `
+          <div class="block-row relative group my-3" data-block-id="${block.id}">
+            ${controls}
+            <figure class="rounded-2xl border border-theme bg-sidebar overflow-hidden m-0">
+              ${block.dataUrl ? `<img src="${block.dataUrl}" alt="${escapeHtml(block.caption || 'مرفق')}" class="w-full max-h-[480px] object-contain bg-white" />` : `<div class="p-8 text-center text-xs text-muted">صورة فارغة</div>`}
+              <figcaption contenteditable="true" dir="auto" data-field="caption" data-placeholder="أضف وصفاً للصورة أو الرسمة..." class="px-3.5 py-2 text-[11px] text-secondary border-t border-theme bg-app">${escapeHtml(block.caption || '')}</figcaption>
+            </figure>
+          </div>
+        `;
+      }
+      if (block.type === 'divider') {
+        return `<div class="block-row relative group py-3" data-block-id="${block.id}">${controls}<div class="w-full h-px" style="background: var(--border);"></div></div>`;
+      }
+      if (block.type === 'heading') {
+        return `<div class="block-row relative group mt-5 mb-2" data-block-id="${block.id}">${controls}<h2 contenteditable="true" dir="auto" data-field="content" data-placeholder="عنوان القسم..." class="text-xl font-bold text-primary leading-snug">${escapeHtml(block.content)}</h2></div>`;
+      }
+      if (block.type === 'quote') {
+        return `<div class="block-row relative group my-3" data-block-id="${block.id}">${controls}<blockquote contenteditable="true" dir="auto" data-field="content" data-placeholder="اقتباس..." class="pr-4 py-1 border-r-4 text-secondary italic editor-text" style="border-color: var(--accent);">${escapeHtml(block.content)}</blockquote></div>`;
+      }
+      if (block.type === 'callout') {
+        return `<div class="block-row relative group my-3" data-block-id="${block.id}">${controls}<div class="callout-box rounded-xl px-4 py-3 flex items-start gap-3"><i data-lucide="lightbulb" class="w-4 h-4 shrink-0 mt-1" style="color: var(--border-callout);"></i><div contenteditable="true" dir="auto" data-field="content" data-placeholder="ملاحظة مهمة..." class="flex-1 text-sm leading-relaxed text-primary">${escapeHtml(block.content)}</div></div></div>`;
+      }
+      if (block.type === 'code') {
+        return `<div class="block-row relative group my-3" data-block-id="${block.id}">${controls}<div class="rounded-xl overflow-hidden border border-theme" style="background: var(--bg-code); color: var(--text-code);" dir="ltr"><div class="flex items-center justify-between px-3 py-1.5 text-[11px] opacity-70 border-b border-white/10"><span class="font-mono-code uppercase">${escapeHtml(block.lang || 'code')}</span><button data-copy-code="${block.id}" class="hover:opacity-100 flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i><span>Copy</span></button></div><pre contenteditable="true" data-field="content" class="p-3.5 text-xs font-mono-code leading-relaxed overflow-x-auto outline-none m-0 whitespace-pre-wrap">${escapeHtml(block.content)}</pre></div></div>`;
+      }
+      if (block.type === 'formula') {
+        return `<div class="block-row relative group my-3" data-block-id="${block.id}">${controls}<div class="rounded-xl px-4 py-3 bg-surface border border-theme text-center" dir="ltr"><div contenteditable="true" data-field="content" data-placeholder="E = mc²" class="font-mono-code text-sm font-medium text-primary">${escapeHtml(block.content)}</div></div></div>`;
+      }
+      if (block.type === 'table') {
+        const rows = block.rows || [['عمود 1', 'عمود 2'], ['', '']];
+        return `
+          <div class="block-row relative group my-3" data-block-id="${block.id}">
+            ${controls}
+            <div class="rounded-xl border border-theme overflow-x-auto">
+              <table class="w-full text-xs text-right">
+                ${rows.map((row, ri) => `
+                  <tr class="${ri === 0 ? 'bg-surface font-bold' : 'bg-app'} border-b border-theme last:border-b-0">
+                    ${row.map((cell, ci) => `<td contenteditable="true" dir="auto" data-table-cell="${block.id}:${ri}:${ci}" class="px-3 py-2 border-l border-theme last:border-l-0 min-w-[90px]">${escapeHtml(cell)}</td>`).join('')}
+                  </tr>
+                `).join('')}
+              </table>
+            </div>
+          </div>
+        `;
+      }
+      if (block.type === 'todo') {
+        return `<div class="block-row relative group my-1.5 flex items-start gap-2.5" data-block-id="${block.id}">${controls}<input type="checkbox" data-toggle-todo="${block.id}" ${block.checked ? 'checked' : ''} class="mt-1.5 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" /><div contenteditable="true" dir="auto" data-field="content" data-placeholder="مهمة..." class="flex-1 editor-text leading-relaxed ${block.checked ? 'line-through text-muted' : 'text-primary'}">${escapeHtml(block.content)}</div></div>`;
+      }
+      if (block.type === 'toggle') {
+        return `<div class="block-row relative group my-2.5 rounded-xl border border-theme bg-sidebar overflow-hidden" data-block-id="${block.id}">${controls}<div class="flex items-start gap-2 px-3 py-2.5"><button data-toggle-card="${block.id}" class="mt-1 p-0.5 rounded hover-surface text-secondary shrink-0 transition-transform ${block.open ? 'rotate-0' : 'rotate-90'}"><i data-lucide="chevron-down" class="w-4 h-4"></i></button><div contenteditable="true" dir="auto" data-field="question" data-placeholder="سؤال للمراجعة..." class="flex-1 font-semibold text-sm text-primary leading-relaxed">${escapeHtml(block.question)}</div><span class="text-[10px] px-2 py-0.5 rounded-full accent-soft shrink-0">بطاقة</span></div>${block.open ? `<div class="px-10 pb-3 pt-1 border-t border-theme bg-app text-sm text-secondary leading-relaxed"><div contenteditable="true" dir="auto" data-field="answer" data-placeholder="الإجابة...">${escapeHtml(block.answer)}</div></div>` : ''}</div>`;
+      }
+      return `<div class="block-row relative group my-2" data-block-id="${block.id}">${controls}<p contenteditable="true" dir="auto" data-field="content" data-placeholder="اكتب ملاحظتك أو اضغط / لإضافة كتلة..." class="editor-text leading-[1.85] text-primary m-0 min-h-[1.7em]">${escapeHtml(block.content)}</p></div>`;
+    }
+
+    function countWords(page) {
+      const text = [page.title, ...page.blocks.map(b => `${b.content || ''} ${b.question || ''} ${b.answer || ''}`)].join(' ').trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      return { words, readMin: Math.max(1, Math.ceil(words / 180)) };
+    }
+
+    function renderEditorView(page) {
+      const course = getCourse(page.courseId);
+      const { words, readMin } = countWords(page);
+      const tags = page.tags || [];
+      return `
+        <div class="max-w-3xl mx-auto">
+          <!-- Optional Notion-style Cover -->
+          ${page.coverIdx !== undefined ? `
+            <div class="notion-cover mb-5 border border-theme group" style="background: ${COVER_PRESETS[page.coverIdx % COVER_PRESETS.length]};">
+              <button id="changeCoverBtn" class="absolute left-3 bottom-3 px-2.5 py-1 rounded-lg bg-app/90 border border-theme text-[10px] font-medium text-primary opacity-80 group-hover:opacity-100 transition no-print">تغيير الغلاف</button>
+            </div>
+          ` : `
+            <div class="mb-3 no-print">
+              <button id="changeCoverBtn" class="text-[11px] text-muted hover:text-primary px-2 py-0.5 rounded hover-surface transition">+ إضافة غلاف للصفحة</button>
+            </div>
+          `}
+
+          <!-- Page Meta Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface border border-theme font-medium text-secondary">
+                <span class="w-2 h-2 rounded-full" style="background: ${course ? course.color : '#2563eb'};"></span>
+                ${escapeHtml(course ? course.code : '')}
+              </span>
+              ${tags.map((tag, i) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full accent-soft text-[10px] font-medium">${escapeHtml(tag)}<button data-remove-tag="${i}" class="hover:opacity-60">×</button></span>`).join('')}
+              <button id="addTagBtn" class="px-2 py-0.5 rounded-full border border-dashed border-theme text-[10px] text-muted hover:text-primary">+ وسم</button>
+            </div>
+            <div class="flex items-center gap-1 no-print">
+              <button id="pinPageBtn" class="p-1.5 rounded-lg hover-surface ${page.pinned ? 'text-amber-500' : 'text-muted'}" title="${page.pinned ? 'إلغاء التثبيت' : 'تثبيت في المفضلة'}">
+                <i data-lucide="star" class="w-4 h-4 ${page.pinned ? 'fill-amber-400' : ''}"></i>
+              </button>
+              <button id="dupPageBtn" class="p-1.5 rounded-lg hover-surface text-muted hover:text-primary" title="تكرار الصفحة">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+              <button id="delPageBtn" class="p-1.5 rounded-lg hover-surface text-muted hover:text-red-500" title="حذف الصفحة">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Title -->
+          <div class="flex items-start gap-3 mb-5">
+            <button id="cycleIconBtn" class="text-4xl hover:scale-105 transition shrink-0 mt-1" title="تغيير الأيقونة">${page.icon || '📄'}</button>
+            <h1 id="pageTitleInput" contenteditable="true" dir="auto" data-placeholder="عنوان المحاضرة..." class="text-2xl sm:text-3xl font-bold leading-snug text-primary flex-1 m-0">${escapeHtml(page.title)}</h1>
+          </div>
+
+          <!-- Subtle Rich Formatting Toolbar (Notion / Docs style) -->
+          <div class="mb-4 md:mr-12 px-2 py-1.5 rounded-xl bg-sidebar border border-theme flex flex-wrap items-center gap-1 text-xs no-print">
+            <button type="button" data-fmt-cmd="bold" class="px-2 py-1 rounded-md hover-surface font-bold text-primary" title="عريض (Bold)">B</button>
+            <button type="button" data-fmt-cmd="italic" class="px-2 py-1 rounded-md hover-surface italic text-primary" title="مائل (Italic)">I</button>
+            <button type="button" data-fmt-cmd="underline" class="px-2 py-1 rounded-md hover-surface underline text-primary" title="تسطير (Underline)">U</button>
+            <button type="button" data-fmt-cmd="hiliteColor" data-fmt-val="#fef08a" class="px-2 py-1 rounded-md hover-surface text-primary" title="تظليل أصفر">🖍️</button>
+            <span class="h-4 w-px bg-gray-300/60 mx-1"></span>
+            <button type="button" data-fmt-cmd="insertUnorderedList" class="p-1.5 rounded-md hover-surface text-secondary" title="قائمة نقطية"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-fmt-cmd="insertOrderedList" class="p-1.5 rounded-md hover-surface text-secondary" title="قائمة رقمية"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-fmt-cmd="removeFormat" class="px-2 py-1 rounded-md hover-surface text-muted text-[11px]" title="مسح التنسيق">مسح التنسيق</button>
+            <span class="mr-auto text-[10px] text-muted hidden sm:inline">ظلّل أي نص ثم اضغط للتنسيق</span>
+          </div>
+
+          <!-- Blocks -->
+          <div id="blocksContainer" class="md:pr-12 space-y-1">
+            ${page.blocks.map((b, i) => renderBlockHtml(b, i)).join('')}
+          </div>
+
+          <!-- Related Lectures / Backlinks (Obsidian-style) -->
+          ${(() => {
+            const related = state.pages.filter(x => x.id !== page.id && (x.courseId === page.courseId || (page.tags || []).some(t => (x.tags || []).includes(t)))).slice(0, 3);
+            if (related.length === 0) return '';
+            return `
+              <div class="mt-8 md:pr-12 p-3.5 rounded-2xl bg-sidebar border border-theme space-y-2 no-print">
+                <div class="text-[11px] font-bold text-secondary flex items-center gap-1.5">
+                  <i data-lucide="link-2" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
+                  <span>محاضرات مرتبطة (Backlinks)</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${related.map(r => `<button data-open-related="${r.id}" class="px-2.5 py-1 rounded-lg bg-app border border-theme hover-surface text-xs text-primary flex items-center gap-1.5"><span>${r.icon || '📄'}</span><span>${escapeHtml(r.title)}</span></button>`).join('')}
+                </div>
+              </div>
+            `;
+          })()}
+
+          <!-- Bottom Bar -->
+          <div class="mt-6 md:pr-12 pt-4 border-t border-theme flex flex-wrap items-center justify-between gap-2 text-xs text-muted no-print">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="addBlockBottomBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover-surface border border-theme text-xs font-medium text-secondary">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>كتلة جديدة</span>
+                <kbd class="px-1 py-0.5 rounded bg-app border border-theme text-[10px] font-mono-code">/</kbd>
+              </button>
+              <button id="noteAddImageBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover-surface border border-theme text-xs font-medium text-secondary">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i><span>أضف صورة</span>
+              </button>
+              <button id="noteAddDrawBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover-surface border border-theme text-xs font-medium text-secondary">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i><span>ارسم سكتش</span>
+              </button>
+            </div>
+            <span>${words} كلمة • قراءة ~${readMin} د • آخر حفظ: ${escapeHtml(page.updatedAt)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPageStudyView(page) {
+      const cards = page.blocks.filter(b => b.type === 'toggle');
+      if (cards.length === 0) {
+        return `<div class="text-center py-20 space-y-3"><div class="text-3xl">🃏</div><div class="text-base font-bold text-primary">لا توجد بطاقات مراجعة في هذه الصفحة</div><button id="backToEditorBtn" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">الرجوع للمحرر</button></div>`;
+      }
+      if (flashcardIndex >= cards.length) flashcardIndex = 0;
+      const card = cards[flashcardIndex];
+      const mastered = cards.filter(c => flashcardMastered[c.id]).length;
+      const pct = Math.round(((flashcardIndex + 1) / cards.length) * 100);
+      return `
+        <div class="max-w-xl mx-auto space-y-5 py-3">
+          <div class="flex items-center justify-between">
+            <div><h2 class="text-lg font-bold text-primary">بطاقات هذه المحاضرة</h2><div class="text-xs text-muted">${cards.length} بطاقات</div></div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold" style="background: var(--success-soft); color: var(--success);">متقن ${mastered}/${cards.length}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface overflow-hidden"><div class="h-full transition-all" style="width:${pct}%; background: var(--accent);"></div></div>
+          <div class="perspective-1000 cursor-pointer" id="flashcardBox">
+            <div class="card-inner ${flashcardFlipped ? 'is-flipped' : ''}">
+              <div class="card-face"><span class="text-[11px] px-2.5 py-0.5 rounded-full bg-surface text-muted mb-3">سؤال ${flashcardIndex+1}/${cards.length}</span><div dir="auto" class="text-lg font-bold text-primary leading-relaxed">${escapeHtml(card.question)}</div><div class="mt-5 text-[11px] text-muted">اضغط لإظهار الإجابة</div></div>
+              <div class="card-face card-back"><span class="text-[11px] px-2.5 py-0.5 rounded-full accent-soft mb-3">الإجابة</span><div dir="auto" class="text-base font-medium text-primary leading-relaxed">${escapeHtml(card.answer)}</div></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="prevCardBtn" class="px-3.5 py-2 rounded-xl bg-surface border border-theme text-xs font-medium">السابق</button>
+            <div class="flex gap-2">
+              <button id="markReviewBtn" class="px-3 py-2 rounded-xl bg-surface border border-theme text-xs font-medium text-secondary">هراجعها</button>
+              <button id="markMasteredBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background: var(--success);">فهمتها ✓</button>
+            </div>
+            <button id="nextCardBtn" class="px-3.5 py-2 rounded-xl bg-surface border border-theme text-xs font-medium">التالي</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- FILE UPLOAD & UNIVERSAL EDITOR ----------
+    function detectFileKind(file) {
+      const mime = file.type || '';
+      const name = (file.name || '').toLowerCase();
+      if (mime.startsWith('image/')) return 'image';
+      if (mime === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+      if (mime.startsWith('audio/')) return 'audio';
+      if (mime.startsWith('video/')) return 'video';
+      const textExts = ['.txt', '.md', '.csv', '.json', '.js', '.ts', '.jsx', '.tsx', '.py', '.html', '.css', '.sql', '.xml', '.yaml', '.yml', '.java', '.c', '.cpp', '.log', '.ini', '.sh'];
+      if (mime.startsWith('text/') || mime === 'application/json' || textExts.some(ext => name.endsWith(ext))) return 'text';
+      return 'other';
+    }
+
+    function handleUploadedFiles(fileList) {
+      const arr = Array.from(fileList || []);
+      if (arr.length === 0) return;
+      const defaultCourse = state.courses[0] ? state.courses[0].id : '';
+
+      arr.forEach(file => {
+        const kind = detectFileKind(file);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const item = {
+            id: uid('f'),
+            name: file.name,
+            mime: file.type || 'application/octet-stream',
+            size: file.size,
+            courseId: fileFilterCourse !== 'all' ? fileFilterCourse : defaultCourse,
+            updatedAt: 'الآن',
+            note: '',
+            kind,
+            content: kind === 'text' ? String(reader.result || '') : null,
+            dataUrl: kind !== 'text' ? String(reader.result || '') : null
+          };
+          state.files.unshift(item);
+          saveState();
+          render();
+          showToast(`تم رفع "${file.name}" بنجاح`);
+        };
+        if (kind === 'text') reader.readAsText(file);
+        else reader.readAsDataURL(file);
+      });
+    }
+
+    function openFileModal(fileId) {
+      const file = state.files.find(f => f.id === fileId);
+      if (!file) return;
+      editingFileId = fileId;
+
+      document.getElementById('editFileNameInput').value = file.name;
+      document.getElementById('editFileNoteInput').value = file.note || '';
+      document.getElementById('fileMetaBadge').textContent = `${file.mime} • ${formatBytes(file.size)}`;
+
+      const courseSel = document.getElementById('editFileCourseSelect');
+      courseSel.innerHTML = state.courses.map(c => `<option value="${c.id}" ${file.courseId === c.id ? 'selected' : ''}>${escapeHtml(c.code + ' — ' + c.name)}</option>`).join('');
+
+      const body = document.getElementById('filePreviewBody');
+      if (file.kind === 'text') {
+        body.innerHTML = `<textarea id="fileTextEditor" dir="auto" class="w-full h-[55vh] p-4 rounded-xl bg-surface border border-theme font-mono-code text-xs leading-relaxed outline-none text-primary resize-none">${escapeHtml(file.content || '')}</textarea>`;
+      } else if (file.kind === 'image' && file.dataUrl) {
+        body.innerHTML = `<div class="flex flex-col items-center gap-3"><img src="${file.dataUrl}" alt="${escapeHtml(file.name)}" class="max-h-[55vh] max-w-full rounded-xl border border-theme object-contain" /><p class="text-xs text-muted">تقدر تعدّل اسم الصورة أو تضيف ملاحظاتك فوق وتحفظها.</p></div>`;
+      } else if (file.kind === 'pdf' && file.dataUrl) {
+        body.innerHTML = `<iframe src="${file.dataUrl}" class="w-full h-[60vh] rounded-xl border border-theme bg-white"></iframe>`;
+      } else if (file.kind === 'audio' && file.dataUrl) {
+        body.innerHTML = `<div class="py-12 text-center space-y-4"><div class="text-4xl">🎧</div><audio controls src="${file.dataUrl}" class="mx-auto w-full max-w-md"></audio></div>`;
+      } else if (file.kind === 'video' && file.dataUrl) {
+        body.innerHTML = `<video controls src="${file.dataUrl}" class="w-full max-h-[55vh] rounded-xl border border-theme bg-black"></video>`;
+      } else {
+        body.innerHTML = `<div class="py-12 text-center space-y-3"><div class="text-4xl">📎</div><div class="text-sm font-bold text-primary">${escapeHtml(file.name)}</div><div class="text-xs text-secondary max-w-md mx-auto">الملف محفوظ مع بياناته ووصفه. تقدر تغيّر اسمه، تربطه بمادة، تكتب ملاحظاتك فوق، أو تحمله على جهازك في أي وقت.</div></div>`;
+      }
+
+      const modal = document.getElementById('fileEditorModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function downloadFileObj(file) {
+      const a = document.createElement('a');
+      if (file.kind === 'text') {
+        const blob = new Blob([file.content || ''], { type: file.mime || 'text/plain;charset=utf-8' });
+        a.href = URL.createObjectURL(blob);
+      } else if (file.dataUrl) {
+        a.href = file.dataUrl;
+      } else {
+        showToast('لا يوجد محتوى للتحميل'); return;
+      }
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('تم بدء تحميل الملف');
+    }
+
+    // ---------- EVENT BINDING ----------
+    function bindFlashcardEvents(cards) {
+      const box = document.getElementById('flashcardBox');
+      if (box) box.addEventListener('click', () => { flashcardFlipped = !flashcardFlipped; render(); });
+      const prev = document.getElementById('prevCardBtn');
+      if (prev) prev.addEventListener('click', () => { flashcardIndex = (flashcardIndex - 1 + cards.length) % cards.length; flashcardFlipped = false; render(); });
+      const next = document.getElementById('nextCardBtn');
+      if (next) next.addEventListener('click', () => { flashcardIndex = (flashcardIndex + 1) % cards.length; flashcardFlipped = false; render(); });
+      const master = document.getElementById('markMasteredBtn');
+      if (master) master.addEventListener('click', () => { flashcardMastered[cards[flashcardIndex].id] = true; flashcardIndex = (flashcardIndex + 1) % cards.length; flashcardFlipped = false; render(); });
+      const rev = document.getElementById('markReviewBtn');
+      if (rev) rev.addEventListener('click', () => { flashcardMastered[cards[flashcardIndex].id] = false; flashcardIndex = (flashcardIndex + 1) % cards.length; flashcardFlipped = false; render(); });
+    }
+
+    function bindViewEvents() {
+      // Welcome
+      if (state.activeView === 'welcome') {
+        document.querySelectorAll('[data-jump-view]').forEach(el => el.addEventListener('click', () => {
+          const v = el.getAttribute('data-jump-view');
+          if (v === 'page-first') {
+            state.activeView = 'page';
+            if (state.pages[0]) state.activePageId = state.pages[0].id;
+            state.mode = 'editor';
+          } else {
+            state.activeView = v;
+          }
+          saveState(true); render();
+        }));
+        const wf = document.getElementById('welcomeFeaturesBtn');
+        if (wf) wf.addEventListener('click', () => { renderFeaturesList(''); openModal('featuresModal'); });
+        return;
+      }
+
+      // Dashboard
+      if (state.activeView === 'dashboard') {
+        document.querySelectorAll('[data-jump-view]').forEach(el => el.addEventListener('click', () => { state.activeView = el.getAttribute('data-jump-view'); saveState(true); render(); }));
+        document.querySelectorAll('[data-task-toggle]').forEach(cb => cb.addEventListener('change', () => {
+          const t = state.tasks.find(x => x.id === cb.getAttribute('data-task-toggle'));
+          if (t) { t.done = cb.checked; saveState(); render(); }
+        }));
+        document.querySelectorAll('[data-task-del]').forEach(btn => btn.addEventListener('click', () => {
+          state.tasks = state.tasks.filter(x => x.id !== btn.getAttribute('data-task-del')); saveState(); render();
+        }));
+        const form = document.getElementById('addTaskForm');
+        if (form) form.addEventListener('submit', e => {
+          e.preventDefault();
+          const v = document.getElementById('newTaskInput').value.trim();
+          if (!v) return;
+          state.tasks.push({ id: uid('t'), title: v, courseId: state.courses[0]?.id || '', due: 'قريباً', done: false });
+          saveState(); render(); showToast('تمت إضافة المهمة');
+        });
+        const sp = document.getElementById('scratchpadInput');
+        if (sp) sp.addEventListener('input', () => { state.scratchpad = sp.value; saveState(true); });
+        return;
+      }
+
+      // Courses
+      if (state.activeView === 'courses') {
+        const cancelBtn = document.getElementById('cancelEditCourseBtn');
+        if (cancelBtn) cancelBtn.addEventListener('click', () => { editingCourseId = null; render(); });
+
+        document.getElementById('courseForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('cName').value.trim();
+          if (!name) return;
+          const code = document.getElementById('cCode').value.trim() || 'CRS';
+          const instructor = document.getElementById('cInstructor').value.trim();
+          const credits = Math.max(1, Number(document.getElementById('cCredits').value) || 3);
+          const examDate = document.getElementById('cExamDate').value;
+          const color = document.getElementById('cColor').value;
+
+          if (editingCourseId) {
+            const c = getCourse(editingCourseId);
+            if (c) Object.assign(c, { name, code, instructor, credits, examDate, color });
+            editingCourseId = null;
+            showToast('تم تحديث بيانات المادة');
+          } else {
+            state.courses.push({ id: uid('c'), code, name, instructor, credits, grade: 'A / A+', color, examDate, attended: 0, absent: 0, maxAbsent: 3 });
+            showToast('تمت إضافة المادة بنجاح');
+          }
+          saveState(); render();
+        });
+
+        document.querySelectorAll('[data-edit-course]').forEach(btn => btn.addEventListener('click', () => {
+          editingCourseId = btn.getAttribute('data-edit-course'); render();
+        }));
+        document.querySelectorAll('[data-del-course]').forEach(btn => btn.addEventListener('click', () => {
+          const cid = btn.getAttribute('data-del-course');
+          state.courses = state.courses.filter(c => c.id !== cid);
+          state.pages = state.pages.filter(p => p.courseId !== cid);
+          saveState(); render(); showToast('تم حذف المادة');
+        }));
+        document.querySelectorAll('[data-open-course-card]').forEach(btn => btn.addEventListener('click', () => {
+          state.activeView = 'courseDetail';
+          state.activeCourseId = btn.getAttribute('data-open-course-card');
+          saveState(true); render();
+        }));
+        document.querySelectorAll('[data-new-note-course]').forEach(btn => btn.addEventListener('click', () => {
+          createNewPageFromTemplate(btn.getAttribute('data-new-note-course'), 'lecture');
+        }));
+        return;
+      }
+
+      // Course Detail Section
+      if (state.activeView === 'courseDetail') {
+        const jc = document.querySelector('[data-jump-courses]');
+        if (jc) jc.addEventListener('click', () => { state.activeView = 'courses'; render(); });
+        const c = getCourse(state.activeCourseId) || state.courses[0];
+        if (!c) return;
+        ['courseAddLectureBtn', 'courseAddLectureBtn2', 'courseEmptyAddBtn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', () => createNewPageFromTemplate(c.id, 'lecture'));
+        });
+        const cd = document.getElementById('courseDrawBtn');
+        if (cd) cd.addEventListener('click', () => openDrawingModal('file', c.id));
+        const cu = document.getElementById('courseFileUploadInput');
+        if (cu) cu.addEventListener('change', () => {
+          fileFilterCourse = c.id;
+          handleUploadedFiles(cu.files);
+        });
+        const cnf = document.getElementById('courseNewTextFileBtn');
+        if (cnf) cnf.addEventListener('click', () => createWrittenFile(c.id));
+        document.querySelectorAll('[data-course-open-lec]').forEach(el => el.addEventListener('click', () => {
+          state.activeView = 'page';
+          state.activePageId = el.getAttribute('data-course-open-lec');
+          state.mode = 'editor';
+          saveState(true); render();
+        }));
+        document.querySelectorAll('[data-course-open-file]').forEach(el => el.addEventListener('click', () => {
+          openFileModal(el.getAttribute('data-course-open-file'));
+        }));
+        return;
+      }
+
+      // GPA
+      if (state.activeView === 'gpa') {
+        document.getElementById('gpaScaleSelect').addEventListener('change', e => {
+          state.gpaConfig.scale = e.target.value; saveState(); render();
+        });
+        ['prevGpaInput', 'prevCreditsInput', 'targetGpaInput'].forEach(id => {
+          document.getElementById(id).addEventListener('input', e => {
+            const key = id === 'prevGpaInput' ? 'prevGpa' : id === 'prevCreditsInput' ? 'prevCredits' : 'targetGpa';
+            state.gpaConfig[key] = Number(e.target.value) || 0; saveState(true); render();
+          });
+        });
+        document.querySelectorAll('[data-gpa-credits]').forEach(inp => inp.addEventListener('change', () => {
+          const c = getCourse(inp.getAttribute('data-gpa-credits'));
+          if (c) { c.credits = Math.max(1, Number(inp.value) || 1); saveState(); render(); }
+        }));
+        document.querySelectorAll('[data-gpa-grade]').forEach(sel => sel.addEventListener('change', () => {
+          const c = getCourse(sel.getAttribute('data-gpa-grade'));
+          if (c) { c.grade = sel.value; saveState(); render(); }
+        }));
+        return;
+      }
+
+      // Files
+      if (state.activeView === 'files') {
+        const ft = document.getElementById('filesNewTextBtn');
+        if (ft) ft.addEventListener('click', () => createWrittenFile(fileFilterCourse !== 'all' ? fileFilterCourse : (state.courses[0]?.id || '')));
+        const fd = document.getElementById('filesNewDrawBtn');
+        if (fd) fd.addEventListener('click', () => openDrawingModal('file', fileFilterCourse !== 'all' ? fileFilterCourse : (state.courses[0]?.id || '')));
+        const inp = document.getElementById('fileUploadInput');
+        inp.addEventListener('change', () => handleUploadedFiles(inp.files));
+
+        const dz = document.getElementById('fileDropZone');
+        dz.addEventListener('click', () => inp.click());
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dropzone-active'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dropzone-active'));
+        dz.addEventListener('drop', e => {
+          e.preventDefault(); dz.classList.remove('dropzone-active');
+          if (e.dataTransfer && e.dataTransfer.files) handleUploadedFiles(e.dataTransfer.files);
+        });
+
+        document.querySelectorAll('[data-file-type]').forEach(btn => btn.addEventListener('click', () => {
+          fileFilterType = btn.getAttribute('data-file-type'); render();
+        }));
+        document.getElementById('fileCourseFilter').addEventListener('change', e => {
+          fileFilterCourse = e.target.value; render();
+        });
+        document.querySelectorAll('[data-open-file]').forEach(btn => btn.addEventListener('click', () => openFileModal(btn.getAttribute('data-open-file'))));
+        document.querySelectorAll('[data-download-file]').forEach(btn => btn.addEventListener('click', () => {
+          const f = state.files.find(x => x.id === btn.getAttribute('data-download-file'));
+          if (f) downloadFileObj(f);
+        }));
+        document.querySelectorAll('[data-del-file]').forEach(btn => btn.addEventListener('click', () => {
+          state.files = state.files.filter(x => x.id !== btn.getAttribute('data-del-file'));
+          saveState(); render(); showToast('تم حذف الملف');
+        }));
+        return;
+      }
+
+      // Schedule
+      if (state.activeView === 'schedule') {
+        document.querySelectorAll('[data-attend-inc]').forEach(btn => btn.addEventListener('click', () => {
+          const c = getCourse(btn.getAttribute('data-attend-inc'));
+          if (c) { c.attended = (c.attended || 0) + 1; saveState(); render(); }
+        }));
+        document.querySelectorAll('[data-absent-inc]').forEach(btn => btn.addEventListener('click', () => {
+          const c = getCourse(btn.getAttribute('data-absent-inc'));
+          if (c) { c.absent = (c.absent || 0) + 1; saveState(); render(); }
+        }));
+        document.getElementById('scheduleForm').addEventListener('submit', e => {
+          e.preventDefault();
+          state.schedule.push({
+            id: uid('s'),
+            day: document.getElementById('sDay').value,
+            time: document.getElementById('sTime').value.trim(),
+            courseId: document.getElementById('sCourse').value,
+            room: document.getElementById('sRoom').value.trim()
+          });
+          saveState(); render(); showToast('تمت إضافة الموعد للجدول');
+        });
+        document.querySelectorAll('[data-del-sched]').forEach(btn => btn.addEventListener('click', () => {
+          state.schedule = state.schedule.filter(s => s.id !== btn.getAttribute('data-del-sched')); saveState(); render();
+        }));
+        return;
+      }
+
+      // Flashcards Hub
+      if (state.activeView === 'flashcardsHub') {
+        let allCards = [];
+        state.pages.forEach(p => p.blocks.filter(b => b.type === 'toggle').forEach(b => allCards.push(b)));
+        if (hubShuffledOrder && hubShuffledOrder.length === allCards.length) {
+          allCards = hubShuffledOrder.map(id => allCards.find(c => c.id === id)).filter(Boolean);
+        }
+        const shuf = document.getElementById('shuffleCardsBtn');
+        if (shuf) shuf.addEventListener('click', () => {
+          hubShuffledOrder = allCards.map(c => c.id).sort(() => Math.random() - 0.5);
+          flashcardIndex = 0; flashcardFlipped = false; render(); showToast('تم خلط البطاقات');
+        });
+        bindFlashcardEvents(allCards);
+        return;
+      }
+
+      // Page Editor / Study
+      const page = getActivePage();
+      if (!page) return;
+      if (state.mode === 'study') {
+        const back = document.getElementById('backToEditorBtn');
+        if (back) back.addEventListener('click', () => { state.mode = 'editor'; render(); });
+        bindFlashcardEvents(page.blocks.filter(b => b.type === 'toggle'));
+        return;
+      }
+
+      // Editor events
+      const titleInput = document.getElementById('pageTitleInput');
+      titleInput.addEventListener('input', () => {
+        page.title = titleInput.innerText; page.updatedAt = 'الآن';
+        saveState(true); renderSidebar(); renderHeader();
+      });
+
+      const coverBtn = document.getElementById('changeCoverBtn');
+      if (coverBtn) coverBtn.addEventListener('click', () => {
+        page.coverIdx = page.coverIdx === undefined ? 0 : (page.coverIdx + 1) % COVER_PRESETS.length;
+        saveState(); render();
+      });
+
+      document.getElementById('cycleIconBtn').addEventListener('click', () => {
+        const icons = ['🌳', '📝', '⚡', '🧪', '📊', '💡', '📚', '🎯', '💻', '🔥'];
+        page.icon = icons[(icons.indexOf(page.icon) + 1) % icons.length];
+        saveState(); render();
+      });
+
+      document.getElementById('pinPageBtn').addEventListener('click', () => {
+        page.pinned = !page.pinned; saveState(); render();
+        showToast(page.pinned ? 'تم تثبيت الصفحة في المفضلة' : 'تم إلغاء التثبيت');
+      });
+
+      document.getElementById('dupPageBtn').addEventListener('click', () => {
+        const copy = JSON.parse(JSON.stringify(page));
+        copy.id = uid('p'); copy.title = page.title + ' (نسخة)'; copy.pinned = false;
+        copy.blocks.forEach(b => b.id = uid('b'));
+        state.pages.push(copy); state.activePageId = copy.id;
+        saveState(); render(); showToast('تم تكرار الصفحة');
+      });
+
+      document.getElementById('delPageBtn').addEventListener('click', () => {
+        if (state.pages.length <= 1) { showToast('يجب إبقاء صفحة واحدة على الأقل'); return; }
+        state.pages = state.pages.filter(p => p.id !== page.id);
+        state.activePageId = state.pages[0].id;
+        saveState(); render(); showToast('تم حذف الصفحة');
+      });
+
+      document.getElementById('addTagBtn').addEventListener('click', () => {
+        const presets = ['مهم', 'ميدتيرم', 'فاينال', 'ملخص', 'عملي', 'مراجعة'];
+        page.tags = page.tags || [];
+        const next = presets.find(t => !page.tags.includes(t)) || 'وسم';
+        page.tags.push(next); saveState(); render();
+      });
+
+      document.querySelectorAll('[data-remove-tag]').forEach(btn => btn.addEventListener('click', () => {
+        page.tags.splice(Number(btn.getAttribute('data-remove-tag')), 1); saveState(); render();
+      }));
+
+      const blocksEl = document.getElementById('blocksContainer');
+      blocksEl.querySelectorAll('[contenteditable="true"][data-field]').forEach(el => {
+        el.addEventListener('input', () => {
+          const bid = el.closest('[data-block-id]').getAttribute('data-block-id');
+          const block = page.blocks.find(b => b.id === bid);
+          if (block) {
+            block[el.getAttribute('data-field')] = el.innerText;
+            page.updatedAt = 'الآن';
+            saveState(true);
+          }
+        });
+        el.addEventListener('keydown', e => {
+          if (e.key === '/' && el.innerText.trim() === '') {
+            e.preventDefault();
+            openSlashMenu(el.getBoundingClientRect(), page.id, el.closest('[data-block-id]').getAttribute('data-block-id'));
+          }
+        });
+      });
+
+      blocksEl.querySelectorAll('[data-table-cell]').forEach(td => td.addEventListener('input', () => {
+        const [bid, ri, ci] = td.getAttribute('data-table-cell').split(':');
+        const b = page.blocks.find(x => x.id === bid);
+        if (b && b.rows && b.rows[Number(ri)]) { b.rows[Number(ri)][Number(ci)] = td.innerText; saveState(true); }
+      }));
+
+      blocksEl.querySelectorAll('[data-toggle-todo]').forEach(cb => cb.addEventListener('change', () => {
+        pushUndoSnapshot();
+        const b = page.blocks.find(x => x.id === cb.getAttribute('data-toggle-todo'));
+        if (b) { b.checked = cb.checked; saveState(); render(); }
+      }));
+      blocksEl.querySelectorAll('[data-toggle-card]').forEach(btn => btn.addEventListener('click', () => {
+        const b = page.blocks.find(x => x.id === btn.getAttribute('data-toggle-card'));
+        if (b) { b.open = !b.open; saveState(); render(); }
+      }));
+      blocksEl.querySelectorAll('[data-delete-block]').forEach(btn => btn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        page.blocks = page.blocks.filter(x => x.id !== btn.getAttribute('data-delete-block'));
+        saveState(); render();
+      }));
+      blocksEl.querySelectorAll('[data-move-up]').forEach(btn => btn.addEventListener('click', () => {
+        pushUndoSnapshot();
+        const idx = page.blocks.findIndex(x => x.id === btn.getAttribute('data-move-up'));
+        if (idx > 0) { [page.blocks[idx-1], page.blocks[idx]] = [page.blocks[idx], page.blocks[idx-1]]; saveState(); render(); }
+      }));
+      blocksEl.querySelectorAll('[data-add-after]').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation(); openSlashMenu(btn.getBoundingClientRect(), page.id, btn.getAttribute('data-add-after'));
+      }));
+      blocksEl.querySelectorAll('[data-copy-code]').forEach(btn => btn.addEventListener('click', () => {
+        const b = page.blocks.find(x => x.id === btn.getAttribute('data-copy-code'));
+        if (b) copyText(b.content, 'تم نسخ الكود');
+      }));
+
+      document.querySelectorAll('[data-fmt-cmd]').forEach(btn => {
+        btn.addEventListener('mousedown', e => e.preventDefault());
+        btn.addEventListener('click', () => {
+          const cmd = btn.getAttribute('data-fmt-cmd');
+          const val = btn.getAttribute('data-fmt-val') || null;
+          try { document.execCommand(cmd, false, val); } catch (err) {}
+          const activeEl = document.activeElement;
+          if (activeEl && activeEl.hasAttribute('data-field')) {
+            const bid = activeEl.closest('[data-block-id]')?.getAttribute('data-block-id');
+            const blk = page.blocks.find(b => b.id === bid);
+            if (blk) { blk[activeEl.getAttribute('data-field')] = activeEl.innerText; saveState(true); }
+          }
+        });
+      });
+      document.querySelectorAll('[data-open-related]').forEach(btn => btn.addEventListener('click', () => {
+        state.activePageId = btn.getAttribute('data-open-related');
+        state.mode = 'editor'; saveState(true); render();
+      }));
+      const ni = document.getElementById('noteAddImageBtn');
+      if (ni) ni.addEventListener('click', () => document.getElementById('noteImageUploadInput').click());
+      const nd = document.getElementById('noteAddDrawBtn');
+      if (nd) nd.addEventListener('click', () => openDrawingModal('block', page.courseId));
+      document.getElementById('addBlockBottomBtn').addEventListener('click', e => {
+        e.stopPropagation(); openSlashMenu(e.currentTarget.getBoundingClientRect(), page.id, null);
+      });
+    }
+
+    function openSlashMenu(rect, pageId, afterBlockId) {
+      slashTargetPageId = pageId; slashInsertAfterBlockId = afterBlockId;
+      const menu = document.getElementById('slashMenu');
+      const items = document.getElementById('slashMenuItems');
+      items.innerHTML = BLOCK_TYPES.map(bt => `
+        <button data-insert-type="${bt.type}" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover-surface text-right transition">
+          <div class="w-7 h-7 rounded-lg bg-surface border border-theme flex items-center justify-center shrink-0 text-secondary"><i data-lucide="${bt.icon}" class="w-3.5 h-3.5"></i></div>
+          <div class="min-w-0"><div class="text-xs font-semibold text-primary">${bt.label}</div><div class="text-[10px] text-muted truncate">${bt.desc}</div></div>
+        </button>
+      `).join('');
+      menu.classList.remove('hidden');
+      menu.style.top = Math.min(window.innerHeight - 310, Math.max(12, rect.bottom + 6)) + 'px';
+      menu.style.left = Math.min(window.innerWidth - 270, Math.max(12, rect.left)) + 'px';
+      items.querySelectorAll('[data-insert-type]').forEach(btn => btn.addEventListener('click', () => {
+        insertBlock(btn.getAttribute('data-insert-type')); menu.classList.add('hidden');
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function insertBlock(type) {
+      const page = state.pages.find(p => p.id === slashTargetPageId);
+      if (!page) return;
+      pushUndoSnapshot();
+      let nb = { id: uid('b'), type };
+      if (type === 'paragraph') nb.content = '';
+      if (type === 'heading') nb.content = 'عنوان جديد';
+      if (type === 'quote') nb.content = 'اقتباس أو تعريف مهم...';
+      if (type === 'callout') nb.content = 'نقطة مهمة للتركيز في الامتحان...';
+      if (type === 'code') { nb.lang = 'python'; nb.content = '# كود جديد\nprint("Mudawen Pro")'; }
+      if (type === 'formula') nb.content = 'f(x) = a·x² + b·x + c';
+      if (type === 'todo') { nb.content = 'مهمة جديدة'; nb.checked = false; }
+      if (type === 'toggle') { nb.question = 'السؤال؟'; nb.answer = 'الإجابة...'; nb.open = true; }
+      if (type === 'table') nb.rows = [['المفهوم', 'الشرح', 'مثال'], ['', '', '']];
+      if (type === 'image') {
+        document.getElementById('noteImageUploadInput').click();
+        return;
+      }
+      if (type === 'drawing') {
+        openDrawingModal('block', page.courseId);
+        return;
+      }
+
+      if (slashInsertAfterBlockId) {
+        const i = page.blocks.findIndex(b => b.id === slashInsertAfterBlockId);
+        page.blocks.splice(i + 1, 0, nb);
+      } else page.blocks.push(nb);
+      page.updatedAt = 'الآن'; saveState(); render(); showToast('تمت إضافة الكتلة');
+    }
+
+    function render() {
+      applyTheme(); renderSidebar(); renderHeader();
+      const view = document.getElementById('viewContainer');
+      if (state.activeView === 'welcome') view.innerHTML = renderWelcomeView();
+      else if (state.activeView === 'dashboard') view.innerHTML = renderDashboardView();
+      else if (state.activeView === 'courses') view.innerHTML = renderCoursesView();
+      else if (state.activeView === 'courseDetail') view.innerHTML = renderCourseDetailView();
+      else if (state.activeView === 'gpa') view.innerHTML = renderGpaView();
+      else if (state.activeView === 'files') view.innerHTML = renderFilesView();
+      else if (state.activeView === 'schedule') view.innerHTML = renderScheduleView();
+      else if (state.activeView === 'flashcardsHub') view.innerHTML = renderFlashcardsHubView();
+      else {
+        const p = getActivePage();
+        view.innerHTML = p ? (state.mode === 'study' ? renderPageStudyView(p) : renderEditorView(p)) : renderDashboardView();
+      }
+      bindViewEvents();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else fallbackCopy(text, msg);
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function generateMarkdown(page) {
+      const c = getCourse(page.courseId);
+      const lines = [`# ${page.icon} ${page.title}`, c ? `> المادة: ${c.code} — ${c.name}` : '', ''];
+      page.blocks.forEach(b => {
+        if (b.type === 'heading') lines.push(`## ${b.content}`, '');
+        else if (b.type === 'quote') lines.push(`> ${b.content}`, '');
+        else if (b.type === 'callout') lines.push(`> 💡 ${b.content}`, '');
+        else if (b.type === 'divider') lines.push('---', '');
+        else if (b.type === 'code') lines.push('```' + (b.lang || ''), b.content, '```', '');
+        else if (b.type === 'formula') lines.push(`$$\n${b.content}\n$$`, '');
+        else if (b.type === 'todo') lines.push(`- [${b.checked ? 'x' : ' '}] ${b.content}`);
+        else if (b.type === 'toggle') lines.push(`<details>\n<summary>${b.question}</summary>\n\n${b.answer}\n</details>`, '');
+        else if (b.type === 'table' && b.rows) lines.push(b.rows.map(r => '| ' + r.join(' | ') + ' |').join('\n'), '');
+        else lines.push(b.content || '', '');
+      });
+      return lines.join('\n').trim();
+    }
+
+    function renderSearchResults(q) {
+      const query = q.trim().toLowerCase();
+      const box = document.getElementById('searchResults');
+      const items = [];
+      state.pages.forEach(p => {
+        if (!query || p.title.toLowerCase().includes(query) || p.blocks.some(b => `${b.content||''} ${b.question||''} ${b.answer||''}`.toLowerCase().includes(query))) {
+          items.push({ type: 'page', id: p.id, icon: p.icon, title: p.title, sub: 'صفحة ملاحظات' });
+        }
+      });
+      state.files.forEach(f => {
+        if (!query || f.name.toLowerCase().includes(query) || (f.note||'').toLowerCase().includes(query) || (f.content||'').toLowerCase().includes(query)) {
+          items.push({ type: 'file', id: f.id, icon: '📎', title: f.name, sub: 'ملف في المكتبة' });
+        }
+      });
+      state.courses.forEach(c => {
+        if (query && (c.name.toLowerCase().includes(query) || c.code.toLowerCase().includes(query))) {
+          items.push({ type: 'course', id: c.id, icon: '📚', title: c.name, sub: c.code });
+        }
+      });
+      if (items.length === 0) { box.innerHTML = `<div class="py-8 text-center text-xs text-muted">لا توجد نتائج مطابقة</div>`; return; }
+      box.innerHTML = items.map(it => `
+        <button data-sr-type="${it.type}" data-sr-id="${it.id}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover-surface text-right">
+          <div class="flex items-center gap-2.5 min-w-0"><span class="text-base">${it.icon}</span><div class="min-w-0"><div class="text-xs font-semibold text-primary truncate">${escapeHtml(it.title)}</div><div class="text-[10px] text-muted">${it.sub}</div></div></div>
+          <i data-lucide="corner-down-left" class="w-3.5 h-3.5 text-muted shrink-0"></i>
+        </button>
+      `).join('');
+      box.querySelectorAll('[data-sr-type]').forEach(btn => btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-sr-type'), id = btn.getAttribute('data-sr-id');
+        if (t === 'page') { state.activeView = 'page'; state.activePageId = id; state.mode = 'editor'; render(); }
+        else if (t === 'file') { state.activeView = 'files'; render(); openFileModal(id); }
+        else { state.activeView = 'courses'; render(); }
+        closeModal('searchModal');
+      }));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderFeaturesList(q = '') {
+      const query = q.trim().toLowerCase();
+      const filtered = FEATURES_LIST.filter(([cat, name]) => !query || cat.toLowerCase().includes(query) || name.toLowerCase().includes(query));
+      document.getElementById('featuresListContainer').innerHTML = filtered.map(([cat, name], i) => `
+        <div class="flex items-start gap-2 p-2.5 rounded-xl bg-sidebar border border-theme">
+          <span class="w-5 h-5 rounded-md accent-soft flex items-center justify-center text-[10px] font-bold shrink-0">${i+1}</span>
+          <div class="min-w-0">
+            <div class="font-semibold text-primary leading-snug">${name}</div>
+            <div class="text-[10px] text-muted">${cat}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+    function updatePomodoroDisplay() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      document.getElementById('pomodoroDisplay').textContent = `${m}:${s}`;
+    }
+
+    // ---------- GLOBAL LISTENERS ----------
+    document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal'))));
+    ['searchModal', 'templateModal', 'exportModal', 'backupModal', 'featuresModal', 'fileEditorModal', 'clearAllModal', 'drawingModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) closeModal(id); });
+    });
+
+    document.querySelectorAll('[data-nav-view]').forEach(btn => btn.addEventListener('click', () => {
+      state.activeView = btn.getAttribute('data-nav-view'); flashcardIndex = 0; flashcardFlipped = false;
+      saveState(true); render(); closeMobileSidebar();
+    }));
+
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+      if (window.innerWidth < 768) openMobileSidebar();
+      else document.getElementById('sidebar').classList.toggle('hidden');
+    });
+    document.getElementById('closeSidebarMobile').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    document.querySelectorAll('[data-theme-btn]').forEach(btn => btn.addEventListener('click', () => {
+      state.theme = btn.getAttribute('data-theme-btn'); saveState(true); applyTheme();
+    }));
+
+    document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+      state.mode = btn.getAttribute('data-mode'); flashcardIndex = 0; flashcardFlipped = false; saveState(true); render();
+    }));
+
+    document.getElementById('openSearchBtn').addEventListener('click', () => {
+      openModal('searchModal'); document.getElementById('searchInput').value = ''; renderSearchResults('');
+      setTimeout(() => document.getElementById('searchInput').focus(), 40);
+    });
+    document.getElementById('closeSearchBtn').addEventListener('click', () => closeModal('searchModal'));
+    document.getElementById('searchInput').addEventListener('input', e => renderSearchResults(e.target.value));
+
+    document.getElementById('openTemplateModalBtn').addEventListener('click', () => {
+      document.getElementById('templateCourseSelect').innerHTML = state.courses.map(c => `<option value="${c.id}">${escapeHtml(c.code + ' — ' + c.name)}</option>`).join('');
+      openModal('templateModal');
+    });
+    document.querySelectorAll('[data-pick-template]').forEach(btn => btn.addEventListener('click', () => {
+      createNewPageFromTemplate(document.getElementById('templateCourseSelect').value, btn.getAttribute('data-pick-template'));
+      closeModal('templateModal');
+    }));
+
+    document.getElementById('openFeaturesBtn').addEventListener('click', () => { renderFeaturesList(''); openModal('featuresModal'); });
+    document.getElementById('featuresFilterInput').addEventListener('input', e => renderFeaturesList(e.target.value));
+
+    document.getElementById('openBackupBtn').addEventListener('click', () => openModal('backupModal'));
+    document.getElementById('downloadBackupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mudawen_backup.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast('تم تحميل النسخة الاحتياطية');
+    });
+    document.getElementById('importBackupInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed && Array.isArray(parsed.pages) && Array.isArray(parsed.courses)) {
+            state = parsed; saveState(); render(); closeModal('backupModal'); showToast('تم استيراد النسخة الاحتياطية بنجاح');
+          } else showToast('ملف النسخة غير صالح');
+        } catch (err) { showToast('تعذر قراءة ملف JSON'); }
+      };
+      r.readAsText(file);
+    });
+    function clearAllDataCompletely() {
+      const keepTheme = state.theme || 'light';
+      const keepFontSize = state.fontSize || 15;
+      state = {
+        theme: keepTheme,
+        fontSize: keepFontSize,
+        activeView: 'welcome',
+        activePageId: null,
+        mode: 'editor',
+        pomoSessions: 0,
+        scratchpad: '',
+        gpaConfig: { scale: 'standard', prevGpa: 0, prevCredits: 0, targetGpa: 3.5 },
+        courses: [],
+        schedule: [],
+        files: [],
+        pages: [],
+        tasks: []
+      };
+      undoStack = [];
+      flashcardIndex = 0;
+      flashcardFlipped = false;
+      flashcardMastered = {};
+      hubShuffledOrder = null;
+      editingCourseId = null;
+      editingFileId = null;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      closeModal('clearAllModal');
+      closeModal('backupModal');
+      render();
+      showToast('تم مسح كل البيانات — مساحتك فاضية وجاهزة من الصفر ✨');
+    }
+
+    document.getElementById('openClearAllBtn').addEventListener('click', () => openModal('clearAllModal'));
+    document.getElementById('backupOpenClearBtn').addEventListener('click', () => {
+      closeModal('backupModal');
+      openModal('clearAllModal');
+    });
+    document.getElementById('confirmClearAllBtn').addEventListener('click', clearAllDataCompletely);
+    document.getElementById('clearRestoreDemoBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); closeModal('clearAllModal'); render(); showToast('تمت استعادة البيانات التجريبية');
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); render(); closeModal('backupModal'); showToast('تمت إعادة تعيين البيانات');
+    });
+
+    // Page header actions
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (undoStack.length === 0) { showToast('لا يوجد تعديل للتراجع عنه'); return; }
+      state.pages = JSON.parse(undoStack.pop()); saveState(); render(); showToast('تم التراجع عن آخر تعديل');
+    });
+    document.getElementById('fontSizeBtn').addEventListener('click', () => {
+      const sizes = [13, 15, 18];
+      state.fontSize = sizes[(sizes.indexOf(state.fontSize) + 1) % sizes.length];
+      saveState(true); applyTheme(); showToast(`حجم الخط: ${state.fontSize}px`);
+    });
+    document.getElementById('zenModeBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    });
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const p = getActivePage(); if (!p) return;
+      document.getElementById('exportTextarea').value = generateMarkdown(p);
+      openModal('exportModal');
+    });
+    document.getElementById('copyExportBtn').addEventListener('click', () => copyText(document.getElementById('exportTextarea').value, 'تم نسخ الـ Markdown'));
+    document.getElementById('printPdfBtn').addEventListener('click', () => { closeModal('exportModal'); setTimeout(() => window.print(), 200); });
+
+    // File Editor Modal Save / Download
+    document.getElementById('saveFileEditsBtn').addEventListener('click', () => {
+      const file = state.files.find(f => f.id === editingFileId);
+      if (!file) return;
+      file.name = document.getElementById('editFileNameInput').value.trim() || file.name;
+      file.note = document.getElementById('editFileNoteInput').value;
+      file.courseId = document.getElementById('editFileCourseSelect').value;
+      const te = document.getElementById('fileTextEditor');
+      if (te && file.kind === 'text') {
+        file.content = te.value;
+        file.size = new Blob([te.value]).size;
+      }
+      file.updatedAt = 'الآن';
+      saveState(); render(); showToast('تم حفظ تعديلات الملف');
+    });
+    document.getElementById('downloadEditedFileBtn').addEventListener('click', () => {
+      const file = state.files.find(f => f.id === editingFileId);
+      if (!file) return;
+      const te = document.getElementById('fileTextEditor');
+      if (te && file.kind === 'text') file.content = te.value;
+      downloadFileObj(file);
+    });
+
+    // Pomodoro
+    document.getElementById('pomodoroToggleBtn').addEventListener('click', () => {
+      pomoRunning = !pomoRunning; clearInterval(pomoInterval);
+      if (pomoRunning) {
+        pomoInterval = setInterval(() => {
+          if (pomoSeconds > 0) { pomoSeconds--; updatePomodoroDisplay(); }
+          else {
+            pomoRunning = false; clearInterval(pomoInterval);
+            state.pomoSessions = (state.pomoSessions || 0) + 1; saveState(true);
+            showToast('انتهت جلسة التركيز! أحسنت 👏');
+          }
+        }, 1000);
+      }
+      document.getElementById('pomodoroIcon').setAttribute('data-lucide', pomoRunning ? 'pause' : 'play');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('pomodoroModeBtn').addEventListener('click', () => {
+      pomoRunning = false; clearInterval(pomoInterval);
+      pomoModeIdx = (pomoModeIdx + 1) % POMO_MODES.length;
+      pomoSeconds = POMO_MODES[pomoModeIdx].sec;
+      document.getElementById('pomodoroModeBtn').textContent = POMO_MODES[pomoModeIdx].label;
+      updatePomodoroDisplay();
+      document.getElementById('pomodoroIcon').setAttribute('data-lucide', 'play');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('pomodoroResetBtn').addEventListener('click', () => {
+      pomoRunning = false; clearInterval(pomoInterval);
+      pomoSeconds = POMO_MODES[pomoModeIdx].sec; updatePomodoroDisplay();
+      document.getElementById('pomodoroIcon').setAttribute('data-lucide', 'play');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    // Ambient Noise (Web Audio API)
+    document.getElementById('ambientBtn').addEventListener('click', () => {
+      const btn = document.getElementById('ambientBtn');
+      if (!ambientOn) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const bufferSize = audioCtx.sampleRate * 2;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i]; data[i] *= 0.25;
+          }
+          noiseNode = audioCtx.createBufferSource();
+          noiseNode.buffer = buffer; noiseNode.loop = true;
+          noiseNode.connect(audioCtx.destination); noiseNode.start();
+          ambientOn = true; btn.classList.add('accent-soft');
+          showToast('تم تشغيل صوت المطر للتركيز 🌧️');
+        } catch (e) { showToast('المتصفح منع تشغيل الصوت'); }
+      } else {
+        if (noiseNode) noiseNode.stop();
+        if (audioCtx) audioCtx.close();
+        ambientOn = false; btn.classList.remove('accent-soft');
+        showToast('تم إيقاف صوت التركيز');
+      }
+    });
+
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('slashMenu');
+      if (!menu.classList.contains('hidden') && !menu.contains(e.target)) menu.classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault(); openModal('searchModal'); renderSearchResults('');
+        setTimeout(() => document.getElementById('searchInput').focus(), 40);
+      }
+      if (e.key === 'Escape') {
+        ['searchModal', 'templateModal', 'exportModal', 'backupModal', 'featuresModal', 'fileEditorModal', 'clearAllModal', 'drawingModal'].forEach(closeModal);
+        document.getElementById('slashMenu').classList.add('hidden');
+      }
+    });
+
+    // ---------- WRITTEN FILE & DRAWING CANVAS ----------
+    let drawCourseId = '';
+
+    function createWrittenFile(courseId) {
+      const f = {
+        id: uid('f'),
+        name: `صفحة_مكتوبة_${state.files.length + 1}.md`,
+        mime: 'text/markdown',
+        size: 0,
+        courseId: courseId || (state.courses[0]?.id || ''),
+        updatedAt: 'الآن',
+        note: 'صفحة مكتوبة جديدة',
+        kind: 'text',
+        content: '# عنوان الصفحة\n\nاكتب ملاحظاتك أو ملخصك هنا...'
+      };
+      f.size = new Blob([f.content]).size;
+      state.files.unshift(f);
+      saveState();
+      render();
+      openFileModal(f.id);
+    }
+
+    function openDrawingModal(mode, courseId) {
+      drawTargetMode = mode;
+      drawCourseId = courseId || (state.courses[0]?.id || '');
+      const canvas = document.getElementById('drawCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      document.getElementById('drawTitleInput').value = mode === 'block' ? 'رسم توضيحي للمحاضرة' : `رسمة_${state.files.length + 1}`;
+      drawErasing = false;
+      document.getElementById('drawEraserBtn').classList.remove('accent-soft');
+      openModal('drawingModal');
+    }
+
+    (function initCanvas() {
+      const canvas = document.getElementById('drawCanvas');
+      const ctx = canvas.getContext('2d');
+      let lastX = 0, lastY = 0;
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: (pt.clientX - rect.left) * scaleX, y: (pt.clientY - rect.top) * scaleY };
+      }
+
+      function start(e) {
+        isDrawing = true;
+        const p = getPos(e); lastX = p.x; lastY = p.y;
+      }
+      function move(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = drawErasing ? '#ffffff' : drawColor;
+        ctx.lineWidth = Number(document.getElementById('drawSizeInput').value) || 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        lastX = p.x; lastY = p.y;
+      }
+      function stop() { isDrawing = false; }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', stop);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', stop);
+
+      document.querySelectorAll('[data-draw-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          drawColor = btn.getAttribute('data-draw-color');
+          drawErasing = false;
+          document.getElementById('drawEraserBtn').classList.remove('accent-soft');
+        });
+      });
+
+      document.getElementById('drawEraserBtn').addEventListener('click', () => {
+        drawErasing = !drawErasing;
+        document.getElementById('drawEraserBtn').classList.toggle('accent-soft', drawErasing);
+      });
+
+      document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      });
+
+      document.getElementById('saveDrawingBtn').addEventListener('click', () => {
+        const title = document.getElementById('drawTitleInput').value.trim() || 'رسمة';
+        const dataUrl = canvas.toDataURL('image/png');
+        if (drawTargetMode === 'block' && state.activeView === 'page') {
+          const page = getActivePage();
+          if (page) {
+            pushUndoSnapshot();
+            page.blocks.push({ id: uid('b'), type: 'drawing', dataUrl, caption: title });
+            page.updatedAt = 'الآن';
+            saveState(); closeModal('drawingModal'); render(); showToast('تم إدراج الرسمة داخل المحاضرة');
+            return;
+          }
+        }
+        state.files.unshift({
+          id: uid('f'),
+          name: title.endsWith('.png') ? title : title + '.png',
+          mime: 'image/png',
+          size: Math.round(dataUrl.length * 0.75),
+          courseId: drawCourseId || (state.courses[0]?.id || ''),
+          updatedAt: 'الآن',
+          note: 'لوحة رسم مرسومة داخل التطبيق',
+          kind: 'image',
+          dataUrl
+        });
+        saveState(); closeModal('drawingModal'); render(); showToast('تم حفظ الرسمة في مكتبة الملفات');
+      });
+    })();
+
+    // Upload image straight into current Lecture Note
+    document.getElementById('noteImageUploadInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const page = getActivePage();
+      if (!page) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pushUndoSnapshot();
+        page.blocks.push({ id: uid('b'), type: 'image', dataUrl: String(reader.result || ''), caption: file.name });
+        page.updatedAt = 'الآن';
+        saveState(); render(); showToast('تم إرفاق الصورة داخل المحاضرة');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // Init
+    render();
+    updatePomodoroDisplay();
+  </script>
+</body>
+</html>
