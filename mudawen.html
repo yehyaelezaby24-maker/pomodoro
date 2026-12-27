@@ -207,6 +207,7 @@
     @media (max-width: 640px) {
       .notion-cover { height: 84px; }
     }
+    @media (max-width: 767px) { #blocksContainer .block-controls { right: auto; left: 0; top: -24px; z-index: 5; background: var(--bg-app); border-radius: 8px; opacity: 1; } #blocksContainer .block-row:has([contenteditable]):not(:focus-within) .block-controls { display: none; } }
   </style>
 <style>
 .big{padding:14px 12px;border-radius:14px;font-weight:700;font-size:.9rem;min-height:52px}
@@ -370,17 +371,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
             <i data-lucide="cloud-rain" class="w-4 h-4"></i>
           </button>
 
-          <!-- Pomodoro Widget -->
-          <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-surface border border-theme text-xs">
-            <button id="pomodoroToggleBtn" class="flex items-center gap-1 font-medium hover:opacity-80" title="تشغيل/إيقاف Pomodoro">
-              <i id="pomodoroIcon" data-lucide="play" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
-              <span id="pomodoroDisplay" class="font-mono-code font-semibold" dir="ltr">25:00</span>
-            </button>
-            <button id="pomodoroModeBtn" class="text-[10px] px-1.5 py-0.5 rounded bg-app border border-theme text-muted hover:text-primary" title="تغيير مدة الجلسة">25د</button>
-            <button id="pomodoroResetBtn" class="text-muted hover:text-primary p-0.5" title="إعادة ضبط">
-              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-            </button>
-          </div>
+          <button id="appTimerBtn" class="px-2.5 py-1.5 rounded-lg bg-surface border border-theme text-xs font-medium text-primary" title="مؤقت البرنامج">⏱ <span id="appTimerText" dir="rtl">المؤقت</span></button>
 
           <!-- Editor / Study Switcher (shown on page view) -->
           <div id="modeSwitcher" class="flex items-center bg-surface border border-theme rounded-lg p-0.5 hidden">
@@ -742,7 +733,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
       ['المذاكرة والجدول', 'تتبع البطاقات المتقنة والمراجعة'],
       ['المذاكرة والجدول', 'الجدول الدراسي الأسبوعي (إضافة/حذف محاضرات)'],
       ['المذاكرة والجدول', 'سجل الحضور والغياب مع تنبيه نسبة الخطر'],
-      ['المذاكرة والجدول', 'مؤقت Pomodoro (25د / 50د / 5د) + عداد الجلسات'],
+      ['المذاكرة والجدول', 'زرار لمؤقت البرنامج + عداد الجلسات'],
       ['المذاكرة والجدول', 'صوت مطر هادئ للتركيز بدون إنترنت (Web Audio)'],
       ['عام وحفظ البيانات', 'بحث شامل فوري (⌘K / Ctrl+K)'],
       ['عام وحفظ البيانات', '3 أوضاع إضاءة (فاتح / ورقي Sepia / داكن)'],
@@ -823,13 +814,6 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
     let drawColor = '#1f2328';
     let drawErasing = false;
     let isDrawing = false;
-
-    // Pomodoro state
-    const POMO_MODES = [{ label: '25د', sec: 25 * 60 }, { label: '50د', sec: 50 * 60 }, { label: '5د', sec: 5 * 60 }];
-    let pomoModeIdx = 0;
-    let pomoSeconds = POMO_MODES[0].sec;
-    let pomoRunning = false;
-    let pomoInterval = null;
 
     // Ambient Noise (Web Audio API)
     let audioCtx = null;
@@ -1123,7 +1107,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
         <button data-tour class="big w-full accent-bg">👋 ورّيني الشرح</button>
         ${hasDemo ? '<button data-clean-demo class="big w-full border border-theme text-primary">🧹 امسح البيانات التجريبية</button>' : ''}
         <h2 class="text-base font-bold text-primary pt-3">دليل الاستخدام</h2>
-        <details class="guide" open><summary>🚀 البداية في 3 خطوات</summary><ul><li>من القائمة الجانبية (الزرار اللي فوق) افتح «المواد المسجلة» وضيف مادة باسمها وكودها وساعاتها وميعاد امتحانها.</li><li>افتح المادة وضيف محاضرة. ممكن تختار قالب: محاضرة أو امتحان أو معمل أو صفحة فاضية.</li><li>اكتب، وكل حاجة بتتحفظ لوحدها على جهازك.</li></ul></details><details class="guide"><summary>✍️ الكتابة في الصفحة</summary><ul><li>اكتب / عشان تضيف: عنوان، مهمة، سؤال/إجابة، ملاحظة مميزة، اقتباس، جدول، كود، معادلة، صورة، رسمة أو فاصل.</li><li>علّم على الكلام عشان تعمله عريض أو مائل أو تحته خط أو تظلله.</li><li>تقدر تحرك الكتل لفوق ولتحت، تمسحها، وتتراجع بزرار التراجع.</li><li>فيه كمان تكبير الخط، ووضع التركيز، وتغيير أيقونة الصفحة، والوسوم، والتثبيت في المفضلة، وتكرار الصفحة.</li></ul></details><details class="guide"><summary>🎓 المواد والمهام</summary><ul><li>كل مادة ليها لون وقسم خاص بمحاضراتها وملفاتها، وتقدر تعدلها أو تمسحها.</li><li>من لوحة التحكم ضيف المهام والتسليمات وعلّم على اللي خلص، وتابع العد التنازلي لأقرب امتحان.</li></ul></details><details class="guide"><summary>🧠 بطاقات المذاكرة</summary><ul><li>أي كتلة سؤال/إجابة بتتحول لبطاقة لوحدها.</li><li>من «بنك بطاقات المذاكرة» راجع كل المواد، اخلط البطاقات، وعلّم اللي أتقنته.</li></ul></details><details class="guide"><summary>📊 حاسبة المعدل</summary><ul><li>اختار سلم التقديرات، ودخّل معدلك وساعاتك السابقة.</li><li>حدد تقدير كل مادة، وهتشوف الفصلي والتراكمي والمتوسط المطلوب للمعدل اللي نفسك فيه.</li></ul></details><details class="guide"><summary>📅 الجدول والحضور</summary><ul><li>ضيف مواعيد محاضراتك الأسبوعية بالقاعة.</li><li>سجّل حضور أو غياب، وهيظهر لك تنبيه لو نسبة الحضور بقت خطر.</li></ul></details><details class="guide"><summary>📁 الملفات</summary><ul><li>ارفع صور أو PDF أو صوت أو فيديو أو ملفات نصية، وصفّيها حسب النوع والمادة.</li><li>الملفات النصية بتتعدل جوه البرنامج، وأي ملف تقدر تسميه من جديد وتكتب له ملاحظة وتنزّله.</li><li>الملفات الكبيرة بتملا مساحة المتصفح بسرعة.</li></ul></details><details class="guide"><summary>⏱️ التركيز والبحث</summary><ul><li>مؤقت 25 أو 50 أو 5 دقايق، مع صوت مطر من غير نت.</li><li>زرار البحث بيدوّر في كل حاجة (على الكمبيوتر Ctrl+K).</li><li>المظهر: فاتح أو ورقي أو داكن.</li></ul></details><details class="guide"><summary>💾 حفظ بياناتك (مهم)</summary><ul><li>البيانات محفوظة على المتصفح ده بس. مسح بيانات المتصفح بيمسحها.</li><li>من زرار النسخة الاحتياطية في القائمة الجانبية صدّر ملف JSON كل فترة، واستورده على أي جهاز تاني.</li><li>تقدر تصدّر أي صفحة Markdown أو تطبعها PDF.</li><li>زرار سلة المهملات بيمسح كل حاجة، فخد نسخة الأول.</li></ul></details></div>`;
+        <details class="guide" open><summary>🚀 البداية في 3 خطوات</summary><ul><li>من القائمة الجانبية (الزرار اللي فوق) افتح «المواد المسجلة» وضيف مادة باسمها وكودها وساعاتها وميعاد امتحانها.</li><li>افتح المادة وضيف محاضرة. ممكن تختار قالب: محاضرة أو امتحان أو معمل أو صفحة فاضية.</li><li>اكتب، وكل حاجة بتتحفظ لوحدها على جهازك.</li></ul></details><details class="guide"><summary>✍️ الكتابة في الصفحة</summary><ul><li>اكتب / عشان تضيف: عنوان، مهمة، سؤال/إجابة، ملاحظة مميزة، اقتباس، جدول، كود، معادلة، صورة، رسمة أو فاصل.</li><li>علّم على الكلام عشان تعمله عريض أو مائل أو تحته خط أو تظلله.</li><li>تقدر تحرك الكتل لفوق ولتحت، تمسحها، وتتراجع بزرار التراجع.</li><li>فيه كمان تكبير الخط، ووضع التركيز، وتغيير أيقونة الصفحة، والوسوم، والتثبيت في المفضلة، وتكرار الصفحة.</li></ul></details><details class="guide"><summary>🎓 المواد والمهام</summary><ul><li>كل مادة ليها لون وقسم خاص بمحاضراتها وملفاتها، وتقدر تعدلها أو تمسحها.</li><li>من لوحة التحكم ضيف المهام والتسليمات وعلّم على اللي خلص، وتابع العد التنازلي لأقرب امتحان.</li></ul></details><details class="guide"><summary>🧠 بطاقات المذاكرة</summary><ul><li>أي كتلة سؤال/إجابة بتتحول لبطاقة لوحدها.</li><li>من «بنك بطاقات المذاكرة» راجع كل المواد، اخلط البطاقات، وعلّم اللي أتقنته.</li></ul></details><details class="guide"><summary>📊 حاسبة المعدل</summary><ul><li>اختار سلم التقديرات، ودخّل معدلك وساعاتك السابقة.</li><li>حدد تقدير كل مادة، وهتشوف الفصلي والتراكمي والمتوسط المطلوب للمعدل اللي نفسك فيه.</li></ul></details><details class="guide"><summary>📅 الجدول والحضور</summary><ul><li>ضيف مواعيد محاضراتك الأسبوعية بالقاعة.</li><li>سجّل حضور أو غياب، وهيظهر لك تنبيه لو نسبة الحضور بقت خطر.</li></ul></details><details class="guide"><summary>📁 الملفات</summary><ul><li>ارفع صور أو PDF أو صوت أو فيديو أو ملفات نصية، وصفّيها حسب النوع والمادة.</li><li>الملفات النصية بتتعدل جوه البرنامج، وأي ملف تقدر تسميه من جديد وتكتب له ملاحظة وتنزّله.</li><li>الملفات الكبيرة بتملا مساحة المتصفح بسرعة.</li></ul></details><details class="guide"><summary>⏱️ التركيز والبحث</summary><ul><li>المؤقت واحد في البرنامج كله: دوس على زرار ⏱ فوق.</li><li>زرار البحث بيدوّر في كل حاجة (على الكمبيوتر Ctrl+K).</li><li>المظهر: فاتح أو ورقي أو داكن.</li></ul></details><details class="guide"><summary>💾 حفظ بياناتك (مهم)</summary><ul><li>البيانات محفوظة على المتصفح ده بس. مسح بيانات المتصفح بيمسحها.</li><li>من زرار النسخة الاحتياطية في القائمة الجانبية صدّر ملف JSON كل فترة، واستورده على أي جهاز تاني.</li><li>تقدر تصدّر أي صفحة Markdown أو تطبعها PDF.</li><li>زرار سلة المهملات بيمسح كل حاجة، فخد نسخة الأول.</li></ul></details></div>`;
     }
     const DEMO_ID = /^(c-(cs|chem|econ|math)|s-[1-4]|f-[12]|p-(cs|chem|econ)-1|t-[1-3])$/;
     document.addEventListener('click', e => {
@@ -1138,6 +1122,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
     });
 
     // ---------- VIEW 1: DASHBOARD ----------
+    function appSessions() {
+      let n = state.pomoSessions || 0;
+      try { Object.values(JSON.parse(localStorage.getItem('pomo3')).days).forEach(d => n += d.n || 0); } catch (e) {}
+      return n;
+    }
     function renderDashboardView() {
       const totalCards = state.pages.reduce((s, p) => s + p.blocks.filter(b => b.type === 'toggle').length, 0);
       const pendingTasks = state.tasks.filter(t => !t.done).length;
@@ -1176,7 +1165,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
             <div class="p-4 rounded-2xl bg-sidebar border border-theme cursor-pointer hover:shadow-sm" data-jump-view="flashcardsHub">
               <div class="text-[11px] text-muted">بطاقات المراجعة</div>
               <div class="text-2xl font-bold text-primary mt-0.5">${totalCards}</div>
-              <div class="text-[10px] text-muted">${state.pomoSessions} جلسات تركيز</div>
+              <div class="text-[10px] text-muted">${appSessions()} جلسات تركيز</div>
             </div>
             <div class="p-4 rounded-2xl bg-sidebar border border-theme">
               <div class="text-[11px] text-muted">أقرب امتحان</div>
@@ -1534,7 +1523,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
                 </tr>
               </thead>
               <tbody class="divide-y" style="border-color: var(--border);">
-                ${state.courses.map(c => {
+                ${state.courses.filter(c => !c.general).map(c => {
                   const pts = getGradePoints(c.grade);
                   const totalPts = pts * (Number(c.credits) || 0);
                   return `
@@ -1990,6 +1979,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>كتلة جديدة</span>
                 <kbd class="px-1 py-0.5 rounded bg-app border border-theme text-[10px] font-mono-code">/</kbd>
               </button>
+              <button data-voice="dictate" class="px-3 py-1.5 rounded-xl bg-surface border border-theme text-xs font-medium text-secondary">🎤 إملاء</button>
+              <button data-voice="read" class="px-3 py-1.5 rounded-xl bg-surface border border-theme text-xs font-medium text-secondary">🔊 اقرا</button>
               <button id="noteAddImageBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover-surface border border-theme text-xs font-medium text-secondary">
                 <i data-lucide="image" class="w-3.5 h-3.5"></i><span>أضف صورة</span>
               </button>
@@ -2218,6 +2209,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
         }));
         document.querySelectorAll('[data-del-course]').forEach(btn => btn.addEventListener('click', () => {
           const cid = btn.getAttribute('data-del-course');
+          if (!confirm('تمسح المادة وكل الصفحات اللي جواها؟')) return;
           state.courses = state.courses.filter(c => c.id !== cid);
           state.pages = state.pages.filter(p => p.courseId !== cid);
           saveState(); render(); showToast('تم حذف المادة');
@@ -2670,11 +2662,6 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
       document.getElementById('sidebar').classList.add('translate-x-full');
       document.getElementById('sidebarBackdrop').classList.add('hidden');
     }
-    function updatePomodoroDisplay() {
-      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
-      const s = String(pomoSeconds % 60).padStart(2, '0');
-      document.getElementById('pomodoroDisplay').textContent = `${m}:${s}`;
-    }
 
     // ---------- GLOBAL LISTENERS ----------
     document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal'))));
@@ -2745,6 +2732,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
       const keepTheme = state.theme || 'light';
       const keepFontSize = state.fontSize || 15;
       state = {
+        migrated: state.migrated,
         theme: keepTheme,
         fontSize: keepFontSize,
         activeView: 'welcome',
@@ -2780,12 +2768,12 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
     });
     document.getElementById('confirmClearAllBtn').addEventListener('click', clearAllDataCompletely);
     document.getElementById('clearRestoreDemoBtn').addEventListener('click', () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), migrated: state.migrated };
       saveState(); closeModal('clearAllModal'); render(); showToast('تم مسح كل البيانات');
     });
 
     document.getElementById('resetDemoBtn').addEventListener('click', () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); render(); closeModal('backupModal'); showToast('تمت إعادة تعيين البيانات');
+      state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), migrated: state.migrated }; saveState(); render(); closeModal('backupModal'); showToast('تمت إعادة تعيين البيانات');
     });
 
     // Page header actions
@@ -2832,36 +2820,23 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
       downloadFileObj(file);
     });
 
-    // Pomodoro
-    document.getElementById('pomodoroToggleBtn').addEventListener('click', () => {
-      pomoRunning = !pomoRunning; clearInterval(pomoInterval);
-      if (pomoRunning) {
-        pomoInterval = setInterval(() => {
-          if (pomoSeconds > 0) { pomoSeconds--; updatePomodoroDisplay(); }
-          else {
-            pomoRunning = false; clearInterval(pomoInterval);
-            state.pomoSessions = (state.pomoSessions || 0) + 1; saveState(true);
-            showToast('انتهت جلسة التركيز! أحسنت 👏');
-          }
-        }, 1000);
+    // مؤقت البرنامج + مزامنة مع الكتابة من برّه الإطار
+    const appWin = window.parent !== window ? window.parent : null;
+    document.getElementById('appTimerBtn').addEventListener('click', () => { if (appWin) appWin.location.hash = 'timer'; else location.href = './#timer'; });
+    if (appWin) setInterval(() => { const t = appWin.document.getElementById('tabtime'); if (t) document.getElementById('appTimerText').textContent = t.textContent; }, 1000);
+    addEventListener('storage', e => { if (e.key === STORAGE_KEY && e.newValue) { state = loadState(); undoStack = []; render(); } });
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-voice]'); if (!b) return;
+      const page = getActivePage(); if (!page) return;
+      if (b.dataset.voice === 'read') {
+        if (speechSynthesis.speaking) return speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(document.getElementById('blocksContainer').innerText); u.lang = 'ar'; return speechSynthesis.speak(u);
       }
-      document.getElementById('pomodoroIcon').setAttribute('data-lucide', pomoRunning ? 'pause' : 'play');
-      if (window.lucide) lucide.createIcons();
-    });
-    document.getElementById('pomodoroModeBtn').addEventListener('click', () => {
-      pomoRunning = false; clearInterval(pomoInterval);
-      pomoModeIdx = (pomoModeIdx + 1) % POMO_MODES.length;
-      pomoSeconds = POMO_MODES[pomoModeIdx].sec;
-      document.getElementById('pomodoroModeBtn').textContent = POMO_MODES[pomoModeIdx].label;
-      updatePomodoroDisplay();
-      document.getElementById('pomodoroIcon').setAttribute('data-lucide', 'play');
-      if (window.lucide) lucide.createIcons();
-    });
-    document.getElementById('pomodoroResetBtn').addEventListener('click', () => {
-      pomoRunning = false; clearInterval(pomoInterval);
-      pomoSeconds = POMO_MODES[pomoModeIdx].sec; updatePomodoroDisplay();
-      document.getElementById('pomodoroIcon').setAttribute('data-lucide', 'play');
-      if (window.lucide) lucide.createIcons();
+      const S = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!S) return showToast('المتصفح مش بيدعم الإملاء');
+      const r = new S(); r.lang = 'ar-EG';
+      r.onresult = ev => { page.blocks.push({ id: uid('b'), type: 'paragraph', content: ev.results[0][0].transcript }); page.updatedAt = 'الآن'; saveState(); render(); };
+      r.start();
     });
 
     // Ambient Noise (Web Audio API)
@@ -3049,7 +3024,6 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 
     // Init
     render();
-    updatePomodoroDisplay();
   </script>
 <style>
 :root,[data-theme]{--accent:#4f56e8}
@@ -3108,5 +3082,6 @@ aside kbd{display:none}
   addEventListener('load', () => { let seen; try { seen = localStorage.getItem('mudawen-tour-seen'); } catch (e) {} if (!seen) setTimeout(start, 400); });
 })();
 </script>
+<script src="md-plus.js"></script>
 </body>
 </html>

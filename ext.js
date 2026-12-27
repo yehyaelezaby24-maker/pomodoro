@@ -26,8 +26,8 @@ const gate=el('div',{className:'aisetup'},el('p',{textContent:'المساعد م
 let src='',snap=null,busy=false,H=[],files=[];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},store=()=>{try{localStorage.setItem('aiChat:'+src,JSON.stringify(H=H.slice(-20)))}catch(e){}};
 const viewer=()=>$('fbody').closest('dialog');
-const found=()=>src.startsWith('n:')?notes.find(n=>'n:'+n.at===src||n.aid===src):window.lecAPI?.all().find(x=>'l:'+x.id===src);
-const nid=n=>n.aid||(n.aid='n:'+n.at,keep(),n.aid);
+const aidOf=p=>p.aid||'n:'+p.id,pages=()=>MD.load()?.pages||[];
+const found=()=>pages().find(p=>aidOf(p)===src);
 const filesDB=()=>new Promise(ok=>{const r=indexedDB.open('pomoFiles',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>{const q=r.result.transaction('f').objectStore('f').getAll();q.onsuccess=()=>{ok(q.result);r.result.close()}};r.onerror=()=>ok([])});
 const pick=el('select',{className:'aipick',onchange(){choose(this.value)}}),flist=el('div',{className:'aifiles'}),use=el('input',{type:'checkbox'}),what=el('span'),ctx=el('label',{className:'aictx'},use,what);
 const log=el('div',{id:'aiout'}),q=el('textarea',{rows:1,placeholder:'اسأل أي حاجة…',onkeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}}});
@@ -42,17 +42,17 @@ const office=async b=>{await zipLib();const z=await JSZip.loadAsync(b),names=Obj
 const part=async([b,name])=>{const ext=name.split('.').pop().toLowerCase();if(OFF.test(name))return{text:'ملف '+name+':\n'+(await office(b)).slice(0,200000)};
  if(TXT.test(name))return{text:'ملف '+name+':\n'+(await b.text()).slice(0,200000)};return{inline_data:{mime_type:BIN[ext]||b.type,data:await b64(b)}}};
 const choose=async v=>{src=v;pick.value=v;H=get('aiChat:'+src);files=[];att=[];showAtt();flist.replaceChildren();draw();
- if(!v.startsWith('l:'))return;const all=(await filesDB()).filter(x=>'l:'+x.lec===v&&/\.(pdf|png|jpe?g|webp|txt)$/i.test(x.name));if(src!==v)return;
+ const lec=found()?.lecId;if(!lec)return;const all=(await filesDB()).filter(x=>x.lec===lec&&/\.(pdf|png|jpe?g|webp|txt)$/i.test(x.name));if(src!==v)return;
  flist.replaceChildren(...all.map(x=>el('label',{},el('input',{type:'checkbox',onchange(){files=this.checked?[...files,x]:files.filter(y=>y!==x)}}),el('span',{textContent:x.name}))))};
 const fill=()=>{const group=(label,list)=>el('optgroup',{label},...list);
- pick.replaceChildren(new Option('سؤال عام (من غير محاضرة)',''),group('المحاضرات',(window.lecAPI?.all()||[]).map(x=>new Option('🎓 '+x.name,'l:'+x.id))),group('النوتس',notes.map(n=>new Option('📄 '+(n.title||'بدون عنوان'),nid(n)))))};
-const toNote=t=>{let n=found();if(src.startsWith('l:')&&n)window.lecAPI.add(n.id,t);else{if(!n){n={title:'من المساعد',body:'',items:[],pin:false,at:Date.now()};notes.push(n)}n.body+=(n.body?'\n':'')+t;n.at=n.at||Date.now();if(typeof openNote!=='undefined'&&openNote===n)$('nbody').value=n.body;keep();listNotes()}};
-const draw=()=>{log.replaceChildren(...(H.length?H.map(m=>{const b=el('div',{className:'msg '+m.r},el('div',{textContent:m.t}));if(m.r==='model')b.append(btn(src.startsWith('l:')?'احفظ في المحاضرة':'احفظ في النوت',function(){toNote(m.t);this.textContent='اتحفظ ✓';this.disabled=true}));return b}):[el('p',{className:'aihint',textContent:'اسأل أي سؤال على طول. ولو عايزه يقرا من محاضرة أو نوت، اختارها من فوق.'})]));log.scrollTop=log.scrollHeight};
+ pick.replaceChildren(new Option('سؤال عام (من غير محاضرة)',''),group('محاضرات وصفحات مدوّن',pages().map(p=>new Option('📄 '+(p.title||'بدون عنوان'),aidOf(p)))))};
+const toNote=t=>!!MD.append(found()?.id,'من المساعد',t);
+const draw=()=>{log.replaceChildren(...(H.length?H.map(m=>{const b=el('div',{className:'msg '+m.r},el('div',{textContent:m.t}));if(m.r==='model')b.append(btn(src.startsWith('l:')?'احفظ في المحاضرة':'احفظ في النوت',function(){if(!toNote(m.t))return;this.textContent='اتحفظ ✓';this.disabled=true}));return b}):[el('p',{className:'aihint',textContent:'اسأل أي سؤال على طول. ولو عايزه يقرا من محاضرة أو نوت، اختارها من فوق.'})]));log.scrollTop=log.scrollHeight};
 const b64=blob=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(blob)});
 const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim()||(att.length||files.length?'لخّص الملفات المرفقة':'');if(!text||busy)return;busy=true;const at=src;
  const item=found();H.push({r:'user',t:text});q.value='';draw();const wait=el('div',{className:'msg model',textContent:'بيكتب…'});log.append(wait);
  try{const contents=H.slice(-10).map(m=>({role:m.r,parts:[{text:m.t}]}));while(contents[0].role!=='user')contents.shift();const parts=contents.at(-1).parts;
-  if(item){const body=src.startsWith('l:')?item.notes:item.body+(item.table?'\n'+item.table.map(r=>r.join(' | ')).join('\n'):'');parts.push({text:`عنوان: ${item.name||item.title}\nالنوتس:\n${(body||'').slice(0,30000)}`})}
+  if(item){const body=MD.text(item);parts.push({text:`عنوان: ${item.name||item.title}\nالنوتس:\n${(body||'').slice(0,30000)}`})}
   if(snap&&use.checked)parts.push(snap[1]);
   const blobs=[...files.map(x=>[x.blob,x.name]),...att.map(x=>[x,x.name])];if(blobs.reduce((n,[b])=>n+b.size,0)>14e6)throw Error('الملفات أكبر من ١٤ ميجا، اختار أقل.');
   for(const x of blobs)parts.push(await part(x));
@@ -75,8 +75,7 @@ document.head.append(el('style',{textContent:'html body .aichips{display:flex;fl
 /* لما تيجي من صفحة تانية، المساعد يعرف انت كنت فين */
 const enter=(from,shot)=>{screen();fill();const text=(label,t)=>t&&t.trim()?[label,{text:label+':\n'+t.slice(0,30000)}]:null;
  let want='';snap=shot||null;
- if(from==='notes'&&!$('editor').hidden&&openNote)want=nid(openNote),fill();
- if(from==='lectures'&&window.lecAPI?.current())want='l:'+window.lecAPI.current();
+ if(from==='mudawen'){const s=MD.load(),p=s?.activeView==='page'&&s.pages.find(x=>x.id===s.activePageId);if(p)want=aidOf(p)}
  if(from==='quran')snap=text('السورة المفتوحة',$('ayat').textContent);
  if(from==='adhkar')snap=text('الأذكار المفتوحة',$('apage')?.textContent);
  ctx.hidden=!snap;use.checked=!!snap;if(snap)what.textContent=' يقرا '+snap[0];choose([...pick.options].some(o=>o.value===want)?want:'')};

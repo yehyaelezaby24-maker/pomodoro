@@ -7,7 +7,7 @@ const frame=document.createElement('iframe');
 frame.title='مدوّن';frame.style.cssText='width:100%;height:100%;border:0;display:block';
 box.append(frame);document.body.append(box);
 const link=document.createElement('a');link.href='#mudawen';link.innerHTML=icon('note')+'مدوّن';
-nav.querySelector('a[href="#notes"]').after(link);
+nav.querySelector('a[href="#stats"]').after(link);
 const fit=()=>{const side=nav.offsetWidth<innerWidth;
 box.style.right=side?nav.offsetWidth+'px':'0';box.style.bottom=side?'0':nav.offsetHeight+'px'};
 new ResizeObserver(fit).observe(nav);addEventListener('resize',fit);
@@ -19,5 +19,6 @@ const show=()=>setTimeout(()=>nav.querySelector('[aria-current]')?.scrollIntoVie
 addEventListener('hashchange',show);show();
 views.mudawen=box;titles.mudawen='مدوّن';
 const load=()=>{if(location.hash==='#mudawen'&&!frame.src)frame.src='mudawen.html'};
-addEventListener('hashchange',load);load();route();
+addEventListener('hashchange',load);
+const old=()=>{if(location.hash==='#notes'||location.hash==='#lectures')location.replace('#mudawen')};addEventListener('hashchange',old);old();load();route();
 })();

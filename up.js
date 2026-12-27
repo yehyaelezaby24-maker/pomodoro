@@ -35,9 +35,4 @@ const out=$('aiout'),dress=()=>out.querySelectorAll('.msg.model>div:first-child:
 if(out){new MutationObserver(dress).observe(out,{childList:true});dress()}
 const chips=document.querySelector('.aichips');
 [['امتحنّي','اسألني سؤال واحد في المرة، واستنى إجابتي وصححها قبل اللي بعده.'],['خطة مذاكرة','اعمل خطة مذاكرة على جلسات ٢٥ دقيقة للمحتوى ده.'],['أهم الأسئلة','إيه أهم الأسئلة المتوقعة في الامتحان من المحتوى ده؟']].forEach(([n,p])=>chips?.append(el('button',{type:'button',textContent:n,onclick(){const q=chips.parentNode.querySelector('textarea');q.value=q.value.trim()?p+' الموضوع: '+q.value.trim():p;q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))}})));
-/* مهام النهارده */
-let T=get('todos',[]);const list=el('div'),bar=el('progress'),inp=el('input',{placeholder:'ضيف مهمة…',maxLength:120});
-const draw=()=>{put('todos',T);bar.max=T.length||1;bar.value=T.filter(t=>t.d).length;list.replaceChildren(...T.map((t,i)=>el('label',{},el('input',{type:'checkbox',checked:t.d,onchange(){t.d=this.checked;draw()}}),el('span',{textContent:t.t,dir:'auto'}),el('button',{type:'button',textContent:'✕',onclick(){T.splice(i,1);draw()}}))))};
-$('timercard')?.after(el('section',{className:'card',id:'todo'},el('h2',{textContent:'مهام النهارده'}),bar,list,el('form',{onsubmit(e){e.preventDefault();if(inp.value.trim())T.push({t:inp.value.trim()});inp.value='';draw()}},inp,el('button',{textContent:'ضيف'}))));
-draw();
 })();

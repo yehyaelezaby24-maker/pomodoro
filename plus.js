@@ -4,18 +4,19 @@ const btn=(t,f)=>el('button',{type:'button',textContent:t,onclick:f}),row=(...c)
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let box,dlg;const view=(title,...c)=>box.replaceChildren(btn('‹ رجوع',menu),txt(title,'h3'),...c);
 const day=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-const newNote=(title,body)=>{const n={title,body,items:[],pin:false,at:Date.now()};notes.push(n);keep();listNotes();return n};
-const goNote=n=>{dlg.close();location.hash='notes';setTimeout(()=>openEditor(n),100)};
-const source=()=>notes.map(n=>el('option',{value:n.at,textContent:n.title||'بدون عنوان'}));
+const newNote=(title,body)=>MD.add(title,body);
+const notes=()=>(MD.load()?.pages||[]).map(p=>({at:p.id,title:p.title,body:MD.text(p)}));
+const goNote=id=>{if(!id)return;dlg.close();MD.open('page',id)};
+const source=()=>notes().map(n=>el('option',{value:n.at,textContent:n.title||'بدون عنوان'}));
 const ai=async(prompt,json)=>{const k=localStorage.getItem('aiKey');if(!k){$('aifab').click();throw Error('فعّل المساعد مرة واحدة وارجع جرّب.')}
  const r=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],...(json&&{generationConfig:{responseMimeType:'application/json'}})})}),j=await r.json();
  if(!r.ok)throw Error(j.error?.message||r.status);return j.candidates[0].content.parts.map(p=>p.text||'').join('')};
 const F={
-'🧠 مراجعة متباعدة'(t){const S=get('srs',{}),due=notes.flatMap(n=>n.body.split('\n')).filter(l=>l.includes('::')&&!(S[l]?.[1]>day()));
+'🧠 مراجعة متباعدة'(t){const S=get('srs',{}),due=notes().flatMap(n=>n.body.split('\n')).filter(l=>l.includes('::')&&!(S[l]?.[1]>day()));
  const next=()=>{const l=due.shift();if(!l)return view(t,txt('خلصت مراجعة النهارده. الكروت بتتعمل من أي سطر: سؤال :: إجابة'));
   const[q,...a]=l.split('::'),mark=ok=>{const b=ok?Math.min((S[l]?.[0]||0)+1,5):0;S[l]=[b,day()+[0,1,3,7,14,30][b]];put('srs',S);next()};
   view(t,txt(q),el('details',{},txt('الإجابة','summary'),txt(a.join('::'))),row(btn('عرفتها',()=>mark(true)),btn('نسيتها',()=>mark(false))))};next()},
-'📝 امتحنّي من النوت'(t){const s=el('select',{},...source()),out=el('div');view(t,s,btn('اعمل امتحان',async()=>{const n=notes.find(x=>x.at==s.value);if(!n)return;out.replaceChildren(txt('بيحضّر الأسئلة…'));
+'📝 امتحنّي من النوت'(t){const s=el('select',{},...source()),out=el('div');view(t,s,btn('اعمل امتحان',async()=>{const n=notes().find(x=>x.at==s.value);if(!n)return;out.replaceChildren(txt('بيحضّر الأسئلة…'));
  try{const Q=JSON.parse(await ai('اعمل 5 أسئلة اختيار من متعدد من النص ده. رد JSON فقط: [{"q":"","o":["","","",""],"a":0}]\n'+n.body,true));let score=0;const res=txt('','b');
   out.replaceChildren(...Q.map(x=>{const d=el('div',{},txt(x.q));let done;x.o.forEach((o,i)=>d.append(btn(o,function(){if(done)return;done=1;this.textContent+=i===x.a?' ✅':' ❌';if(i===x.a)score++;else d.querySelectorAll('button')[x.a].textContent+=' ✅';res.textContent=`النتيجة ${score} من ${Q.length}`})));return d}),res)}catch(e){out.replaceChildren(txt(e.message))}}),out)},
 '🧑‍🏫 اشرحلي وأنا أقيّمك'(t){const top=el('input',{placeholder:'الموضوع'}),a=el('textarea',{rows:5,placeholder:'اشرحه بكلامك كأنك بتعلّم حد'}),out=txt('');view(t,top,a,btn('قيّم شرحي',async()=>{out.textContent='بيقرا…';try{out.textContent=await ai(`قيّم شرح طالب لموضوع "${top.value}" من 10، وقول الصح والناقص والغلط باختصار بالعربي:\n${a.value}`)}catch(e){out.textContent=e.message}}),out)},
@@ -31,14 +32,14 @@ async '🖼 كارت آية أو حديث'(t){const D=await(await fetch('lib.jso
   L.forEach((l,i)=>x.fillText(l,540,540-(L.length-1)*size*.95+i*size*1.9));x.font='30px sans-serif';x.fillStyle='#aab0ff';x.fillText(src,540,1030)};
  let n=day();draw(n);view(t,cv,row(btn('غيره',()=>draw(++n)),btn('شارك',()=>cv.toBlob(b=>{const f=new File([b],'card.png',{type:'image/png'});navigator.canShare?.({files:[f]})?navigator.share({files:[f]}).catch(()=>{}):el('a',{href:URL.createObjectURL(b),download:'card.png'}).click()}))))},
 async '🔎 بحث في كل حاجة'(t){const D=await(await fetch('lib.json')).json(),i=el('input',{type:'search',placeholder:'اكتب كلمة'}),out=el('div'),plain=s=>s.replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا');
- i.oninput=()=>{const q=plain(i.value.trim());out.replaceChildren(...(q.length<2?[]:[...notes.filter(n=>plain(n.title+' '+n.body).includes(q)).map(n=>btn('📄 '+(n.title||'نوت'),()=>goNote(n))),...Object.values(D).flat().filter(x=>plain(x[0]).includes(q)).slice(0,10).map(x=>el('article',{className:'xc'},txt(x[0]),txt(x[1],'small')))]))};view(t,i,out)},
+ i.oninput=()=>{const q=plain(i.value.trim());out.replaceChildren(...(q.length<2?[]:[...notes().filter(n=>plain(n.title+' '+n.body).includes(q)).map(n=>btn('📄 '+(n.title||'نوت'),()=>goNote(n.at))),...Object.values(D).flat().filter(x=>plain(x[0]).includes(q)).slice(0,10).map(x=>el('article',{className:'xc'},txt(x[0]),txt(x[1],'small')))]))};view(t,i,out)},
 '🌬 تنفّس قبل الامتحان'(t){const p=txt('ابدأ لما تكون قاعد مرتاح');p.className='breath';let h;view(t,p,btn('ابدأ دقيقة',()=>{clearInterval(h);let s=0;h=setInterval(()=>{if(!p.isConnected||s>=60){clearInterval(h);p.textContent='خلصت';return}const c=s++%12;p.textContent=c<4?'شهيق':c<6?'استنى':'زفير'},1000)}))},
-'💭 فكرة شغلاك'(t){const a=el('textarea',{rows:3,placeholder:'اكتبها وارجع لمذاكرتك'});view(t,a,btn('اركنها',()=>{if(!a.value.trim())return;let n=notes.find(x=>x.title==='أفكار مركونة')||newNote('أفكار مركونة','');n.body+=(n.body?'\n':'')+'[ ] '+a.value.trim().replace(/\n/g,' ');n.at=Date.now();keep();listNotes();dlg.close()}))}
+'💭 فكرة شغلاك'(t){const a=el('textarea',{rows:3,placeholder:'اكتبها وارجع لمذاكرتك'});view(t,a,btn('اركنها',()=>{if(!a.value.trim())return;if(MD.append(null,'أفكار مركونة','[ ] '+a.value.trim().replace(/\n/g,' ')))dlg.close()}))}
 };
 const menu=()=>box.replaceChildren(...Object.keys(F).map(k=>btn(k,()=>F[k](k))));
 const open=()=>{box=el('div',{className:'menu'});dlg=el('dialog',{className:'fdlg'},btn('✕ اقفل',()=>dlg.close()),box);dlg.onclose=function(){this.remove()};document.body.append(dlg);menu();dlg.showModal()};
 $('fabs').append(el('button',{id:'plusfab',textContent:'⭐ مميزاتنا',onclick:open}));
 /* مشاركة من أي تطبيق للنوتس */
 const u=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>u.get(k)).filter(Boolean);
-if(shared.length){newNote(u.get('title')||'مشاركة',shared.join('\n'));history.replaceState(null,'','./#notes');dispatchEvent(new HashChangeEvent('hashchange'))}
+if(shared.length){const id=newNote(u.get('title')||'مشاركة',shared.join('\n'));if(id){history.replaceState(null,'','./');MD.open('page',id)}}
 })();

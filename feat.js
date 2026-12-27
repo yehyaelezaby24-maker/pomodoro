@@ -22,22 +22,6 @@ new MutationObserver(()=>$('fdoc').querySelectorAll('canvas[data-n]:not([data-in
  c.onpointerup=c.onpointercancel=()=>{if(cur){put(k,[...get(k,[]),cur]);cur=null;last={k,draw};draw()}};
  draw()})).observe($('fdoc'),{childList:true,subtree:true});
 
-/* 3-10: أدوات النوت */
-const extra=el('div'),body=()=>$('nbody'),add=t=>{body().value=(body().value?body().value+'\n':'')+t;body().dispatchEvent(new Event('input'))};
-const name=()=>{if(!openNote.title){openNote.title=$('ntitle').value='صفحة'}};
-const table=()=>{const t=openNote.table;if(!t)return'';const tb=el('table');t.forEach((r,i)=>tb.append(el('tr',{},...r.map((v,j)=>el('td',{contentEditable:'true',textContent:v,oninput(){t[i][j]=this.textContent;touch()}})))));
- return el('div',{className:'tw'},tb,row(btn('＋ صف',()=>{t.push(t[0].map(()=>''));touch();show()}),btn('＋ عمود',()=>{t.forEach(r=>r.push(''));touch();show()}),btn('مسح الجدول',()=>{if(confirm('تمسح الجدول؟')){delete openNote.table;touch();show()}})))};
-const T={'ملخص محاضرة':'# الملخص\n## أهم النقط\n- \n## أسئلة\n[ ] ','خطة مذاكرة':'# الخطة\n[ ] المادة الأولى\n[ ] مراجعة\n[ ] حل أسئلة','مراجعة أخطاء':'# الغلطة\n- \n## الصح\n- '};
-const show=()=>{const n=openNote;if(!n)return;const up=notes.find(x=>x.id&&x.id===n.parent),go=x=>{keep();openEditor(x)};
- const tpl=el('select',{onchange(){add(T[this.value]);this.value=''}},new Option('قالب…',''),...Object.keys(T).map(k=>new Option(k)));
- extra.replaceChildren(table(),...(up?[btn('↑ '+up.title,()=>go(up))]:[]),...notes.filter(x=>n.id&&x.parent===n.id).map(x=>btn('📄 '+(x.title||'صفحة فرعية'),()=>go(x))),
- row(btn('＋ صفحة فرعية',()=>{name();n.id=n.id||'n'+Date.now();const c={title:'',body:'',items:[],pin:false,at:Date.now(),parent:n.id};notes.push(c);go(c)}),
-  btn('＋ جدول',()=>{name();n.table=n.table||[['',''],['','']];touch();show()}),tpl,
-  btn('⬇ تصدير',()=>dl((n.title||'note')+'.md','# '+n.title+'\n\n'+body().value+(n.table?'\n\n'+n.table.map((r,i)=>'| '+r.join(' | ')+' |'+(i?'':'\n'+'|---'.repeat(r.length)+'|')).join('\n'):''))),
-  btn('🎤 إملاء',()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return alert('المتصفح مش بيدعم الإملاء');const r=new S();r.lang='ar-EG';r.onresult=e=>add(e.results[0][0].transcript);r.start()}),
-  btn('🔊 اقرا',()=>{if(speechSynthesis.speaking)return speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(body().value);u.lang='ar';speechSynthesis.speak(u)}),
-  btn('🃏 كروت',()=>{const c=body().value.split('\n').filter(l=>l.includes('::'));if(!c.length)return alert('اكتب كل كارت في سطر: السؤال :: الإجابة');modal(...c.map(l=>{const[a,...b]=l.split('::');return el('details',{},el('summary',{textContent:a}),el('p',{textContent:b.join('::')}))}))})))};
-$('editor').append(extra);const open0=openEditor;openEditor=n=>{open0(n);show()};
 
 /* 11-20: الأدوات */
 let lock,rest;
@@ -56,7 +40,7 @@ const tools=()=>{
   el('h3',{textContent:'حاسبة النسبة'}),row(g,m,res),
   row(btn(rest?'وقّف راحة العين':'👀 راحة عين كل 20 دقيقة',function(){if(rest){clearInterval(rest);rest=0}else rest=setInterval(()=>ring('ريّح عينك: بص بعيد 20 ثانية'),12e5);this.textContent=rest?'وقّف راحة العين':'👀 راحة عين كل 20 دقيقة'}),
    btn('☀️ خلي الشاشة منوّرة',async function(){try{if(lock&&!lock.released){await lock.release();this.textContent='☀️ خلي الشاشة منوّرة'}else{lock=await navigator.wakeLock.request('screen');this.textContent='وقّف إبقاء الشاشة'}}catch(e){alert('مش مدعوم هنا')}})),
-  el('h3',{textContent:'النسخ الاحتياطي'}),btn('⬇ احفظ نسخة',()=>dl('backup.json',JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>k!=='aiKey'))))),el('label',{},'استرجع نسخة ',file))};
+  el('h3',{textContent:'النسخ الاحتياطي'}),btn('⬇ احفظ نسخة',()=>dl('backup.json',JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>!/^aiKeys?$/.test(k)))))),el('label',{},'استرجع نسخة ',file))};
 document.body.append(el('button',{id:'toolfab',textContent:'🧰 أدوات',onclick:tools}));
 })();
 /* صفحاتي: تشغيل مواقع GitHub Pages جوه التطبيق */
