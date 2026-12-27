@@ -14,6 +14,8 @@ document.head.append($('style',{textContent:`.uni{display:grid;grid-template-col
 .uc.hero{order:-1;grid-column:1/-1;background:var(--a);border-color:var(--a);color:var(--on);padding:22px}.uc.hero p{color:var(--on)}.uc.hero button{background:transparent;color:var(--on);border-color:currentColor}.uc.hero button.main{background:var(--on);color:var(--a)}.uc p.big{font-size:1.55rem;font-weight:700}.uc progress{flex:1 0 100%;width:100%;height:10px;accent-color:var(--a)}.hero progress{accent-color:var(--on)}.uc p.res{font-weight:700;color:var(--ink);background:var(--bg);border-radius:10px;padding:10px}`}));
 const card=(t,...c)=>$('div',{className:'uc'},$('h2',{textContent:t}),...c);
 const line=t=>$('p',{textContent:t,dir:'auto'}),btn=(t,f)=>$('button',{type:'button',textContent:t,onclick:f});
+const pickFile=(label,f)=>{const i=$('input',{type:'file',accept:'.json',hidden:true,onchange(){if(this.files[0])f(this.files[0])}});return[btn(label,()=>i.click()),i]};
+const timerExam=()=>{try{const e=JSON.parse(localStorage.getItem('pomoExam'));return e&&e.d?[{id:'timer-exam',name:e.n||'الامتحان',examDate:e.d}]:[]}catch(e){return[]}};
 const field=(label,p,f)=>{const i=$('input',{...p,onchange(){f(this.value,this)}});i.dataset.k=(p.id2||'')+label;return $('label',{},label,i)};
 const ref={};
 const file=(name,text,type)=>{$('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name}).click()};
@@ -28,7 +30,7 @@ function ics(s){
   let h=+m[1];if(h<7||(/م|pm/i.test(x.time)&&h<12))h+=12;
   const d=new Date();d.setDate(d.getDate()+(w-d.getDay()+7)%7);
   ev(x.id,name(x.courseId),'DTSTART:'+day(d).replace(/-/g,'')+'T'+p(h%24)+p(+m[2]||0)+'00',['RRULE:FREQ=WEEKLY;COUNT=16','DURATION:PT1H30M'])});
- s.courses.forEach(c=>/^\d{4}-\d\d-\d\d/.test(c.examDate)&&ev(c.id,'امتحان '+c.name,all(c.examDate)));
+ [...s.courses,...timerExam()].forEach(c=>/^\d{4}-\d\d-\d\d/.test(c.examDate)&&ev(c.id,(/^امتحان/.test(c.name)?'':'امتحان ')+c.name,all(c.examDate)));
  (s.tasks||[]).forEach(t=>!t.done&&/^\d{4}-\d\d-\d\d/.test(t.due)&&ev(t.id,t.title,all(t.due)));
  file('jami3a.ics',[...L,'END:VCALENDAR'].join('\r\n'),'text/calendar');
 }
@@ -72,34 +74,35 @@ const receive=async(f,c)=>{try{const d=JSON.parse(await f.text());if(d.app!=='mo
 
 function draw(){
   const s=load(),out=[];
- if(Date.now()-(+localStorage.getItem('uniBak')||0)>14*864e5)out.push(card('خد نسخة احتياطية',line('مفيش نسخة كاملة من أسبوعين أو أكتر.'),btn('نزّل نسخة دلوقتي',backup)));
  if(!s)out.push(card('ابدأ من هنا',line('افتح مدوّن وضيف موادك، وهتلاقيها هنا.'),btn('افتح مدوّن',()=>location.hash='mudawen')));
  else{
   const left=c=>Math.round((new Date(c.examDate.slice(0,10))-new Date(day()))/864e5);
   const progress=c=>{const l=s.pages.filter(p=>p.courseId===c.id),n=l.filter(p=>p.status==='خلصت').length;return l.length?[$('progress',{max:l.length,value:n,ariaLabel:'المحاضرات اللي خلصت'}),line(`خلصت ${n} من ${l.length} محاضرة`)]:[]};
   const today=new Date().getDay(),cs=s.courses,open=(s.tasks||[]).filter(t=>!t.done);
   const due=s.pages.flatMap(p=>p.blocks||[]).filter(b=>b.question&&(!b.sr||b.sr.due<=day())).length;
-  const exams=cs.filter(c=>c.examDate>=day()).sort((a,b)=>a.examDate.localeCompare(b.examDate));
+  const exams=[...cs,...timerExam()].filter(c=>c.examDate>=day()).sort((a,b)=>a.examDate.localeCompare(b.examDate));
   const lectures=(s.schedule||[]).filter(x=>dow(x.day)===today);
-  const next=exams[0];out.push(card('النهارده',
-   ...(next?[Object.assign(line(`امتحان ${next.name} بعد ${left(next)} يوم`),{className:'big'}),...(left(next)<=14?progress(next):[])]:[]),
+  const next=exams[0];out.push(card('محاضراتك ومهامك',
+   ...(next?[Object.assign(line(`${/^امتحان/.test(next.name)?'':'امتحان '}${next.name} بعد ${left(next)} يوم`),{className:'big'}),...(left(next)<=14?progress(next):[])]:[]),
    ...(lectures.length?lectures.map(x=>line(`${x.time} · ${cs.find(c=>c.id===x.courseId)?.name||''} ${x.room||''}`)):[line('مفيش محاضرات النهارده')]),
    line(`بطاقات للمراجعة: ${due} · مهام مفتوحة: ${open.length}`),
-   ...exams.slice(1,3).map(c=>line(`امتحان ${c.name}: فاضل ${left(c)} يوم`)),
+   ...exams.slice(1,3).map(c=>line(`${/^امتحان/.test(c.name)?'':'امتحان '}${c.name}: فاضل ${left(c)} يوم`)),
    Object.assign(btn('ابدأ مذاكرة',()=>location.hash='timer'),{className:'main'}),btn('ضيف المواعيد لتقويم الموبايل',()=>ics(s))));out.at(-1).classList.add('hero');
   if(open.length)out.push(card('مواعيد التسليم',...open.map(t=>field(t.title,{type:'date',value:t.due,id2:t.id},v=>edit(n=>n.tasks.find(x=>x.id===t.id).due=v)))));
   cs.filter(c=>c.name!=='ملاحظاتي').forEach(c=>{const m=c.marks||{},need=(m.target??85)-(+m.work||0)-(+m.mid||0),max=m.final??60,left=(c.maxAbsent??3)-(c.absent||0);
-   const num=(label,key,v)=>field(label,{type:'number',min:0,value:v??'',id2:c.id},val=>edit(n=>{const x=n.courses.find(y=>y.id===c.id);if(key==='maxAbsent')x.maxAbsent=val===''?3:+val;else x.marks={...x.marks,[key]:val===''?undefined:+val}}));
+   const num=(label,key,v)=>field(label,{type:'number',min:0,max:100,value:v??'',id2:c.id},val=>{if(val!=='')val=String(Math.min(100,Math.max(0,+val)));edit(n=>{const x=n.courses.find(y=>y.id===c.id);if(key==='maxAbsent')x.maxAbsent=val===''?3:+val;else x.marks={...x.marks,[key]:val===''?undefined:+val}})});
    out.push(forCourses(card(c.name,...progress(c),num('أعمال السنة','work',m.work),num('ميدتيرم','mid',m.mid),num('الفاينل من','final',max),num('هدفك من 100','target',m.target??85),
     Object.assign(line(m.work==null&&m.mid==null?'اكتب درجاتك عشان أحسب المطلوب':need<=0?'وصلت لهدفك قبل الفاينل (راجع حد النجاح في الفاينل عندكم)':need>max?`الهدف مش ممكن: محتاج ${need} من ${max}`:`محتاج ${need} من ${max} في الفاينل`),{className:'res'}),
     line(left<0?'⚠️ عديت حد الغياب':left<=1?`⚠️ فاضل ${left} غياب قبل الحد`:`الغياب: ${c.absent||0} من ${c.maxAbsent??3}`),
-    num('حد الغياب','maxAbsent',c.maxAbsent??3),btn('شارك ملخصاتها وبطاقاتها',()=>share(c)),field('استقبل ملف',{type:'file',accept:'.json'},(v,i)=>receive(i.files[0],c)))));
+    num('حد الغياب','maxAbsent',c.maxAbsent??3),...[['+ سجّل غياب',1],['شيل غياب',-1]].map(([t,d])=>btn(t,()=>edit(n=>{const x=n.courses.find(y=>y.id===c.id);x.absent=Math.max(0,(x.absent||0)+d)}))),
+    field('ميعاد الامتحان',{type:'date',value:(c.examDate||'').slice(0,10),id2:c.id},v=>edit(n=>n.courses.find(y=>y.id===c.id).examDate=v)),btn('شارك ملخصاتها وبطاقاتها',()=>share(c)),...pickFile('استقبل ملف',x=>receive(x,c)))));
   });
   if(cs.some(c=>c.name!=='ملاحظاتي'))out.push(forCourses(card('خلص الترم؟',btn('أرشف المواد وابدأ ترم جديد',newTerm))));
  }
  const fmt=()=>ref.t?`${ref.a||''} (${ref.y||'n.d.'}). ${ref.t}. ${ref.p||''}.`:'',cite=line(fmt());
  out.push(forCourses(card('مرجع APA لكتاب',...[['a','المؤلف'],['y','السنة'],['t','العنوان'],['p','الناشر']].map(([k,l])=>field(l,{type:'text',value:ref[k]||''},v=>{ref[k]=v.trim();cite.textContent=fmt()})),cite,btn('انسخ',()=>navigator.clipboard.writeText(cite.textContent)))));
- out.push(card('نسخة كاملة (بالصور والمرفقات)',btn('نزّل',backup),field('رجّع',{type:'file',accept:'.json'},(v,i)=>restore(i.files[0]))));
+ const stale=s&&(s.pages?.length||s.tasks?.length||s.courses.some(c=>c.name!=='ملاحظاتي'))&&Date.now()-(+localStorage.getItem('uniBak')||0)>14*864e5;
+ out.push(card('نسخة احتياطية (بالصور والمرفقات)',...(stale?[line('⚠️ مفيش نسخة من أسبوعين أو أكتر.')]:[]),btn('نزّل نسخة',backup),...pickFile('رجّع من ملف',restore)));
  const k=document.activeElement?.dataset?.k;const inC=out.filter(c=>c.dataset.to);mine.replaceChildren(...(inC.length>1?inC:[card('موادي',line('لسه مفيش مواد.'),btn('ضيف مادة من مدوّن',()=>location.hash='mudawen')),...inC]));box.replaceChildren(...out.filter(c=>!c.dataset.to));if(k)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
 }
 document.querySelector('main').append(box,mine);

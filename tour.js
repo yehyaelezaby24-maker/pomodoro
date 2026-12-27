@@ -70,8 +70,13 @@
     var $ = function (id) { return document.getElementById(id); };
     var ring = $('tour-ring'), card = $('tour-card');
 
+    function find() {
+      var a = steps[i][0] && document.querySelector('a[href="' + steps[i][0] + '"]');
+      return a && !a.getBoundingClientRect().width ? document.getElementById('more-link') || a : a;
+    }
+
     function place() {
-      var target = steps[i][0] && document.querySelector('a[href="' + steps[i][0] + '"]');
+      var target = find();
       var r = target && target.getBoundingClientRect();
       var h = window.innerHeight;
       card.style.top = card.style.bottom = 'auto';
@@ -89,10 +94,12 @@
     function show() {
       $('tour-title').textContent = steps[i][1];
       $('tour-text').textContent = steps[i][2];
+      var t = find();
+      if (t && t.id === 'more-link') $('tour-text').textContent += ' (هتلاقيه في «المزيد»)';
       $('tour-count').textContent = i ? i + ' من ' + (steps.length - 1) : '';
       $('tour-prev').hidden = i === 0;
       $('tour-next').textContent = i === 0 ? 'يلا نبدأ الجولة' : i === steps.length - 1 ? 'ابدأ المذاكرة' : 'التالي';
-      var target = steps[i][0] && document.querySelector('a[href="' + steps[i][0] + '"]');
+      var target = find();
       if (target) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       place();
       $('tour-next').focus({ preventScroll: true });

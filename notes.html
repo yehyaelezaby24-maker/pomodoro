@@ -18,11 +18,15 @@ const uid=()=>'n'+Math.random().toString(36).slice(2,10),day=(a=0)=>{const d=new
 const load=()=>JSON.parse(localStorage.getItem(K)||'null')||{courses:[],schedule:[],files:[],pages:[],tasks:[],scratchpad:'',gpaConfig:{scale:'standard',prevGpa:0,prevCredits:0}};
 const edit=f=>{const s=load();f(s);try{localStorage.setItem(K,JSON.stringify(s))}catch(e){alert('المساحة اتملت، آخر تعديل ماتحفظش')}};
 let tab='notes',course='',query='',open=null,flip=false;
-const go=()=>{draw();scrollTo(0,0)};
+let fresh=null;
+const go=()=>{if(open&&!history.state?.n)history.pushState({n:1},'');draw();scrollTo(0,0)};
+const shut=()=>{if(open===fresh)edit(s=>{s.pages=s.pages.filter(p=>p.id!==fresh||p.title.trim()||p.blocks.some(b=>(b.content||b.question||b.answer||'').trim()))});fresh=null;open=null;draw();scrollTo(0,0)};
+const close=()=>history.state?.n?history.back():shut();
+addEventListener('popstate',()=>{if(open)shut()});
 const editPage=f=>edit(s=>{const p=s.pages.find(x=>x.id===open);if(p){f(p,s);p.updatedAt=day()}});
 const area=(value,label,save,cls='')=>el('textarea',{value:value||'',placeholder:label,ariaLabel:label,dir:'auto',className:cls,rows:1,oninput(){save(this.value)}});
 const options=(s,sel)=>[new Option('من غير مادة',''),...s.courses.map(c=>new Option(c.name,c.id,false,c.id===sel))];
-function newPage(){const id=uid();edit(s=>s.pages.unshift({id,lecId:uid(),courseId:course,title:'',icon:'📄',status:'لسه',updatedAt:day(),blocks:[{id:uid(),type:'paragraph',content:''}]}));open=id;go()}
+function newPage(){const id=uid();edit(s=>s.pages.unshift({id,lecId:uid(),courseId:course,title:'',icon:'📄',status:'لسه',updatedAt:day(),blocks:[{id:uid(),type:'paragraph',content:''}]}));open=fresh=id;go()}
 const files=(mode,run)=>new Promise((ok,no)=>{const o=indexedDB.open('pomoFiles',1);o.onupgradeneeded=()=>o.result.createObjectStore('f',{keyPath:'id'});o.onerror=no;o.onsuccess=()=>{const t=o.result.transaction('f',mode),r=run(t.objectStore('f'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=no}});
 function block(b){
  const set=k=>v=>editPage(p=>p.blocks.find(x=>x.id===b.id)[k]=v);
@@ -37,8 +41,8 @@ function editor(s,p){
  if(!p.lecId)editPage(x=>x.lecId=lec);
  files('readonly',o=>o.getAll()).then(a=>a.filter(f=>f.lec===lec).forEach(f=>list.append(el('a',{textContent:'📄 '+f.name,href:URL.createObjectURL(f.blob),download:f.name}))));
  const db=indexedDB.open('pomoStudy',1);db.onupgradeneeded=()=>db.result.createObjectStore('lec',{keyPath:'id'});db.onsuccess=()=>{const q=db.result.transaction('lec').objectStore('lec').get(lec);q.onsuccess=()=>{(q.result?.pics||[]).forEach(src=>list.append(el('img',{src,alt:'صورة المحاضرة'})));db.result.close()}};
- const pick=el('input',{type:'file',hidden:true,async onchange(){const f=this.files[0];if(!f)return;try{await files('readwrite',o=>o.put({id:uid(),lec,name:f.name,blob:f}));draw()}catch(e){alert('الملف ماتحفظش')}}});
- m.append(row(btn('→ رجوع',()=>{open=null;go()}),el('span',{className:'grow mute',textContent:'بيتحفظ لوحده'}),btn('مسح',()=>{if(confirm('تمسح الملاحظة دي؟')){edit(x=>x.pages=x.pages.filter(y=>y.id!==p.id));open=null;go()}})),
+ const pick=el('input',{type:'file',hidden:true,async onchange(){const f=this.files[0];if(!f)return;try{await files('readwrite',o=>o.put({id:uid(),lec,name:f.name,blob:f}));fresh=null;draw()}catch(e){alert('الملف ماتحفظش')}}});
+ m.append(row(btn('→ رجوع',close),el('span',{className:'grow mute',textContent:'بيتحفظ لوحده'}),btn('مسح',()=>{if(confirm('تمسح الملاحظة دي؟')){edit(x=>x.pages=x.pages.filter(y=>y.id!==p.id));close()}})),
   el('input',{className:'title',value:p.title||'',placeholder:'العنوان',ariaLabel:'العنوان',oninput(){editPage(x=>x.title=this.value)}}),
   row(el('select',{className:'grow',ariaLabel:'المادة',onchange(){editPage(x=>x.courseId=this.value)}},...options(s,p.courseId)),
    el('select',{ariaLabel:'الحالة',onchange(){editPage(x=>x.status=this.value)}},...['لسه','بذاكرها','خلصت'].map(t=>new Option(t,t,false,t===p.status)))),
