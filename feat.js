@@ -39,9 +39,6 @@ const show=()=>{const n=openNote;if(!n)return;const up=notes.find(x=>x.id&&x.id=
   btn('🃏 كروت',()=>{const c=body().value.split('\n').filter(l=>l.includes('::'));if(!c.length)return alert('اكتب كل كارت في سطر: السؤال :: الإجابة');modal(...c.map(l=>{const[a,...b]=l.split('::');return el('details',{},el('summary',{textContent:a}),el('p',{textContent:b.join('::')}))}))})))};
 $('editor').append(extra);const open0=openEditor;openEditor=n=>{open0(n);show()};
 
-/* أزرار جاهزة للمساعد */
-const q=$('aidlg').querySelector('textarea');q.before(row(...['لخّص في نقط','اعمل 5 أسئلة مع الإجابات','اشرح ببساطة','حوّل لكروت بصيغة سؤال :: إجابة'].map(t=>btn(t,()=>q.value=t))));
-
 /* 11-20: الأدوات */
 let lock,rest;
 const tools=()=>{
