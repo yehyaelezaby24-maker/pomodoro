@@ -30,6 +30,7 @@ function panel(){
   try{for(const f of input.files)await files('readwrite',o=>o.put({id:Date.now()+Math.random(),lec:page.lecId,name:f.name,blob:f}))}catch(e){showToast('الملف ما اتحفظش، ممكن المساحة خلصت')}saveState();render()}});
  blocks.before(el('div',{id:'lp'},el('div',{className:'lpr'},status,
   btn('✓ راجعتها'+(n?' ('+n+')':''),()=>{(page.revs=page.revs||[]).push(Date.now());saveState();render()}),
+  ...(app?.genCards?[btn('✨ بطاقات',()=>app.genCards(page.id))]:[]),
   ...(app?[btn('▶ ذاكرها',()=>app.studyPage(page.courseId,page.title))]:[]),el('label',{className:'lpb'},'📎 مرفق',input)),
   el('label',{className:'lpr text-xs'},'امتحانها',el('input',{type:'date',value:page.exam||'',onchange(){page.exam=this.value;saveState()}}),page.doctor?'د. '+page.doctor:''),
   list));

@@ -41,6 +41,7 @@ const office=async b=>{await zipLib();const z=await JSZip.loadAsync(b),names=Obj
  let t='';for(const n of names)t+=(await z.files[n].async('string')).replace(/<\/(w|a):p>/g,'\n').replace(/<[^>]+>/g,'')+'\n';return new DOMParser().parseFromString(t,'text/html').body.textContent};
 const part=async([b,name])=>{const ext=name.split('.').pop().toLowerCase();if(OFF.test(name))return{text:'ملف '+name+':\n'+(await office(b)).slice(0,200000)};
  if(TXT.test(name))return{text:'ملف '+name+':\n'+(await b.text()).slice(0,200000)};return{inline_data:{mime_type:BIN[ext]||b.type,data:await b64(b)}}};
+window.aiPart=part;
 const choose=async v=>{src=v;pick.value=v;H=get('aiChat:'+src);files=[];att=[];showAtt();flist.replaceChildren();draw();
  const lec=found()?.lecId;if(!lec)return;const all=(await filesDB()).filter(x=>x.lec===lec&&/\.(pdf|png|jpe?g|webp|txt)$/i.test(x.name));if(src!==v)return;
  flist.replaceChildren(...all.map(x=>el('label',{},el('input',{type:'checkbox',onchange(){files=this.checked?[...files,x]:files.filter(y=>y!==x)}}),el('span',{textContent:x.name}))))};

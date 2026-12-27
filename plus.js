@@ -12,10 +12,8 @@ const ai=async(prompt,json)=>{const k=localStorage.getItem('aiKey');if(!k){$('ai
  const r=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],...(json&&{generationConfig:{responseMimeType:'application/json'}})})}),j=await r.json();
  if(!r.ok)throw Error(j.error?.message||r.status);return j.candidates[0].content.parts.map(p=>p.text||'').join('')};
 const F={
-'🧠 مراجعة متباعدة'(t){const S=get('srs',{}),due=notes().flatMap(n=>n.body.split('\n')).filter(l=>l.includes('::')&&!(S[l]?.[1]>day()));
- const next=()=>{const l=due.shift();if(!l)return view(t,txt('خلصت مراجعة النهارده. الكروت بتتعمل من أي سطر: سؤال :: إجابة'));
-  const[q,...a]=l.split('::'),mark=ok=>{const b=ok?Math.min((S[l]?.[0]||0)+1,5):0;S[l]=[b,day()+[0,1,3,7,14,30][b]];put('srs',S);next()};
-  view(t,txt(q),el('details',{},txt('الإجابة','summary'),txt(a.join('::'))),row(btn('عرفتها',()=>mark(true)),btn('نسيتها',()=>mark(false))))};next()},
+'🧠 مراجعة متباعدة'(){dlg.close();MD.open('flashcardsHub')},
+'✨ بطاقات بالذكاء'(){dlg.close();genCards()},
 '📝 امتحنّي من النوت'(t){const s=el('select',{},...source()),out=el('div');view(t,s,btn('اعمل امتحان',async()=>{const n=notes().find(x=>x.at==s.value);if(!n)return;out.replaceChildren(txt('بيحضّر الأسئلة…'));
  try{const Q=JSON.parse(await ai('اعمل 5 أسئلة اختيار من متعدد من النص ده. رد JSON فقط: [{"q":"","o":["","","",""],"a":0}]\n'+n.body,true));let score=0;const res=txt('','b');
   out.replaceChildren(...Q.map(x=>{const d=el('div',{},txt(x.q));let done;x.o.forEach((o,i)=>d.append(btn(o,function(){if(done)return;done=1;this.textContent+=i===x.a?' ✅':' ❌';if(i===x.a)score++;else d.querySelectorAll('button')[x.a].textContent+=' ✅';res.textContent=`النتيجة ${score} من ${Q.length}`})));return d}),res)}catch(e){out.replaceChildren(txt(e.message))}}),out)},
