@@ -32,3 +32,15 @@ header{flex-wrap:wrap}
 .go{background:var(--a);color:var(--on)}.askfile{margin:6px}
 .aictx{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0}.aictx input{width:auto;margin:0;flex:none}.aictx[hidden]{display:none}
 .aibar textarea{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+/* مسافات وترتيب */
+header{row-gap:10px;column-gap:8px}
+#fabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;width:100%}
+#fabs>button{padding:8px 2px;font-size:.75rem;line-height:1.7;margin:0;min-width:0}
+main p,main small{line-height:1.8}
+main .card button,.fdlg button{line-height:1.6}
+.card{margin-bottom:14px}.chips,.row{gap:8px;row-gap:10px}
+#slist{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+input[type=file]{max-width:100%;box-sizing:border-box}
+#vset .aisetup,.sblock{display:flex;flex-direction:column;gap:10px;padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+#vset h2{margin:6px 0!important}#vset select,#vset .aisetup input{padding:10px;border-radius:10px;width:100%;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);font:inherit}
+main input[type=file]{display:block;width:100%;min-width:0;margin:6px 0}main label:has(>input[type=file]){display:block;width:100%}

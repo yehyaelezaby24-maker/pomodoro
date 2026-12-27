@@ -1,4 +1,4 @@
-const C='app-v6',F=['./','feat.js','plus.js','adhkar.js','adhkar.json','index.html','ext.js','ext.css','lib.json','manifest.webmanifest','icon-192.png'];
+const C='app-v7',F=['./','feat.js','plus.js','adhkar.js','settings.js','adhkar.json','index.html','ext.js','ext.css','lib.json','manifest.webmanifest','icon-192.png'];
 self.oninstall=e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting()));
 self.onactivate=e=>e.waitUntil(clients.claim());
 self.onfetch=e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!(u.origin===location.origin||/jsdelivr|cdnjs|fonts\./.test(u.host)))return;

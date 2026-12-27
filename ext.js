@@ -15,11 +15,12 @@ const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,classNa
 const URLS='https://generativelanguage.googleapis.com/v1beta/models',load=()=>{try{return JSON.parse(localStorage.getItem('aiChat'))||[]}catch(e){return[]}};
 let H=load(),busy=false;const store=()=>{try{localStorage.setItem('aiChat',JSON.stringify(H=H.slice(-20)))}catch(e){}};
 const key=el('input',{type:'password',placeholder:'الصق مفتاح Gemini هنا',dir:'ltr'}),note=el('p');
-const setup=el('div',{className:'aisetup'},el('h3',{textContent:'فعّل المساعد مرة واحدة'}),el('a',{href:'https://aistudio.google.com/apikey',target:'_blank',textContent:'هات مفتاح مجاني من هنا'}),key,btn('احفظ المفتاح',async()=>{
+const setup=el('div',{className:'aisetup'},el('h2',{textContent:'المساعد الذكي'}),note,el('a',{href:'https://aistudio.google.com/apikey',target:'_blank',textContent:'هات مفتاح مجاني من هنا'}),key,btn('احفظ المفتاح',async()=>{
  const k=key.value.trim();if(!k)return note.textContent='الصق المفتاح الأول.';note.textContent='بتأكد من المفتاح…';
  try{const r=await fetch(URLS,{headers:{'x-goog-api-key':k}});if([400,401,403].includes(r.status))return note.textContent='المفتاح مش شغال، انسخه تاني.'}catch(e){}
  try{localStorage.setItem('aiKey',k)}catch(e){return note.textContent='المتصفح مش راضي يحفظ. افتح التطبيق من لينك GitHub Pages مش من الملفات.'}
- key.value=note.textContent='';navigator.storage?.persist?.();screen()},'go'),note);
+ key.value=note.textContent='';navigator.storage?.persist?.();screen()},'go'),btn('امسح المفتاح',()=>{localStorage.removeItem('aiKey');screen()}));
+const gate=el('div',{className:'aisetup'},el('p',{textContent:'المساعد محتاج مفتاح مجاني، بتكتبه مرة واحدة في الإعدادات.'}),btn('افتح الإعدادات',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='look';setup.scrollIntoView()},'go'));
 const log=el('div',{id:'aiout'}),q=el('textarea',{rows:1,placeholder:'اسأل أي حاجة…',onkeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}}});
 const f=el('input',{type:'file',accept:'application/pdf,image/*,text/plain',hidden:true,onchange(){clip.textContent=f.files[0]?'📎✓':'📎'}}),clip=btn('📎',()=>f.click()),use=el('input',{type:'checkbox',checked:true}),what=el('span'),ctx=el('label',{className:'aictx'},use,what);
 const viewer=()=>$('fbody').closest('dialog');
@@ -43,9 +44,11 @@ const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim();if
  busy=false};
 const chips=el('div',{className:'aichips'},...['لخّص في نقط','اعمل 5 أسئلة مع الإجابات','اشرح ببساطة','حوّل لكروت بصيغة سؤال :: إجابة'].map(t=>btn(t,()=>{q.value=t;ask()})));
 const chat=el('div',{className:'aichat'},log,chips,ctx,el('div',{className:'aibar'},clip,q,btn('ابعت',ask,'go'),f));
-const change=btn('غيّر المفتاح',()=>{localStorage.removeItem('aiKey');screen()}),wipe=btn('محادثة جديدة',()=>{H=[];store();draw()});
-const dlg=el('dialog',{id:'aidlg'},el('header',{},btn('✕',()=>dlg.close()),el('b',{textContent:'✨ المساعد'}),wipe,change),setup,chat);
-const screen=()=>{const on=!!localStorage.getItem('aiKey');setup.hidden=on;chat.hidden=change.hidden=wipe.hidden=!on};
+const wipe=btn('محادثة جديدة',()=>{H=[];store();draw()});
+const dlg=el('dialog',{id:'aidlg'},el('header',{},btn('✕',()=>dlg.close()),el('b',{textContent:'✨ المساعد'}),wipe),gate,chat);
+$('vset').prepend(setup);
+const screen=()=>{const on=!!localStorage.getItem('aiKey');gate.hidden=on;chat.hidden=wipe.hidden=!on;note.textContent=on?'✅ المساعد متفعّل على الجهاز ده.':'لسه مش متفعّل.'};
+screen();
 const openAI=()=>{screen();const c=context();ctx.hidden=!c;if(c)what.textContent=' يقرا '+c[0];dlg.showModal();draw()};
 document.body.append(dlg,el('button',{id:'aifab',textContent:'✨ المساعد',onclick:openAI}));
 $('fbody').before(btn('✨ اسأل المساعد عن الصفحة دي',openAI,'askfile'));
