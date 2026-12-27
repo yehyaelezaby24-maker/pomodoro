@@ -16,3 +16,5 @@
 #fabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex-basis:100%;margin:6px 0}
 header{flex-wrap:wrap}
 #aidlg>[hidden]{display:none}
+#plusfab{border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:6px 10px;font:inherit;font-size:.85rem}
+.menu>button,.menu>input,.menu>textarea,.menu>select{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px}.card-img{width:100%;border-radius:12px}.breath{font-size:2.4rem;text-align:center}
