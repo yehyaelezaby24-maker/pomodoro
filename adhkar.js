@@ -5,7 +5,7 @@ const plain=s=>s.replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآ]/g,
 const day=new Date().toDateString();let C={};try{const x=JSON.parse(localStorage.getItem('hisn'));if(x.day===day)C=x.c}catch(e){}
 const show=v=>{root.dataset.v=v;scrollTo(0,0)};
 const back=el('button',{className:'aback',textContent:'‹ كل الأقسام',onclick:()=>show('home')});
-root.prepend(home,back,page);root.dataset.v='home';
+root.prepend(home,back,page);const rem=document.querySelector('.rem');if(rem)root.append(rem);root.dataset.v='home';
 const tile=(icon,title,sub,go)=>el('button',{className:'atile',onclick:go},el('i',{textContent:icon}),el('b',{textContent:title}),el('small',{textContent:sub}));
 const section=(title,tiles)=>el('section',{},el('h3',{textContent:title}),el('div',{className:'agrid'},...tiles));
 const openCat=([id,name,list])=>{page.replaceChildren(el('h2',{textContent:name}),...list.map(([t,n],i)=>{const k=id+':'+i,b=el('button',{className:'acount'}),card=el('div',{className:'acard'},el('p',{textContent:t}),b);

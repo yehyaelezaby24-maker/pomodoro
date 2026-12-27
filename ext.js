@@ -1,6 +1,8 @@
 (()=>{
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;
+sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+if(had)sw.addEventListener('controllerchange',()=>{if(performance.now()<8000)location.reload();else document.body.append(el('button',{id:'newver',textContent:'فيه نسخة جديدة، دوس للتحديث',onclick:()=>location.reload()}))},{once:true})}
 /* أدعية وأحاديث */
 const box=el('div',{id:'xlist'}),tabs=el('div',{className:'row'});$('vdua').append(el('h2',{textContent:'أدعية وأحاديث'}),tabs,box);
 fetch('lib.json').then(r=>r.json()).then(D=>Object.keys(D).forEach(k=>tabs.append(el('button',{textContent:k,onclick:()=>box.replaceChildren(...D[k].map(([t,s])=>el('article',{className:'xc'},el('p',{textContent:t}),el('small',{textContent:s}))))}))));
@@ -34,9 +36,9 @@ const choose=async v=>{src=v;pick.value=v;H=get('aiChat:'+src);files=[];flist.re
  if(!v.startsWith('l:'))return;const all=(await filesDB()).filter(x=>'l:'+x.lec===v&&/\.(pdf|png|jpe?g|webp|txt)$/i.test(x.name));if(src!==v)return;
  flist.replaceChildren(...all.map(x=>el('label',{},el('input',{type:'checkbox',onchange(){files=this.checked?[...files,x]:files.filter(y=>y!==x)}}),el('span',{textContent:x.name}))))};
 const fill=()=>{const group=(label,list)=>el('optgroup',{label},...list);
- pick.replaceChildren(new Option('محادثة عامة',''),group('المحاضرات',(window.lecAPI?.all()||[]).map(x=>new Option('🎓 '+x.name,'l:'+x.id))),group('النوتس',notes.map(n=>new Option('📄 '+(n.title||'بدون عنوان'),nid(n)))))};
+ pick.replaceChildren(new Option('سؤال عام (من غير محاضرة)',''),group('المحاضرات',(window.lecAPI?.all()||[]).map(x=>new Option('🎓 '+x.name,'l:'+x.id))),group('النوتس',notes.map(n=>new Option('📄 '+(n.title||'بدون عنوان'),nid(n)))))};
 const toNote=t=>{let n=found();if(src.startsWith('l:')&&n)window.lecAPI.add(n.id,t);else{if(!n){n={title:'من المساعد',body:'',items:[],pin:false,at:Date.now()};notes.push(n)}n.body+=(n.body?'\n':'')+t;n.at=n.at||Date.now();if(typeof openNote!=='undefined'&&openNote===n)$('nbody').value=n.body;keep();listNotes()}};
-const draw=()=>{log.replaceChildren(...(H.length?H.map(m=>{const b=el('div',{className:'msg '+m.r},el('div',{textContent:m.t}));if(m.r==='model')b.append(btn(src.startsWith('l:')?'احفظ في المحاضرة':'احفظ في النوت',function(){toNote(m.t);this.textContent='اتحفظ ✓';this.disabled=true}));return b}):[el('p',{className:'aihint',textContent:'اختار محاضرة أو نوت من فوق، واسأل عنها.'})]));log.scrollTop=log.scrollHeight};
+const draw=()=>{log.replaceChildren(...(H.length?H.map(m=>{const b=el('div',{className:'msg '+m.r},el('div',{textContent:m.t}));if(m.r==='model')b.append(btn(src.startsWith('l:')?'احفظ في المحاضرة':'احفظ في النوت',function(){toNote(m.t);this.textContent='اتحفظ ✓';this.disabled=true}));return b}):[el('p',{className:'aihint',textContent:'اسأل أي سؤال على طول. ولو عايزه يقرا من محاضرة أو نوت، اختارها من فوق.'})]));log.scrollTop=log.scrollHeight};
 const b64=blob=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(blob)});
 const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim();if(!text||busy)return;busy=true;const at=src;
  const file=f.files[0],item=found();H.push({r:'user',t:text});q.value='';draw();const wait=el('div',{className:'msg model',textContent:'بيكتب…'});log.append(wait);
@@ -51,7 +53,7 @@ const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim();if
   if(src===at){H.push(reply);store();draw()}else{try{localStorage.setItem('aiChat:'+at,JSON.stringify([...get('aiChat:'+at),{r:'user',t:text},reply]))}catch(e){}}f.value='';clip.textContent='📎'}
  catch(e){if(src===at){H.pop();draw();q.value=text;log.append(el('p',{className:'aihint',textContent:'ما نفعش: '+e.message}))}}
  busy=false};
-const chips=el('div',{className:'aichips'},...['لخّص في نقط','اعمل 5 أسئلة مع الإجابات','اشرح ببساطة','حوّل لكروت بصيغة سؤال :: إجابة'].map(t=>btn(t,()=>{q.value=t;ask()})));
+const chips=el('div',{className:'aichips'},...['لخّص في نقط','اعمل 5 أسئلة مع الإجابات','اشرح ببساطة','حوّل لكروت بصيغة سؤال :: إجابة'].map(t=>btn(t,()=>{q.value=q.value.trim()?t+': '+q.value.trim():t;ask()})));
 const chat=el('div',{className:'aichat'},el('div',{className:'aibar'},pick,btn('محادثة جديدة',()=>{H=[];store();draw()})),flist,log,chips,ctx,el('div',{className:'aibar'},clip,q,btn('ابعت',ask,'go'),f));
 const page=el('section',{id:'vai',className:'card',hidden:true},gate,chat);
 $('vset').prepend(setup);
@@ -60,7 +62,7 @@ screen();document.querySelector('main').append(page);views.ai=page;titles.ai='ا
 const nav=el('a',{href:'#ai'},el('i',{textContent:'✨'}),'المساعد');document.querySelector('nav a').after(nav);
 /* لما تيجي من صفحة تانية، المساعد يعرف انت كنت فين */
 const enter=(from,shot)=>{screen();fill();const text=(label,t)=>t&&t.trim()?[label,{text:label+':\n'+t.slice(0,30000)}]:null;
- let want=src;snap=shot||null;
+ let want='';snap=shot||null;
  if(from==='notes'&&!$('editor').hidden&&openNote)want=nid(openNote),fill();
  if(from==='lectures'&&window.lecAPI?.current())want='l:'+window.lecAPI.current();
  if(from==='quran')snap=text('السورة المفتوحة',$('ayat').textContent);
