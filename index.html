@@ -214,6 +214,7 @@ body[data-view=quran] #mini{display:none}
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#4f56e8">
 <link rel="stylesheet" href="ext.css">
+<link rel="stylesheet" href="up.css">
 </head>
 <body>
 <div class="app">
@@ -471,7 +472,7 @@ listNotes();
 const Q=JSON.parse($('qdata').textContent),num=n=>n.toLocaleString('ar-EG');
 let cur=+read('pomoSura')||0,size=1.6;
 $('sura').append(...Q.map((s,i)=>new Option(num(i+1)+'. '+s[0],i)));
-const qaris=[['مشاري العفاسي','Alafasy_128kbps'],['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['عبد الرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],['سعود الشريم','Saood_ash-Shuraym_128kbps'],['عبد الباسط (مجوّد)','Abdul_Basit_Mujawwad_128kbps'],['الحصري (مجوّد)','Husary_128kbps_Mujawwad'],['المنشاوي (مجوّد)','Minshawy_Mujawwad_192kbps'],['ماهر المعيقلي','MaherAlMuaiqly128kbps'],['سعد الغامدي','Ghamadi_40kbps'],['علي الحذيفي','Hudhaify_128kbps'],['محمد أيوب','Muhammad_Ayyoub_128kbps'],['محمد جبريل','Muhammad_Jibreel_128kbps'],['مصطفى إسماعيل','Mustafa_Ismail_48kbps'],['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],['هاني الرفاعي','Hani_Rifai_192kbps'],['ناصر القطامي','Nasser_Alqatami_128kbps'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],['عبد الله بصفر','Abdullah_Basfar_192kbps'],['علي جابر','Ali_Jaber_64kbps'],['فارس عباد','Fares_Abbad_64kbps'],['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],['عبد الله الجهني','Abdullaah_3awwaad_Al-Juhaynee_128kbps']];
+const qaris=[['مشاري العفاسي','Alafasy_128kbps'],['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['عبد الرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],['سعود الشريم','Saood_ash-Shuraym_128kbps'],['عبد الباسط (مجوّد)','Abdul_Basit_Mujawwad_128kbps'],['الحصري (مجوّد)','Husary_128kbps_Mujawwad'],['المنشاوي (مجوّد)','Minshawy_Mujawwad_192kbps'],['ماهر المعيقلي','MaherAlMuaiqly128kbps'],['سعد الغامدي','Ghamadi_40kbps'],['علي الحذيفي','Hudhaify_128kbps'],['محمد أيوب','Muhammad_Ayyoub_128kbps'],['محمد جبريل','Muhammad_Jibreel_128kbps'],['مصطفى إسماعيل','Mustafa_Ismail_48kbps'],['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],['هاني الرفاعي','Hani_Rifai_192kbps'],['ناصر القطامي','Nasser_Alqatami_128kbps'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],['عبد الله بصفر','Abdullah_Basfar_192kbps'],['علي جابر','Ali_Jaber_64kbps'],['فارس عباد','Fares_Abbad_64kbps'],['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],['عبد الله الجهني','Abdullaah_3awwaad_Al-Juhaynee_128kbps'],['عبد الله مطرود','Abdullah_Matroud_128kbps'],['أحمد نعينع','Ahmed_Neana_128kbps'],['أكرم العلاقمي','Akram_AlAlaqimy_128kbps'],['أيمن سويد','Ayman_Sowaid_64kbps'],['إبراهيم الأخضر','Ibrahim_Akhdar_32kbps'],['كريم منصوري','Karim_Mansoori_40kbps'],['خالد القحطاني','Khaalid_Abdullaah_al-Qahtaanee_192kbps'],['صلاح بوخاطر','Salaah_AbdulRahman_Bukhatir_128kbps'],['عبد المحسن القاسم','Muhsin_Al_Qasim_192kbps'],['صلاح البدير','Salah_Al_Budair_128kbps'],['سهل ياسين','Sahl_Yassin_128kbps'],['عزيز عليلي','aziz_alili_128kbps'],['خليفة الطنيجي','khalefa_al_tunaiji_64kbps'],['ياسر سلامة','Yaser_Salamah_128kbps'],['محمد عبد الكريم','Muhammad_AbdulKareem_128kbps'],['علي حجاج السويسي','Ali_Hajjaj_AlSuesy_128kbps'],['نبيل الرفاعي','Nabil_Rifa3i_48kbps'],['شهريار برهيزكار','Parhizgar_48kbps'],['إبراهيم الدوسري (ورش)','warsh/warsh_ibrahim_aldosary_128kbps'],['ياسين الجزائري (ورش)','warsh/warsh_yassin_al_jazaery_64kbps']];
 $('qari').append(...qaris.map((q,i)=>new Option(q[0],i)));
 $('qari').value=+read('pomoQari')||0;
 let a=new Audio(),ay=0,reciting=false;
@@ -848,6 +849,6 @@ async function view(f){
 <script src="feat.js"></script>
 <script src="plus.js"></script>
 <script src="adhkar.js"></script>
-<script src="settings.js"></script>
+<script src="settings.js"></script><script src="up.js"></script>
 </body>
 </html>

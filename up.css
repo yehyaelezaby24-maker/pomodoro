@@ -1,0 +1,21 @@
+body{line-height:1.8;letter-spacing:0;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.6;letter-spacing:0}
+button,input,select,textarea{line-height:1.6}
+#hnext:empty{display:none}
+#time{line-height:1.2}
+header h1{min-width:0}
+@media(max-width:700px){nav{overflow-x:auto;scrollbar-width:none;gap:2px}nav a{flex:1 0 68px;white-space:nowrap;line-height:1.8}}
+.aichat{display:flex;flex-direction:column;gap:10px}
+#aiout{display:flex;flex-direction:column;gap:10px;min-height:42dvh;max-height:58dvh;overflow-y:auto}
+#aiout .msg{max-width:92%;padding:10px 14px;border-radius:18px;line-height:1.9;text-align:start}
+#aiout .msg.user{align-self:flex-start;background:var(--a);color:var(--on);border-end-start-radius:4px;white-space:pre-wrap}
+#aiout .msg.model{align-self:flex-end;background:var(--bg);border:1px solid var(--line);border-end-end-radius:4px}
+.msg.model .md{white-space:normal}.md p{margin:6px 0}.md h4{margin:10px 0 4px}.md ul{margin:4px 0;padding-inline-start:20px}.md code{direction:ltr;unicode-bidi:isolate}
+.msg button{font-size:.8rem;min-height:32px;padding:2px 10px;margin:6px 0 0 6px}
+.aichips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px}.aichips button{flex:none;border-radius:99px}
+.aibar{display:flex;gap:6px;align-items:center}.aibar textarea,.aibar select{flex:1;min-width:0}
+.aibar textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px;resize:none;field-sizing:content;max-height:130px}
+.prov{display:grid;gap:8px}.prov a{color:var(--a)}.prov select,.prov input{width:100%}
+#todo{margin-bottom:0}#todo progress{width:100%;accent-color:var(--a)}
+#todo label{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#todo label span{flex:1}#todo input[type=checkbox]{min-height:0}
+#todo form{display:flex;gap:6px;margin-top:10px}#todo form input{flex:1;min-width:0}

@@ -8,7 +8,7 @@ const newNote=(title,body)=>{const n={title,body,items:[],pin:false,at:Date.now(
 const goNote=n=>{dlg.close();location.hash='notes';setTimeout(()=>openEditor(n),100)};
 const source=()=>notes.map(n=>el('option',{value:n.at,textContent:n.title||'بدون عنوان'}));
 const ai=async(prompt,json)=>{const k=localStorage.getItem('aiKey');if(!k){$('aifab').click();throw Error('فعّل المساعد مرة واحدة وارجع جرّب.')}
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],...(json&&{generationConfig:{responseMimeType:'application/json'}})})}),j=await r.json();
+ const r=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],...(json&&{generationConfig:{responseMimeType:'application/json'}})})}),j=await r.json();
  if(!r.ok)throw Error(j.error?.message||r.status);return j.candidates[0].content.parts.map(p=>p.text||'').join('')};
 const F={
 '🧠 مراجعة متباعدة'(t){const S=get('srs',{}),due=notes.flatMap(n=>n.body.split('\n')).filter(l=>l.includes('::')&&!(S[l]?.[1]>day()));

@@ -45,7 +45,7 @@ const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim();if
   if(snap&&use.checked)parts.push(snap[1]);
   const blobs=[...files.map(x=>[x.blob,x.name]),...(file?[[file,file.name]]:[])];if(blobs.reduce((n,[b])=>n+b.size,0)>14e6)throw Error('الملفات أكبر من ١٤ ميجا، اختار أقل.');
   for(const[b,name]of blobs){const ext=name.split('.').pop().toLowerCase();parts.push({inline_data:{mime_type:b.type||{pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ext]||'text/plain',data:await b64(b)}})}
-  const r=await fetch(URLS+'/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents})}),j=await r.json();
+  const r=await aiFetch(URLS+'/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents})}),j=await r.json();
   if(!r.ok)throw Error(r.status===429?'خلصت الحصة المجانية دلوقتي، جرّب بعد شوية.':j.error?.message||r.status);
   const reply={r:'model',t:j.candidates[0].content.parts.map(p=>p.text||'').join('')};
   if(src===at){H.push(reply);store();draw()}else{try{localStorage.setItem('aiChat:'+at,JSON.stringify([...get('aiChat:'+at),{r:'user',t:text},reply]))}catch(e){}}f.value='';clip.textContent='📎'}
