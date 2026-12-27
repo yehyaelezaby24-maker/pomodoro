@@ -292,7 +292,7 @@ body[data-view=quran] #mini{display:none}
 </div>
 <select id="sura" hidden aria-label="السورة"></select><select id="qari" hidden aria-label="القارئ"></select>
 <dialog id="sheet" aria-label="اختار القارئ"><div class="qbar"><b>اختار القارئ</b><button id="shut">إغلاق</button></div><input id="rsearch" type="search" placeholder="دوّر على قارئ" aria-label="دوّر على قارئ"><div id="rlist"></div></dialog>
-<small>أصوات المذاكرة بتقف طول ما المصحف مفتوح أو التلاوة شغالة. النص بالرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عن طريق quran-json، برخصة CC BY-SA 4.0. التلاوات من everyayah.com.</small>
+<small>أصوات المذاكرة بتقف طول ما المصحف مفتوح أو التلاوة شغالة. النص بالرسم العثماني من موسوعة القرآن الكريم (quranenc.com) عن طريق quran-json، برخصة CC BY-SA 4.0. التلاوات من everyayah.com وmp3quran.net.</small>
 </details>
 <section class="card" id="vset"><h2>لون البرنامج</h2><div id="colors">اللون: <input id="free" type="color" value="#4b4ded" aria-label="اختار أي لون"></div><h2 style="margin-top:22px">المظهر</h2><div class="chips" id="theme"><button data-t="">تلقائي</button><button data-t="light">فاتح</button><button data-t="dark">غامق</button></div>
 <h2 style="margin-top:22px">نسخة احتياطية</h2>
@@ -472,12 +472,13 @@ listNotes();
 const Q=JSON.parse($('qdata').textContent),num=n=>n.toLocaleString('ar-EG');
 let cur=+read('pomoSura')||0,size=1.6;
 $('sura').append(...Q.map((s,i)=>new Option(num(i+1)+'. '+s[0],i)));
-const qaris=[['مشاري العفاسي','Alafasy_128kbps'],['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['عبد الرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],['سعود الشريم','Saood_ash-Shuraym_128kbps'],['عبد الباسط (مجوّد)','Abdul_Basit_Mujawwad_128kbps'],['الحصري (مجوّد)','Husary_128kbps_Mujawwad'],['المنشاوي (مجوّد)','Minshawy_Mujawwad_192kbps'],['ماهر المعيقلي','MaherAlMuaiqly128kbps'],['سعد الغامدي','Ghamadi_40kbps'],['علي الحذيفي','Hudhaify_128kbps'],['محمد أيوب','Muhammad_Ayyoub_128kbps'],['محمد جبريل','Muhammad_Jibreel_128kbps'],['مصطفى إسماعيل','Mustafa_Ismail_48kbps'],['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],['هاني الرفاعي','Hani_Rifai_192kbps'],['ناصر القطامي','Nasser_Alqatami_128kbps'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],['عبد الله بصفر','Abdullah_Basfar_192kbps'],['علي جابر','Ali_Jaber_64kbps'],['فارس عباد','Fares_Abbad_64kbps'],['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],['عبد الله الجهني','Abdullaah_3awwaad_Al-Juhaynee_128kbps'],['عبد الله مطرود','Abdullah_Matroud_128kbps'],['أحمد نعينع','Ahmed_Neana_128kbps'],['أكرم العلاقمي','Akram_AlAlaqimy_128kbps'],['أيمن سويد','Ayman_Sowaid_64kbps'],['إبراهيم الأخضر','Ibrahim_Akhdar_32kbps'],['كريم منصوري','Karim_Mansoori_40kbps'],['خالد القحطاني','Khaalid_Abdullaah_al-Qahtaanee_192kbps'],['صلاح بوخاطر','Salaah_AbdulRahman_Bukhatir_128kbps'],['عبد المحسن القاسم','Muhsin_Al_Qasim_192kbps'],['صلاح البدير','Salah_Al_Budair_128kbps'],['سهل ياسين','Sahl_Yassin_128kbps'],['عزيز عليلي','aziz_alili_128kbps'],['خليفة الطنيجي','khalefa_al_tunaiji_64kbps'],['ياسر سلامة','Yaser_Salamah_128kbps'],['محمد عبد الكريم','Muhammad_AbdulKareem_128kbps'],['علي حجاج السويسي','Ali_Hajjaj_AlSuesy_128kbps'],['نبيل الرفاعي','Nabil_Rifa3i_48kbps'],['شهريار برهيزكار','Parhizgar_48kbps'],['إبراهيم الدوسري (ورش)','warsh/warsh_ibrahim_aldosary_128kbps'],['ياسين الجزائري (ورش)','warsh/warsh_yassin_al_jazaery_64kbps']];
+const qaris=[['مشاري العفاسي','Alafasy_128kbps'],['محمود خليل الحصري','Husary_128kbps'],['محمد صديق المنشاوي','Minshawy_Murattal_128kbps'],['عبد الباسط عبد الصمد','Abdul_Basit_Murattal_192kbps'],['عبد الرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],['سعود الشريم','Saood_ash-Shuraym_128kbps'],['عبد الباسط (مجوّد)','Abdul_Basit_Mujawwad_128kbps'],['الحصري (مجوّد)','Husary_128kbps_Mujawwad'],['المنشاوي (مجوّد)','Minshawy_Mujawwad_192kbps'],['ماهر المعيقلي','MaherAlMuaiqly128kbps'],['سعد الغامدي','Ghamadi_40kbps'],['علي الحذيفي','Hudhaify_128kbps'],['محمد أيوب','Muhammad_Ayyoub_128kbps'],['محمد جبريل','Muhammad_Jibreel_128kbps'],['مصطفى إسماعيل','Mustafa_Ismail_48kbps'],['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],['هاني الرفاعي','Hani_Rifai_192kbps'],['ناصر القطامي','Nasser_Alqatami_128kbps'],['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],['عبد الله بصفر','Abdullah_Basfar_192kbps'],['علي جابر','Ali_Jaber_64kbps'],['فارس عباد','Fares_Abbad_64kbps'],['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],['عبد الله الجهني','Abdullaah_3awwaad_Al-Juhaynee_128kbps'],['عبد الله مطرود','Abdullah_Matroud_128kbps'],['أحمد نعينع','Ahmed_Neana_128kbps'],['أكرم العلاقمي','Akram_AlAlaqimy_128kbps'],['أيمن سويد','Ayman_Sowaid_64kbps'],['إبراهيم الأخضر','Ibrahim_Akhdar_32kbps'],['كريم منصوري','Karim_Mansoori_40kbps'],['خالد القحطاني','Khaalid_Abdullaah_al-Qahtaanee_192kbps'],['صلاح بوخاطر','Salaah_AbdulRahman_Bukhatir_128kbps'],['عبد المحسن القاسم','Muhsin_Al_Qasim_192kbps'],['صلاح البدير','Salah_Al_Budair_128kbps'],['سهل ياسين','Sahl_Yassin_128kbps'],['عزيز عليلي','aziz_alili_128kbps'],['خليفة الطنيجي','khalefa_al_tunaiji_64kbps'],['ياسر سلامة','Yaser_Salamah_128kbps'],['محمد عبد الكريم','Muhammad_AbdulKareem_128kbps'],['علي حجاج السويسي','Ali_Hajjaj_AlSuesy_128kbps'],['نبيل الرفاعي','Nabil_Rifa3i_48kbps'],['شهريار برهيزكار','Parhizgar_48kbps'],['إبراهيم الدوسري (ورش)','warsh/warsh_ibrahim_aldosary_128kbps'],['ياسين الجزائري (ورش)','warsh/warsh_yassin_al_jazaery_64kbps'],['الزين محمد أحمد','https://server9.mp3quran.net/alzain/'],['توفيق الصايغ','https://server6.mp3quran.net/twfeeq/'],['جمال شاكر عبدالله','https://server6.mp3quran.net/jamal/'],['جمعان العصيمي','https://server6.mp3quran.net/jaman/'],['خالد الجليل','https://server10.mp3quran.net/jleel/'],['خالد المهنا','https://server11.mp3quran.net/mohna/'],['خالد عبدالكافي','https://server11.mp3quran.net/kafi/'],['عادل الكلباني','https://server8.mp3quran.net/a_klb/'],['موسى بلال','https://server11.mp3quran.net/bilal/'],['حاتم فريد الواعر','https://server11.mp3quran.net/hatem/'],['إبراهيم الجرمي','https://server11.mp3quran.net/jormy/'],['محمود الرفاعي','https://server11.mp3quran.net/mrifai/'],['ماجد الزامل','https://server9.mp3quran.net/zaml/'],['ماهر شخاشيرو','https://server10.mp3quran.net/shaksh/'],['محمد اللحيدان','https://server8.mp3quran.net/lhdan/'],['محمد صالح عالم شاه','https://server12.mp3quran.net/shah/'],['مصطفى اللاهوني','https://server6.mp3quran.net/lahoni/'],['مصطفى رعد العزاوي','https://server8.mp3quran.net/ra3ad/'],['يوسف بن نوح أحمد','https://server8.mp3quran.net/noah/'],['معيض الحارثي','https://server8.mp3quran.net/harthi/'],['محمد رشاد الشريف','https://server10.mp3quran.net/rashad/'],['أحمد الطرابلسي','https://server10.mp3quran.net/trabulsi/'],['عبدالله الكندري','https://server10.mp3quran.net/Abdullahk/'],['أحمد عامر','https://server10.mp3quran.net/Aamer/'],['محمد عثمان خان','https://server6.mp3quran.net/khan/'],['محمد برهجي','https://server16.mp3quran.net/M_Burhaji/Rewayat-Hafs-A-n-Assem/'],['بندر بليله','https://server6.mp3quran.net/balilah/'],['وديع اليمني','https://server6.mp3quran.net/wdee3/'],['عبدالرحمن العوسي','https://server6.mp3quran.net/aloosi/'],['رامي الدعيس','https://server6.mp3quran.net/rami/'],['عبدالرحمن الماجد','https://server10.mp3quran.net/a_majed/'],['عبدالله الخلف','https://server14.mp3quran.net/khalf/'],['منصور السالمي','https://server14.mp3quran.net/mansor/'],['ناصر الماجد','https://server14.mp3quran.net/nasser_almajed/'],['أحمد السويلم','https://server14.mp3quran.net/swlim/Rewayat-Hafs-A-n-Assem/'],['بدر التركي','https://server10.mp3quran.net/bader/Rewayat-Hafs-A-n-Assem/'],['أحمد خليل شاهين','https://server16.mp3quran.net/shaheen/Rewayat-Hafs-A-n-Assem/'],['سعد المقرن','https://server16.mp3quran.net/saad/Rewayat-Hafs-A-n-Assem/'],['أحمد النفيس','https://server16.mp3quran.net/nufais/Rewayat-Hafs-A-n-Assem/'],['عبدالله كامل','https://server16.mp3quran.net/kamel/Rewayat-Hafs-A-n-Assem/'],['بيشه وا قادر الكردي','https://server16.mp3quran.net/peshawa/Rewayat-Hafs-A-n-Assem/'],['نذير المالكي','https://server16.mp3quran.net/nathier/Rewayat-Hafs-A-n-Assem/'],['عبدالإله بن عون','https://server16.mp3quran.net/a_binaoun/Rewayat-Hafs-A-n-Assem/'],['مفتاح السلطني','https://server14.mp3quran.net/muftah_sultany/Rewayat-Hafs-A-n-Assem/'],['العيون الكوشي (ورش)','https://server11.mp3quran.net/koshi/'],['نورين محمد صديق (الدوري)','https://server16.mp3quran.net/nourin_siddig/Rewayat-Aldori-A-n-Abi-Amr/'],['الفاتح محمد الزبير (الدوري)','https://server6.mp3quran.net/fateh/'],['الدوكالي العالم (قالون)','https://server7.mp3quran.net/dokali/'],['طارق دعوب (قالون)','https://server10.mp3quran.net/tareq/'],['محمود الشيمي (الكسائي)','https://server10.mp3quran.net/sheimy/']];
 $('qari').append(...qaris.map((q,i)=>new Option(q[0],i)));
 $('qari').value=+read('pomoQari')||0;
 let a=new Audio(),ay=0,reciting=false;
 const pad=n=>String(n).padStart(3,'0'),verses=()=>$('ayat').querySelectorAll('[data-v]');
-const url=k=>'https://everyayah.com/data/'+qaris[$('qari').value][1]+'/'+pad(cur+1)+pad(k+1)+'.mp3';
+const full=()=>qaris[$('qari').value][1].startsWith('http');
+const url=k=>full()?qaris[$('qari').value][1]+pad(cur+1)+'.mp3':'https://everyayah.com/data/'+qaris[$('qari').value][1]+'/'+pad(cur+1)+pad(k+1)+'.mp3';
 function ui(on){const was=reciting;reciting=on;$('listen').textContent=on?'⏸ وقّف':'▶ استماع';$('mplay').textContent=on?'⏸':'▶';if(on!==was)play()}
 // تشغيل متصل: كل آية بتتفك وتتقص من السكوت، والتالية بتتجدول على نهاية الحالية بالظبط
 let rc=null,gen=0,voices=[],live=false,noFetch=false;const clips=new Map(),count=()=>Q[cur][1].length;
@@ -502,7 +503,7 @@ function mark(){
 }
 // الطريقة الاحتياطية لو المتصفح منع قراءة الملف
 let pl=1;function plainPlay(){pl=+$('rep').value;ui(true);a.src=url(ay);a.play().catch(e=>{if(e.name!=='AbortError')fail()})}
-a.onended=()=>{if(--pl>0){a.currentTime=0;a.play()}else if(ay+1<count())recite(ay+1);else drop()};a.onerror=()=>{if(a.getAttribute('src'))fail()};
+a.onended=()=>{if(--pl>0){a.currentTime=0;a.play()}else if(full()){if(cur<113){show(cur+1);recite(0)}else drop()}else if(ay+1<count())recite(ay+1);else drop()};a.onerror=()=>{if(a.getAttribute('src'))fail()};
 function chain(k,clip,at,g,left){
  const nk=left>1?k:k+1;
  const n=rc.createBufferSource(),end=at+clip.len;let next=null,done=false,bad=false;
@@ -516,6 +517,8 @@ function chain(k,clip,at,g,left){
  };
 }
 function recite(k){
+ if(full()){const u=url(0);ay=0;$('mini').hidden=false;if(a.getAttribute('src')!==u){silence();pl=+$('rep').value;a.src=u}
+  verses().forEach(v=>v.classList.remove('now'));$('mtitle').textContent=Q[cur][0]+' (سورة كاملة)';$('amsg').textContent='';ui(true);a.play().catch(e=>{if(e.name!=='AbortError')fail()});return}
  silence();ay=k;$('mini').hidden=false;mark();
  if(noFetch||!(window.AudioContext||window.webkitAudioContext))return plainPlay();
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -530,8 +533,9 @@ const toggle=()=>{
  else recite(ay);
 };
 $('listen').onclick=$('mplay').onclick=toggle;
-$('mprev').onclick=()=>recite(Math.max(0,ay-1));
-$('mnext').onclick=()=>{if(ay+1<count())recite(ay+1)};
+const jump=d=>{if(cur+d>=0&&cur+d<114){show(cur+d);recite(0)}};
+$('mprev').onclick=()=>full()?jump(-1):recite(Math.max(0,ay-1));
+$('mnext').onclick=()=>{if(full())return jump(1);if(ay+1<count())recite(ay+1)};
 $('mclose').onclick=drop;
 $('qari').onchange=()=>{try{localStorage.setItem('pomoQari',$('qari').value)}catch(e){}if(reciting)recite(ay);else silence()};
 function show(i){
@@ -549,7 +553,7 @@ $('slist').append(...Q.map((q,i)=>{const x=make('button',{});x.append(make('i',{
 const filter=(box,list)=>$(box).oninput=()=>{const t=plain($(box).value.trim());[...$(list).children].forEach(c=>c.hidden=!c.dataset.k.includes(t))};
 filter('qsearch','slist');filter('rsearch','rlist');
 const who=()=>{$('who').textContent=qaris[$('qari').value][0]+' ';[...$('rlist').children].forEach((c,i)=>c.setAttribute('aria-pressed',i===+$('qari').value))};
-$('rlist').append(...qaris.map((q,i)=>{const x=make('button',{textContent:q[0]});x.dataset.k=plain(q[0]);x.onclick=()=>{$('qari').value=i;$('qari').onchange();who();$('sheet').close()};return x}));
+$('rlist').append(...qaris.map((q,i)=>{const x=make('button',{textContent:q[0]+(q[1].startsWith('http')?' (سورة كاملة)':'')});x.dataset.k=plain(q[0]);x.onclick=()=>{$('qari').value=i;$('qari').onchange();who();$('sheet').close()};return x}));
 who();
 $('who').onclick=()=>$('sheet').showModal();$('shut').onclick=()=>$('sheet').close();
 $('resume').onclick=()=>reading(true);$('back').onclick=()=>reading(false);
