@@ -18,7 +18,7 @@ document.head.append(css);
 const show=()=>setTimeout(()=>nav.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'}),50);
 addEventListener('hashchange',show);show();
 views.mudawen=box;titles.mudawen='مدوّن';
-const load=()=>{if(location.hash==='#mudawen'&&!frame.src)frame.src='mudawen.html'};
+const load=()=>{if(location.hash==='#mudawen'&&!frame.src)frame.src='notes.html'};
 addEventListener('hashchange',load);
 const old=()=>{if(location.hash==='#notes'||location.hash==='#lectures')location.replace('#mudawen')};addEventListener('hashchange',old);old();load();route();
 })();
