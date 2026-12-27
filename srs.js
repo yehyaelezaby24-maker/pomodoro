@@ -24,6 +24,7 @@ const view=(pages,study)=>{const at=study?pages[0].id:'hub';if(at!==where){where
  <div class="perspective-1000 cursor-pointer" id="flashcardBox"><div class="card-inner ${flashcardFlipped?'is-flipped':''}">${face('',c.title,c.q)}${face('card-back','الإجابة',c.a)}</div></div>
  ${flashcardFlipped?row(R.map(([t],i)=>btn('rate'+i,`${t}<br><small>${n(i)===1?'بكرة':'بعد '+Math.min(n(i),365)+' يوم'}</small>`,'flex:1')).join('')):'<p class="text-center text-sm text-muted">اقلب البطاقة وبعدين قيّمها</p>'}
  ${row(btn('prevCardBtn','السابق')+btn('nextCardBtn','التالي')+btn('srsShuffle','خلط')+btn('srsAll',all?'المستحقة بس':'راجع الكل')+gen+back)}</div>`};
+window.srsDue=()=>state.pages.flatMap(p=>p.blocks.map(b=>card(b,p)).filter(Boolean)).filter(due).length;
 renderFlashcardsHubView=()=>view(state.pages);
 renderPageStudyView=p=>view([p],true);
 bindFlashcardEvents=()=>{const on=(id,f)=>document.getElementById(id)?.addEventListener('click',()=>{f();render()});
