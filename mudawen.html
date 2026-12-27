@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مدوّن | Mudawen — النسخة النهائية (Production v4.0)</title>
+  <title>مدوّن</title>
   <meta name="description" content="منصة الطالب الشاملة: ملاحظات بأسلوب Notion، أقسام للمواد والمحاضرات، حاسبة GPA، لوحة رسم، مكتبة ملفات ومحرر، وبطاقات مذاكرة نشطة." />
   <meta name="theme-color" content="#2383e2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -208,6 +208,15 @@
       .notion-cover { height: 84px; }
     }
   </style>
+<style>
+.big{padding:14px 12px;border-radius:14px;font-weight:700;font-size:.9rem;min-height:52px}
+.guide{border:1px solid var(--border);border-radius:14px;background:var(--bg-sidebar)}
+.guide summary{padding:14px 16px;font-weight:700;cursor:pointer;color:var(--text-primary)}
+.guide ul{padding:0 34px 14px 16px;list-style:disc;line-height:1.9;font-size:.88rem;color:var(--text-secondary)}
+#resetDemoBtn,#clearRestoreDemoBtn{display:none}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:768px){input,select,textarea{font-size:16px!important;min-width:0}header button,aside button{min-height:40px;min-width:40px}}
+</style>
 </head>
 <body class="overflow-hidden">
   <div id="app" class="flex h-screen w-screen overflow-hidden relative">
@@ -223,9 +232,9 @@
           <div class="w-8 h-8 rounded-lg accent-bg flex items-center justify-center shrink-0 font-bold text-sm shadow-sm">م</div>
           <div class="min-w-0">
             <div class="font-bold text-sm leading-tight truncate flex items-center gap-1.5">
-              مدوّن <span class="px-1.5 py-0.2 rounded text-[10px] accent-soft font-mono-code">v4.0</span>
+              مدوّن 
             </div>
-            <div class="text-[11px] text-muted truncate">النسخة النهائية • +62 ميزة</div>
+            <div class="text-[11px] text-muted truncate">دفتر المذاكرة</div>
           </div>
         </div>
         <button id="closeSidebarMobile" class="md:hidden p-1.5 rounded-lg hover-surface text-secondary" title="إغلاق">
@@ -311,7 +320,7 @@
         <div class="flex items-center justify-between gap-1.5">
           <button id="openFeaturesBtn" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg accent-soft text-[11px] font-semibold hover:opacity-90 transition">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>دليل 62 ميزة</span>
+            <span>دليل الاستخدام</span>
           </button>
           <button id="openBackupBtn" class="px-2 py-1.5 rounded-lg bg-surface hover-surface border border-theme text-[11px] font-medium text-secondary flex items-center gap-1" title="نسخة احتياطية واستيراد">
             <i data-lucide="database" class="w-3.5 h-3.5"></i>
@@ -751,125 +760,22 @@
       theme: (window.parent !== window && parent.document.documentElement.getAttribute('data-theme')) || 'light',
       fontSize: 15, // 13 | 15 | 18
       activeView: 'welcome', // welcome | dashboard | courses | gpa | files | schedule | flashcardsHub | page
-      activePageId: 'p-cs-1',
-      activeCourseId: 'c-cs',
+      activePageId: '',
+      activeCourseId: '',
       mode: 'editor', // editor | study
-      pomoSessions: 2,
-      scratchpad: 'فكرة سريعة: اسأل المعيد عن الفرق بين AVL و Red-Black Tree يوم الثلاثاء.',
+      pomoSessions: 0,
+      scratchpad: '',
       gpaConfig: {
         scale: 'standard',
-        prevGpa: 3.45,
-        prevCredits: 45,
-        targetGpa: 3.60
+        prevGpa: 0,
+        prevCredits: 0,
+        targetGpa: 3.5
       },
-      courses: [
-        {
-          id: 'c-cs', code: 'CS201', name: 'هياكل البيانات والخوارزميات',
-          instructor: 'د. أحمد منصور', credits: 3, grade: 'A / A+', color: '#2563eb',
-          examDate: '2027-01-12', attended: 10, absent: 1, maxAbsent: 3
-        },
-        {
-          id: 'c-chem', code: 'CHEM104', name: 'الكيمياء العضوية',
-          instructor: 'د. سارة حسن', credits: 3, grade: 'B+', color: '#16a34a',
-          examDate: '2027-01-16', attended: 9, absent: 2, maxAbsent: 3
-        },
-        {
-          id: 'c-econ', code: 'ECON110', name: 'مبادئ الاقتصاد الكلي',
-          instructor: 'د. كريم علي', credits: 2, grade: 'A / A+', color: '#d97706',
-          examDate: '2027-01-20', attended: 8, absent: 0, maxAbsent: 3
-        },
-        {
-          id: 'c-math', code: 'MATH202', name: 'التفاضل والتكامل المتقدم',
-          instructor: 'د. محمد فتحي', credits: 4, grade: 'B', color: '#7c3aed',
-          examDate: '2027-01-24', attended: 11, absent: 1, maxAbsent: 4
-        }
-      ],
-      schedule: [
-        { id: 's-1', day: 'الأحد', time: '09:00 - 10:30', courseId: 'c-cs', room: 'مدرج 2' },
-        { id: 's-2', day: 'الاثنين', time: '11:00 - 12:30', courseId: 'c-chem', room: 'معمل B' },
-        { id: 's-3', day: 'الثلاثاء', time: '10:00 - 11:30', courseId: 'c-math', room: 'قاعة 104' },
-        { id: 's-4', day: 'الأربعاء', time: '12:00 - 01:30', courseId: 'c-econ', room: 'مدرج 5' }
-      ],
-      files: [
-        {
-          id: 'f-1',
-          name: 'bst_notes_summary.md',
-          mime: 'text/markdown',
-          size: 320,
-          courseId: 'c-cs',
-          updatedAt: 'اليوم',
-          note: 'ملخص سريع قبل الميدتيرم — قابل للتعديل مباشرة',
-          kind: 'text',
-          content: '# ملخص Binary Search Trees\n\n- البحث: O(log n) في المتوسط\n- أسوأ حالة: O(n) لو الشجرة مش متوازنة\n- الحل: AVL أو Red-Black Trees\n\n## كود مهم\n```python\ndef inorder(node):\n    if node:\n        inorder(node.left)\n        print(node.val)\n        inorder(node.right)\n```'
-        },
-        {
-          id: 'f-2',
-          name: 'grades_export.csv',
-          mime: 'text/csv',
-          size: 145,
-          courseId: 'c-math',
-          updatedAt: 'أمس',
-          note: 'درجات الكويزات والأسايمنتس',
-          kind: 'text',
-          content: 'Item,Score,Total\nQuiz 1,9,10\nQuiz 2,8.5,10\nAssignment 1,18,20\nMidterm,27,30'
-        }
-      ],
-      pages: [
-        {
-          id: 'p-cs-1',
-          courseId: 'c-cs',
-          coverIdx: 0,
-          icon: '🌳',
-          title: 'المحاضرة ٤: الأشجار الثنائية (Binary Search Trees)',
-          updatedAt: 'منذ ١٠ دقائق',
-          pinned: true,
-          tags: ['ميدتيرم', 'مهم جداً'],
-          blocks: [
-            { id: 'b-1', type: 'callout', content: 'قاعدة أساسية في الامتحان: أي قيمة في الفرع الأيسر أصغر من العقدة الحالية، وأي قيمة في الفرع الأيمن أكبر منها.' },
-            { id: 'b-2', type: 'heading', content: '١. تعقيد الوقت (Time Complexity)' },
-            { id: 'b-3', type: 'paragraph', content: 'لما الـ Binary Search Tree تكون متوازنة (Balanced)، عمليات الـ Search وInsert وDelete بتاخد O(log n). أما في أسوأ حالة (Skewed Tree) فبتتحول لـ Linked List وبتاخد O(n).' },
-            { id: 'b-4', type: 'table', rows: [['العملية', 'المتوسط', 'أسوأ حالة'], ['Search', 'O(log n)', 'O(n)'], ['Insert', 'O(log n)', 'O(n)'], ['Delete', 'O(log n)', 'O(n)']] },
-            { id: 'b-5', type: 'code', lang: 'python', content: 'def search_bst(node, target):\n    if node is None or node.val == target:\n        return node\n    if target < node.val:\n        return search_bst(node.left, target)\n    return search_bst(node.right, target)' },
-            { id: 'b-6', type: 'toggle', question: 'إيه الفرق بين In-order و Pre-order traversal في الـ BST؟', answer: 'الـ In-order (Left → Root → Right) بيطبع العناصر مترتبة تصاعدياً، أما الـ Pre-order (Root → Left → Right) مفيد لنسخ هيكل الشجرة.', open: true },
-            { id: 'b-7', type: 'toggle', question: 'إمتى نستخدم AVL Tree بدل BST العادية؟', answer: 'لما البيانات تدخل بترتيب شبه تصاعدي أو تنازلي؛ الـ AVL بتعمل Rotations تلقائياً للحفاظ على التوازن.', open: false },
-            { id: 'b-8', type: 'todo', content: 'حل شيت رقم ٤ (مسائل الـ Deletion cases)', checked: true },
-            { id: 'b-9', type: 'todo', content: 'تطبيق In-order Traversal باستخدام Stack بدون Recursion', checked: false }
-          ]
-        },
-        {
-          id: 'p-chem-1',
-          courseId: 'c-chem',
-          icon: '🧪',
-          title: 'تفاعلات الألكينات (Alkene Reactions)',
-          updatedAt: 'منذ ساعتين',
-          pinned: false,
-          tags: ['عملي'],
-          blocks: [
-            { id: 'b-30', type: 'callout', content: 'قاعدة ماركوفنيكوف: ذرة الهيدروجين ترتبط بذرة الكربون اللي عليها عدد أكبر من ذرات الهيدروجين.' },
-            { id: 'b-31', type: 'formula', content: 'R-CH=CH₂ + HBr  →  R-CH(Br)-CH₃   (Major Product)' },
-            { id: 'b-32', type: 'toggle', question: 'ما هو شرط الحصول على Anti-Markovnikov product؟', answer: 'إضافة HBr في وجود البيروكسيد (Peroxides / ROOR).', open: false }
-          ]
-        },
-        {
-          id: 'p-econ-1',
-          courseId: 'c-econ',
-          icon: '📊',
-          title: 'الناتج المحلي الإجمالي (GDP) ومكوناته',
-          updatedAt: 'منذ ٣ أيام',
-          pinned: false,
-          tags: ['فاينال'],
-          blocks: [
-            { id: 'b-40', type: 'formula', content: 'GDP = C + I + G + (X - M)' },
-            { id: 'b-41', type: 'quote', content: 'الاقتصاد ليس مجرد أرقام، بل هو علم فهم الاختيارات تحت ندرة الموارد.' },
-            { id: 'b-42', type: 'toggle', question: 'إيه الفرق بين GDP الاسمي والحقيقي؟', answer: 'الاسمي بأسعار السنة الحالية (شامل التضخم)، أما الحقيقي بأسعار سنة أساس ثابتة.', open: false }
-          ]
-        }
-      ],
-      tasks: [
-        { id: 't-1', title: 'تسليم أسايمنت الأشجار الثنائية', courseId: 'c-cs', due: 'غداً', done: false },
-        { id: 't-2', title: 'مراجعة تفاعلات الألكينات قبل المعمل', courseId: 'c-chem', due: 'الخميس', done: false },
-        { id: 't-3', title: 'حل تمارين التكامل الثنائي', courseId: 'c-math', due: 'الأحد القادم', done: true }
-      ]
+      courses: [],
+      schedule: [],
+      files: [],
+      pages: [],
+      tasks: []
     };
 
     const BLOCK_TYPES = [
@@ -1208,152 +1114,29 @@
 
     // ---------- VIEW 0: WELCOME / NOTION-STYLE ONBOARDING ----------
     function renderWelcomeView() {
-      const metrics = computeGpaMetrics();
-      const totalCards = state.pages.reduce((s, p) => s + p.blocks.filter(b => b.type === 'toggle').length, 0);
-      return `
-        <div class="max-w-3xl mx-auto space-y-7">
-          <!-- Notion-style Hero Cover -->
-          <div>
-            <div class="notion-cover border border-theme" style="background: linear-gradient(125deg, #e0e7ff 0%, #dbeafe 42%, #fef3c7 100%);"></div>
-            <div class="px-2 sm:px-4 -mt-8 relative flex items-end justify-between gap-3">
-              <div class="w-16 h-16 rounded-2xl bg-app border border-theme shadow-sm flex items-center justify-center text-3xl">📓</div>
-              <button data-jump-view="page-first" class="mb-1 px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 flex items-center gap-1.5 shadow-sm">
-                <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
-                <span>ابدأ الكتابة الآن</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Intro Copy -->
-          <div class="px-1 sm:px-2 space-y-2">
-            <h1 class="text-2xl sm:text-3xl font-bold text-primary leading-tight">أهلاً بيك في مدوّن — مساحتك الدراسية على طريقة Notion</h1>
-            <p class="text-sm text-secondary leading-relaxed max-w-2xl">
-              بدل ما تتوه بين دفاتر متفرقة وملفات ضايعة، هنا كل حياتك الجامعية متنظمة في مكان واحد هادي وسريع وبيشتغل حتى بدون إنترنت:
-              دوّن محاضراتك بالكتل الذكية، احسب معدلك الـ GPA، ارفع ملفاتك وعدّلها، وذاكر من بطاقات مراجعة بتتعمل لوحدها.
-            </p>
-          </div>
-
-          <!-- 3-Step Quick Onboarding -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-sidebar border border-theme space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-primary flex items-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4" style="color: var(--accent);"></i>
-                <span>ابدأ في 3 خطوات بسيطة</span>
-              </h2>
-              <span class="text-[11px] text-muted">اضغط على أي خطوة لتجربتها</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button data-jump-view="courses" class="notion-card p-3.5 text-right space-y-1">
-                <div class="text-[11px] font-bold" style="color: var(--accent);">خطوة ١</div>
-                <div class="text-xs font-bold text-primary">سجّل موادك الدراسية</div>
-                <div class="text-[11px] text-secondary leading-relaxed">ضيف اسم المادة والساعات وموعد الامتحان.</div>
-              </button>
-              <button data-jump-view="page-first" class="notion-card p-3.5 text-right space-y-1">
-                <div class="text-[11px] font-bold" style="color: var(--accent);">خطوة ٢</div>
-                <div class="text-xs font-bold text-primary">اكتب محاضرتك بأمر /</div>
-                <div class="text-[11px] text-secondary leading-relaxed">أضف عناوين، كود، جداول، أو سؤال وإجابة.</div>
-              </button>
-              <button data-jump-view="gpa" class="notion-card p-3.5 text-right space-y-1">
-                <div class="text-[11px] font-bold" style="color: var(--accent);">خطوة ٣</div>
-                <div class="text-xs font-bold text-primary">احسب GPA وارفع ملفاتك</div>
-                <div class="text-[11px] text-secondary leading-relaxed">تابع معدلك وعدّل ملفاتك واحفظها بسهولة.</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Notion-style Workspace Directory Cards -->
-          <div class="space-y-3">
-            <h2 class="text-sm font-bold text-primary px-1">أقسام مساحتك الدراسية</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <button data-jump-view="dashboard" class="notion-card p-4 text-right flex items-start gap-3">
-                <span class="text-xl shrink-0">🏠</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-primary">لوحة التحكم والمهام</div>
-                  <div class="text-[11px] text-muted mt-0.5">${state.tasks.filter(t => !t.done).length} مهام قريبة • عداد الامتحان</div>
-                </div>
-              </button>
-              <button data-jump-view="courses" class="notion-card p-4 text-right flex items-start gap-3">
-                <span class="text-xl shrink-0">📚</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-primary">المواد المسجلة</div>
-                  <div class="text-[11px] text-muted mt-0.5">${state.courses.length} مواد مضافة</div>
-                </div>
-              </button>
-              <button data-jump-view="gpa" class="notion-card p-4 text-right flex items-start gap-3">
-                <span class="text-xl shrink-0">🎓</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-primary">حاسبة الـ GPA</div>
-                  <div class="text-[11px] text-muted mt-0.5">المعدل الحالي: ${metrics.semGpa.toFixed(2)}</div>
-                </div>
-              </button>
-              <button data-jump-view="files" class="notion-card p-4 text-right flex items-start gap-3">
-                <span class="text-xl shrink-0">📂</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-primary">مكتبة الملفات والمحرر</div>
-                  <div class="text-[11px] text-muted mt-0.5">${state.files.length} ملف • رفع وتعديل وحفظ</div>
-                </div>
-              </button>
-              <button data-jump-view="schedule" class="notion-card p-4 text-right flex items-start gap-3">
-                <span class="text-xl shrink-0">🗓️</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-primary">الجدول وسجل الغياب</div>
-                  <div class="text-[11px] text-muted mt-0.5">${state.schedule.length} محاضرات أسبوعية</div>
-                </div>
-              </button>
-              <button data-jump-view="flashcardsHub" class="notion-card p-4 text-right flex items-start gap-3">
-                <span class="text-xl shrink-0">🃏</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-primary">بنك بطاقات المذاكرة</div>
-                  <div class="text-[11px] text-muted mt-0.5">${totalCards} بطاقة جاهزة للمراجعة</div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Full Walkthrough Guide (شرح واضح لكل قسم وميزة) -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-sidebar border border-theme space-y-3">
-            <h2 class="text-sm font-bold text-primary flex items-center gap-2">
-              <i data-lucide="book-open-check" class="w-4 h-4" style="color: var(--accent);"></i>
-              <span>دليل سريع: كل حاجة بتشتغل إزاي؟</span>
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-secondary leading-relaxed">
-              <div class="p-3 rounded-xl bg-app border border-theme">
-                <div class="font-bold text-primary mb-0.5">📚 المواد والسيكشنز والمحاضرات</div>
-                اضغط على أي مادة في القائمة الجانبية لفتح سيكشنها الخاص، وأضف محاضراتها بحيث كل محاضرة يبقى ليها نوت مستقلة وبطاقات مراجعة وملفات.
-              </div>
-              <div class="p-3 rounded-xl bg-app border border-theme">
-                <div class="font-bold text-primary mb-0.5">✍️ المحرر والكتابة + الرسم والصور</div>
-                ظلّل أي نص لتنسيقه (عريض/مائل/تظليل)، اكتب <kbd class="px-1 rounded bg-surface border border-theme font-mono-code">/</kbd> لإضافة جداول أو كود أو معادلات، واضغط <strong>ارسم سكتش</strong> أو <strong>أضف صورة</strong> داخل أي محاضرة.
-              </div>
-              <div class="p-3 rounded-xl bg-app border border-theme">
-                <div class="font-bold text-primary mb-0.5">🎓 حاسبة الـ GPA والجدول والغياب</div>
-                غيّر التقديرات المتوقعة لحساب المعدل الفصلي والتراكمي والمستهدف لحظياً، وسجّل مواعيد محاضراتك وعدد مرات الحضور والغياب مع تنبيه الخطر.
-              </div>
-              <div class="p-3 rounded-xl bg-app border border-theme">
-                <div class="font-bold text-primary mb-0.5">📂 مكتبة الملفات + الحفظ والنسخ الاحتياطي</div>
-                ارفع أي نوع ملف بالسحب والإفلات، أنشئ صفحات مكتوبة أو لوحات رسم، عدّل ملفات النصوص والأكواد وحمّلها، أو اعمل نسخة احتياطية JSON / امسح الكل لبدء جديد.
-              </div>
-            </div>
-          </div>
-
-          <!-- 30-second Shortcuts Callout -->
-          <div class="callout-box rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="text-xs font-bold text-primary">اختصارات هتسهّل عليك كل حاجة</div>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-secondary">
-                <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-app border border-theme font-mono-code">/</kbd> لإضافة كتلة</span>
-                <span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-app border border-theme font-mono-code" dir="ltr">⌘K</kbd> بحث شامل</span>
-                <span class="flex items-center gap-1">🌙 3 أوضاع إضاءة مريحة</span>
-                <span class="flex items-center gap-1">💾 حفظ تلقائي أوفلاين</span>
-              </div>
-            </div>
-            <button id="welcomeFeaturesBtn" class="px-3.5 py-2 rounded-xl bg-app border border-theme hover-surface text-xs font-semibold text-primary shrink-0">
-              عرض كل الـ 62 ميزة
-            </button>
-          </div>
-        </div>
-      `;
+      const hasDemo = state.pages.concat(state.courses, state.tasks, state.files, state.schedule).some(x => DEMO_ID.test(x.id));
+      return `<div class="max-w-2xl mx-auto space-y-4">
+        <div class="text-center space-y-2 py-4"><div class="text-4xl">📓</div>
+          <h1 class="text-2xl font-bold text-primary">أهلاً بيك في مدوّن</h1>
+          <p class="text-sm text-secondary">محاضراتك ومهامك وبطاقات مذاكرتك في مكان واحد.</p></div>
+        <div class="grid grid-cols-2 gap-3">
+          <button data-jump-view="courses" class="big accent-bg">📚 ضيف موادك</button>
+          <button data-jump-view="dashboard" class="big bg-surface text-primary">🗂️ لوحة التحكم</button></div>
+        ${hasDemo ? '<button data-clean-demo class="big w-full border border-theme text-primary">🧹 امسح البيانات التجريبية</button>' : ''}
+        <h2 class="text-base font-bold text-primary pt-3">دليل الاستخدام</h2>
+        <details class="guide" open><summary>🚀 البداية في 3 خطوات</summary><ul><li>من القائمة الجانبية (الزرار اللي فوق) افتح «المواد المسجلة» وضيف مادة باسمها وكودها وساعاتها وميعاد امتحانها.</li><li>افتح المادة وضيف محاضرة. ممكن تختار قالب: محاضرة أو امتحان أو معمل أو صفحة فاضية.</li><li>اكتب، وكل حاجة بتتحفظ لوحدها على جهازك.</li></ul></details><details class="guide"><summary>✍️ الكتابة في الصفحة</summary><ul><li>اكتب / عشان تضيف: عنوان، مهمة، سؤال/إجابة، ملاحظة مميزة، اقتباس، جدول، كود، معادلة، صورة، رسمة أو فاصل.</li><li>علّم على الكلام عشان تعمله عريض أو مائل أو تحته خط أو تظلله.</li><li>تقدر تحرك الكتل لفوق ولتحت، تمسحها، وتتراجع بزرار التراجع.</li><li>فيه كمان تكبير الخط، ووضع التركيز، وتغيير أيقونة الصفحة، والوسوم، والتثبيت في المفضلة، وتكرار الصفحة.</li></ul></details><details class="guide"><summary>🎓 المواد والمهام</summary><ul><li>كل مادة ليها لون وقسم خاص بمحاضراتها وملفاتها، وتقدر تعدلها أو تمسحها.</li><li>من لوحة التحكم ضيف المهام والتسليمات وعلّم على اللي خلص، وتابع العد التنازلي لأقرب امتحان.</li></ul></details><details class="guide"><summary>🧠 بطاقات المذاكرة</summary><ul><li>أي كتلة سؤال/إجابة بتتحول لبطاقة لوحدها.</li><li>من «بنك بطاقات المذاكرة» راجع كل المواد، اخلط البطاقات، وعلّم اللي أتقنته.</li></ul></details><details class="guide"><summary>📊 حاسبة المعدل</summary><ul><li>اختار سلم التقديرات، ودخّل معدلك وساعاتك السابقة.</li><li>حدد تقدير كل مادة، وهتشوف الفصلي والتراكمي والمتوسط المطلوب للمعدل اللي نفسك فيه.</li></ul></details><details class="guide"><summary>📅 الجدول والحضور</summary><ul><li>ضيف مواعيد محاضراتك الأسبوعية بالقاعة.</li><li>سجّل حضور أو غياب، وهيظهر لك تنبيه لو نسبة الحضور بقت خطر.</li></ul></details><details class="guide"><summary>📁 الملفات</summary><ul><li>ارفع صور أو PDF أو صوت أو فيديو أو ملفات نصية، وصفّيها حسب النوع والمادة.</li><li>الملفات النصية بتتعدل جوه البرنامج، وأي ملف تقدر تسميه من جديد وتكتب له ملاحظة وتنزّله.</li><li>الملفات الكبيرة بتملا مساحة المتصفح بسرعة.</li></ul></details><details class="guide"><summary>⏱️ التركيز والبحث</summary><ul><li>مؤقت 25 أو 50 أو 5 دقايق، مع صوت مطر من غير نت.</li><li>زرار البحث بيدوّر في كل حاجة (على الكمبيوتر Ctrl+K).</li><li>المظهر: فاتح أو ورقي أو داكن.</li></ul></details><details class="guide"><summary>💾 حفظ بياناتك (مهم)</summary><ul><li>البيانات محفوظة على المتصفح ده بس. مسح بيانات المتصفح بيمسحها.</li><li>من زرار النسخة الاحتياطية في القائمة الجانبية صدّر ملف JSON كل فترة، واستورده على أي جهاز تاني.</li><li>تقدر تصدّر أي صفحة Markdown أو تطبعها PDF.</li><li>زرار سلة المهملات بيمسح كل حاجة، فخد نسخة الأول.</li></ul></details></div>`;
     }
+    const DEMO_ID = /^(c-(cs|chem|econ|math)|s-[1-4]|f-[12]|p-(cs|chem|econ)-1|t-[1-3])$/;
+    document.addEventListener('click', e => {
+      if (!e.target.closest('[data-clean-demo]') || !confirm('هنمسح المواد والصفحات التجريبية وأي تعديل عملته عليها. اللي ضفته بنفسك هيفضل. نكمل؟')) return;
+      const mine = x => !DEMO_ID.test(x.id);
+      ['pages', 'tasks', 'files', 'schedule'].forEach(k => state[k] = state[k].filter(mine));
+      const used = new Set([].concat(state.pages, state.tasks, state.files, state.schedule).map(x => x.courseId));
+      state.courses = state.courses.filter(c => mine(c) || used.has(c.id));
+      if (/^فكرة سريعة: اسأل المعيد/.test(state.scratchpad)) state.scratchpad = '';
+      if (state.gpaConfig.prevGpa === 3.45 && state.gpaConfig.prevCredits === 45) { state.gpaConfig.prevGpa = 0; state.gpaConfig.prevCredits = 0; }
+      state.activeView = 'welcome'; saveState(); render();
+    });
 
     // ---------- VIEW 1: DASHBOARD ----------
     function renderDashboardView() {
@@ -2999,7 +2782,7 @@
     document.getElementById('confirmClearAllBtn').addEventListener('click', clearAllDataCompletely);
     document.getElementById('clearRestoreDemoBtn').addEventListener('click', () => {
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState(); closeModal('clearAllModal'); render(); showToast('تمت استعادة البيانات التجريبية');
+      saveState(); closeModal('clearAllModal'); render(); showToast('تم مسح كل البيانات');
     });
 
     document.getElementById('resetDemoBtn').addEventListener('click', () => {
