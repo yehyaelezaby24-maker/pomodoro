@@ -13,6 +13,6 @@ const space=el('p');const measure=async()=>{const e=await navigator.storage?.est
 $('vset').append(
  block('حجم العرض',select([['0.9','صغير'],['1','عادي'],['1.15','كبير'],['1.3','أكبر']],get('zoom')||'1',zoom)),
  block('مدينة مواقيت الصلاة',city),
- block('التطبيق يفتح على',select([['','المؤقت'],['adhkar','الأذكار'],['quran','المصحف'],['mudawen','مدوّن']],start||'',v=>set('start',v))),
+ block('التطبيق يفتح على',select([['','المؤقت'],['adhkar','الأذكار'],['quran','المصحف'],['mudawen','مدوّن'],['uni','النهارده'],['courses','موادي']],start||'',v=>set('start',v))),
  block('التطبيق',install,btn('حدّث لآخر نسخة',async()=>{if(!navigator.onLine)return info.textContent='محتاج إنترنت علشان تحدّث.';for(const k of await caches?.keys?.()||[])await caches.delete(k);await(await navigator.serviceWorker?.getRegistration())?.update();location.reload()}),info,space));
 })();

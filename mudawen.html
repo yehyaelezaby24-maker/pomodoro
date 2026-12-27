@@ -666,6 +666,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
         { label: 'D', points: 1.0 },
         { label: 'F', points: 0.0 }
       ],
+      five: [['A / A+',5],['A+',5],['A',4.75],['B+',4.5],['B',4],['C+',3.5],['C',3],['D+',2.5],['D',2],['F',1]].map(([label,points]) => ({ label, points })),
       plusminus: [
         { label: 'A+', points: 4.0 },
         { label: 'A', points: 4.0 },
@@ -1458,7 +1459,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
             </div>
             <select id="gpaScaleSelect" class="bg-sidebar border border-theme rounded-xl px-3 py-2 text-xs font-medium text-primary outline-none">
               <option value="standard" ${state.gpaConfig.scale === 'standard' ? 'selected' : ''}>نظام 4.0 القياسي (A, B+, B...)</option>
-              <option value="plusminus" ${state.gpaConfig.scale === 'plusminus' ? 'selected' : ''}>نظام 4.0 الدقيق (A, A-, B+...)</option>
+              <option value="five" ${state.gpaConfig.scale === 'five' ? 'selected' : ''}>نظام 5.0</option> <option value="plusminus" ${state.gpaConfig.scale === 'plusminus' ? 'selected' : ''}>نظام 4.0 الدقيق (A, A-, B+...)</option>
             </select>
           </div>
 
@@ -2042,7 +2043,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
     }
 
     function handleUploadedFiles(fileList) {
-      const arr = Array.from(fileList || []);
+      const arr = Array.from(fileList || []).filter(f => f.size <= 1048576 || (showToast('الملف أكبر من 1 ميجا: ارفعه كمرفق داخل المحاضرة'), false));
       if (arr.length === 0) return;
       const defaultCourse = state.courses[0] ? state.courses[0].id : '';
 
