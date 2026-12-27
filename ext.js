@@ -31,8 +31,17 @@ const nid=n=>n.aid||(n.aid='n:'+n.at,keep(),n.aid);
 const filesDB=()=>new Promise(ok=>{const r=indexedDB.open('pomoFiles',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>{const q=r.result.transaction('f').objectStore('f').getAll();q.onsuccess=()=>{ok(q.result);r.result.close()}};r.onerror=()=>ok([])});
 const pick=el('select',{className:'aipick',onchange(){choose(this.value)}}),flist=el('div',{className:'aifiles'}),use=el('input',{type:'checkbox'}),what=el('span'),ctx=el('label',{className:'aictx'},use,what);
 const log=el('div',{id:'aiout'}),q=el('textarea',{rows:1,placeholder:'اسأل أي حاجة…',onkeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}}});
-const f=el('input',{type:'file',accept:'application/pdf,image/*,text/plain',hidden:true,onchange(){clip.textContent=f.files[0]?'📎✓':'📎'}}),clip=btn('📎',()=>f.click());
-const choose=async v=>{src=v;pick.value=v;H=get('aiChat:'+src);files=[];flist.replaceChildren();draw();
+let att=[];const list=el('div',{className:'aiatt'});
+const TXT=/\.(txt|md|csv|json|html?|js|py|c|cpp|java|sql)$/i,OFF=/\.(docx|pptx)$/i,BIN={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',heic:'image/heic'};
+const showAtt=()=>list.replaceChildren(...att.map(x=>btn('📄 '+x.name+' ✕',()=>{att=att.filter(y=>y!==x);showAtt()})));
+const add=more=>{for(const x of more){const ext=x.name.split('.').pop().toLowerCase();if(BIN[ext]||TXT.test(x.name)||OFF.test(x.name))att.push(x);else alert('الملف ده مش مدعوم: '+x.name+'\nالمدعوم: PDF وصور وWord وPowerPoint وملفات نصية. ملفات doc وppt القديمة احفظها PDF.')}showAtt()};
+const f=el('input',{type:'file',multiple:true,accept:'.pdf,.docx,.pptx,.txt,.md,.csv,.json,.html,.js,.py,.c,.cpp,.java,.sql,image/*',hidden:true,onchange(){add([...f.files]);f.value=''}}),clip=btn('📎 ملف',()=>f.click());
+const zipLib=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>document.head.append(el('script',{src:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',onload:ok,onerror:()=>no(Error('محتاج نت أول مرة علشان تقرا ملفات Word وPowerPoint.'))})));
+const office=async b=>{await zipLib();const z=await JSZip.loadAsync(b),names=Object.keys(z.files).filter(n=>/^(word\/document|ppt\/slides\/slide\d+)\.xml$/.test(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ let t='';for(const n of names)t+=(await z.files[n].async('string')).replace(/<\/(w|a):p>/g,'\n').replace(/<[^>]+>/g,'')+'\n';return new DOMParser().parseFromString(t,'text/html').body.textContent};
+const part=async([b,name])=>{const ext=name.split('.').pop().toLowerCase();if(OFF.test(name))return{text:'ملف '+name+':\n'+(await office(b)).slice(0,200000)};
+ if(TXT.test(name))return{text:'ملف '+name+':\n'+(await b.text()).slice(0,200000)};return{inline_data:{mime_type:BIN[ext]||b.type,data:await b64(b)}}};
+const choose=async v=>{src=v;pick.value=v;H=get('aiChat:'+src);files=[];att=[];showAtt();flist.replaceChildren();draw();
  if(!v.startsWith('l:'))return;const all=(await filesDB()).filter(x=>'l:'+x.lec===v&&/\.(pdf|png|jpe?g|webp|txt)$/i.test(x.name));if(src!==v)return;
  flist.replaceChildren(...all.map(x=>el('label',{},el('input',{type:'checkbox',onchange(){files=this.checked?[...files,x]:files.filter(y=>y!==x)}}),el('span',{textContent:x.name}))))};
 const fill=()=>{const group=(label,list)=>el('optgroup',{label},...list);
@@ -40,26 +49,29 @@ const fill=()=>{const group=(label,list)=>el('optgroup',{label},...list);
 const toNote=t=>{let n=found();if(src.startsWith('l:')&&n)window.lecAPI.add(n.id,t);else{if(!n){n={title:'من المساعد',body:'',items:[],pin:false,at:Date.now()};notes.push(n)}n.body+=(n.body?'\n':'')+t;n.at=n.at||Date.now();if(typeof openNote!=='undefined'&&openNote===n)$('nbody').value=n.body;keep();listNotes()}};
 const draw=()=>{log.replaceChildren(...(H.length?H.map(m=>{const b=el('div',{className:'msg '+m.r},el('div',{textContent:m.t}));if(m.r==='model')b.append(btn(src.startsWith('l:')?'احفظ في المحاضرة':'احفظ في النوت',function(){toNote(m.t);this.textContent='اتحفظ ✓';this.disabled=true}));return b}):[el('p',{className:'aihint',textContent:'اسأل أي سؤال على طول. ولو عايزه يقرا من محاضرة أو نوت، اختارها من فوق.'})]));log.scrollTop=log.scrollHeight};
 const b64=blob=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(blob)});
-const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim();if(!text||busy)return;busy=true;const at=src;
- const file=f.files[0],item=found();H.push({r:'user',t:text});q.value='';draw();const wait=el('div',{className:'msg model',textContent:'بيكتب…'});log.append(wait);
+const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim()||(att.length||files.length?'لخّص الملفات المرفقة':'');if(!text||busy)return;busy=true;const at=src;
+ const item=found();H.push({r:'user',t:text});q.value='';draw();const wait=el('div',{className:'msg model',textContent:'بيكتب…'});log.append(wait);
  try{const contents=H.slice(-10).map(m=>({role:m.r,parts:[{text:m.t}]}));while(contents[0].role!=='user')contents.shift();const parts=contents.at(-1).parts;
   if(item){const body=src.startsWith('l:')?item.notes:item.body+(item.table?'\n'+item.table.map(r=>r.join(' | ')).join('\n'):'');parts.push({text:`عنوان: ${item.name||item.title}\nالنوتس:\n${(body||'').slice(0,30000)}`})}
   if(snap&&use.checked)parts.push(snap[1]);
-  const blobs=[...files.map(x=>[x.blob,x.name]),...(file?[[file,file.name]]:[])];if(blobs.reduce((n,[b])=>n+b.size,0)>14e6)throw Error('الملفات أكبر من ١٤ ميجا، اختار أقل.');
-  for(const[b,name]of blobs){const ext=name.split('.').pop().toLowerCase();parts.push({inline_data:{mime_type:b.type||{pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ext]||'text/plain',data:await b64(b)}})}
+  const blobs=[...files.map(x=>[x.blob,x.name]),...att.map(x=>[x,x.name])];if(blobs.reduce((n,[b])=>n+b.size,0)>14e6)throw Error('الملفات أكبر من ١٤ ميجا، اختار أقل.');
+  for(const x of blobs)parts.push(await part(x));
   const r=await aiFetch(URLS+'/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents})}),j=await r.json();
   if(!r.ok)throw Error(r.status===429?'خلصت الحصة المجانية دلوقتي، جرّب بعد شوية.':j.error?.message||r.status);
-  const reply={r:'model',t:j.candidates[0].content.parts.map(p=>p.text||'').join('')};
-  if(src===at){H.push(reply);store();draw()}else{try{localStorage.setItem('aiChat:'+at,JSON.stringify([...get('aiChat:'+at),{r:'user',t:text},reply]))}catch(e){}}f.value='';clip.textContent='📎'}
+  const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(!t)throw Error('المساعد ما ردش، جرّب تسأل بطريقة تانية.');
+  const reply={r:'model',t};
+  if(src===at){H.push(reply);store();draw()}else{try{localStorage.setItem('aiChat:'+at,JSON.stringify([...get('aiChat:'+at),{r:'user',t:text},reply]))}catch(e){}}}
  catch(e){if(src===at){H.pop();draw();q.value=text;log.append(el('p',{className:'aihint',textContent:'ما نفعش: '+e.message}))}}
  busy=false};
 const chips=el('div',{className:'aichips'},...['لخّص في نقط','اعمل 5 أسئلة مع الإجابات','اشرح ببساطة','حوّل لكروت بصيغة سؤال :: إجابة'].map(t=>btn(t,()=>{q.value=q.value.trim()?t+': '+q.value.trim():t;ask()})));
-const chat=el('div',{className:'aichat'},el('div',{className:'aibar'},pick,btn('محادثة جديدة',()=>{H=[];store();draw()})),flist,log,chips,ctx,el('div',{className:'aibar'},clip,q,btn('ابعت',ask,'go'),f));
+const chat=el('div',{className:'aichat'},el('div',{className:'aibar'},pick,btn('محادثة جديدة',()=>{H=[];att=[];showAtt();store();draw()})),flist,log,chips,ctx,list,el('div',{className:'aibar'},clip,q,btn('ابعت',ask,'go'),f));
 const page=el('section',{id:'vai',className:'card',hidden:true},gate,chat);
 $('vset').prepend(setup);
 const screen=()=>{const on=!!localStorage.getItem('aiKey');gate.hidden=on;chat.hidden=!on;note.textContent=on?'✅ المساعد متفعّل على الجهاز ده.':'لسه مش متفعّل.'};
 screen();document.querySelector('main').append(page);views.ai=page;titles.ai='المساعد';
 const nav=el('a',{href:'#ai'},el('i',{textContent:'✨'}),'المساعد');document.querySelector('nav a').after(nav);
+chat.ondragover=e=>e.preventDefault();chat.ondrop=e=>{e.preventDefault();add([...e.dataTransfer.files])};q.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();add([...e.clipboardData.files])}};
+document.head.append(el('style',{textContent:'html body .aichips{display:flex;flex-wrap:nowrap;overflow-x:auto}html body .aichips button{flex:0 0 auto}html body #vai{height:auto;min-height:0}html body #vai #aiout{min-height:120px;max-height:38dvh}html body #vai{margin-bottom:90px}.aiatt{display:flex;flex-wrap:wrap;gap:6px}.aiatt button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'}));
 /* لما تيجي من صفحة تانية، المساعد يعرف انت كنت فين */
 const enter=(from,shot)=>{screen();fill();const text=(label,t)=>t&&t.trim()?[label,{text:label+':\n'+t.slice(0,30000)}]:null;
  let want='';snap=shot||null;

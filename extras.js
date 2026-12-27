@@ -36,9 +36,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.body.classList.co
 
 /* أدوات زي NotebookLM فوق المساعد */
 const chips=document.querySelector('.aichips');if(!chips)return;
-const chat=chips.parentElement,log=chips.previousElementSibling,go=chat.querySelector('.aibar .go'),q=go.parentElement.querySelector('textarea,input:not([type=file])');
+const chat=chips.parentElement,go=chat.querySelector('.aibar .go'),q=go.parentElement.querySelector('textarea,input:not([type=file])');
 [['📘 دليل مذاكرة','اعمل دليل مذاكرة: أهم المفاهيم والتعريفات وأسئلة متوقعة'],['🗺️ خريطة ذهنية','اعمل خريطة ذهنية نصية متفرعة'],['🎙️ بودكاست','اكتب حوار بودكاست قصير بالعامية المصرية بين اتنين بيشرحوا المحتوى']]
-.forEach(([t,p])=>chips.append(h('button',{type:'button',textContent:t,onclick:()=>{q.value=p+'، من الملفات المرفقة فقط ومن غير ما تضيف معلومات من برّه. '+q.value;go.click()}})));
-chips.append(h('button',{type:'button',textContent:'🔊 اسمع آخر رد',onclick:()=>{const s=window.speechSynthesis;if(!s)return toast('متصفحك مش بيدعم القراءة');if(s.speaking)return s.cancel();
-const t=log.lastElementChild?.textContent;if(!t)return toast('لسه مفيش رد');for(const part of t.match(/[^.!?؟\n]{1,180}[.!?؟\n]?/g)){const u=new SpeechSynthesisUtterance(part);u.lang='ar-EG';s.speak(u)}}}));
+.forEach(([t,p])=>chips.append(h('button',{type:'button',textContent:t,onclick:()=>{q.value=p+'. '+q.value;go.click()}})));
 })();
