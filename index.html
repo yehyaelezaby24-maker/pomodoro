@@ -750,6 +750,7 @@ $('lstudy').onclick=()=>{flush();banner(L.name);location.hash='timer'};
 $('lexp').onclick=()=>{flush();const u=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));make('a',{href:u,download:'محاضراتي.json'}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 $('limp').onchange=async e=>{try{for(const x of JSON.parse(await e.target.files[0].text())){if(!x.id||typeof x.name!=='string')continue;const y={id:x.id,name:x.name,notes:String(x.notes||''),sub:String(x.sub||''),doc:String(x.doc||''),exam:String(x.exam||''),st:String(x.st||''),revs:Array.isArray(x.revs)?x.revs.filter(Number.isFinite):[],pics:(x.pics||[]).filter(p=>String(p).startsWith('data:image/'))};await save(y);all=all.filter(z=>z.id!==y.id).concat(y)}list()}catch(err){msg('الملف ده مش نسخة سليمة')}e.target.value=''};
 tx('readonly',o=>o.getAll()).then(r=>{all=r;list()},()=>{list();bad()});
+window.lecAPI={all:()=>all,current:()=>L&&L.id,add:(id,t)=>{const x=all.find(y=>y.id===id);if(!x)return;x.notes=(x.notes?x.notes+'\n':'')+t;if(L===x)$('lnotes').value=x.notes;return save(x)}};
 })()</script>
 <script>(()=>{
 const T={p:['نص',''],h1:['عنوان','# '],h2:['عنوان فرعي','## '],ul:['قائمة','- '],ol:['ترقيم','1. '],todo:['مهمة','[ ] '],done:[null,'[x] '],quote:['اقتباس','> '],call:['ملاحظة','! '],hr:['فاصل','---']};
