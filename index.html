@@ -284,7 +284,7 @@ body[data-view=quran] #mini{display:none}
 <details id="mushaf"><summary>المصحف الشريف</summary>
 <div id="qindex"><button id="resume"></button><input id="qsearch" type="search" placeholder="دوّر على سورة بالاسم أو الرقم" aria-label="دوّر على سورة"><div id="slist"></div></div>
 <div id="qread">
-<div class="qbar"><button id="back">كل السور</button><span><button id="smaller" aria-label="صغّر الخط">أ−</button><button id="bigger" aria-label="كبّر الخط">أ+</button></span></div>
+<div class="qbar"><button id="qback">كل السور</button><span><button id="smaller" aria-label="صغّر الخط">أ−</button><button id="bigger" aria-label="كبّر الخط">أ+</button></span></div>
 <div class="page"><div class="banner"><b id="sname"></b><small id="scount"></small></div><div id="ayat" lang="ar"></div>
 <div class="qbar"><button id="prev">السورة السابقة</button><button id="nextS">السورة التالية</button></div></div>
 <p id="amsg" role="status">دوس على أي آية عشان تسمع من عندها.</p>
@@ -556,7 +556,7 @@ const who=()=>{$('who').textContent=qaris[$('qari').value][0]+' ';[...$('rlist')
 $('rlist').append(...qaris.map((q,i)=>{const x=make('button',{textContent:q[0]+(q[1].startsWith('http')?' (سورة كاملة)':'')});x.dataset.k=plain(q[0]);x.onclick=()=>{$('qari').value=i;$('qari').onchange();who();$('sheet').close()};return x}));
 who();
 $('who').onclick=()=>$('sheet').showModal();$('shut').onclick=()=>$('sheet').close();
-$('resume').onclick=()=>reading(true);$('back').onclick=()=>reading(false);
+$('resume').onclick=()=>reading(true);$('qback').onclick=()=>reading(false);
 $('dprev').onclick=()=>$('mprev').onclick();$('dnext').onclick=()=>$('mnext').onclick();
 $('prev').onclick=()=>show(cur-1);$('nextS').onclick=()=>show(cur+1);
 const zoom=d=>{size=Math.min(2.8,Math.max(1.2,size+d));$('ayat').style.fontSize=size+'rem'};

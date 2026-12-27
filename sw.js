@@ -1,5 +1,5 @@
 /* غيّر الرقم مع كل رفع جديد عشان يظهر للناس إن فيه تحديث */
-const C='app-v15',F=['./','index.html','feat.js','plus.js','adhkar.js','settings.js','ext.js','up.js','ext.css','up.css','adhkar.json','lib.json','manifest.webmanifest','icon-192.png','mudawen.html','mudawen.js'];
+const C='app-v16',F=['./','index.html','feat.js','plus.js','adhkar.js','settings.js','ext.js','up.js','ext.css','up.css','adhkar.json','lib.json','manifest.webmanifest','icon-192.png','mudawen.html','mudawen.js'];
 self.oninstall=e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting()));
 self.onactivate=e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('app-v')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()));
 self.onfetch=e=>{const u=new URL(e.request.url),own=u.origin===location.origin;if(e.request.method!=='GET'||!(own||/jsdelivr|cdnjs|unpkg|tailwindcss|fonts\./.test(u.host)))return;
