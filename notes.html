@@ -19,6 +19,8 @@ const load=()=>JSON.parse(localStorage.getItem(K)||'null')||{courses:[],schedule
 const edit=f=>{const s=load();f(s);try{localStorage.setItem(K,JSON.stringify(s))}catch(e){alert('المساحة اتملت، آخر تعديل ماتحفظش')}};
 let tab='notes',course='',query='',open=null,flip=false;
 let fresh=null;
+const jump=()=>{const t=localStorage.getItem('notesTab');if(!t)return 0;[tab,course='']=t.split('|');open=null;localStorage.removeItem('notesTab');return 1};
+jump();addEventListener('storage',e=>{if(e.key==='notesTab'&&e.newValue&&jump())draw()});
 const go=()=>{if(open&&!history.state?.n)history.pushState({n:1},'');draw();scrollTo(0,0)};
 const shut=()=>{if(open===fresh)edit(s=>{s.pages=s.pages.filter(p=>p.id!==fresh||p.title.trim()||p.blocks.some(b=>(b.content||b.question||b.answer||'').trim()))});fresh=null;open=null;draw();scrollTo(0,0)};
 const close=()=>history.state?.n?history.back():shut();

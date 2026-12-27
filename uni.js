@@ -16,6 +16,14 @@ const card=(t,...c)=>$('div',{className:'uc'},$('h2',{textContent:t}),...c);
 const line=t=>$('p',{textContent:t,dir:'auto'}),btn=(t,f)=>$('button',{type:'button',textContent:t,onclick:f});
 const pickFile=(label,f)=>{const i=$('input',{type:'file',accept:'.json',hidden:true,onchange(){if(this.files[0])f(this.files[0])}});return[btn(label,()=>i.click()),i]};
 const timerExam=()=>{try{const e=JSON.parse(localStorage.getItem('pomoExam'));return e&&e.d?[{id:'timer-exam',name:e.n||'الامتحان',examDate:e.d}]:[]}catch(e){return[]}};
+if(!localStorage.getItem('uniFirst'))localStorage.setItem('uniFirst',Date.now());
+const notes=(t,id='')=>{localStorage.setItem('notesTab',t+'|'+id);location.hash='mudawen'};
+const addCourse=()=>{const n=(prompt('اسم المادة')||'').trim();if(!n)return;edit(s=>s.courses.push({id:'c'+Date.now(),code:'',name:n,instructor:'',credits:3,grade:'A / A+',color:'#4f56e8',examDate:'',attended:0,absent:0,maxAbsent:3}));location.hash='courses'};
+const lectures_=(s,c)=>{const d=$('select',{ariaLabel:'اليوم'}),t=$('input',{type:'time',ariaLabel:'وقت المحاضرة'}),r=$('input',{placeholder:'القاعة',ariaLabel:'القاعة'});
+ 'السبت الأحد الاثنين الثلاثاء الأربعاء الخميس الجمعة'.split(' ').forEach(x=>d.append(new Option(x,x)));
+ return[line('محاضراتها في الأسبوع:'),...(s.schedule||[]).filter(x=>x.courseId===c.id).map(x=>btn(`${x.day} ${x.time} ${x.room||''} ✕`,()=>{if(confirm('تمسح المحاضرة؟'))edit(n=>n.schedule=n.schedule.filter(y=>y.id!==x.id))})),d,t,r,
+  btn('➕ ضيف المحاضرة',()=>{if(!t.value)return alert('اختار الوقت');edit(n=>(n.schedule=n.schedule||[]).push({id:'l'+Date.now(),courseId:c.id,day:d.value,time:t.value,room:r.value.trim()}))}),
+  btn('📝 ملاحظاتها',()=>notes('notes',c.id))]};
 const field=(label,p,f)=>{const i=$('input',{...p,onchange(){f(this.value,this)}});i.dataset.k=(p.id2||'')+label;return $('label',{},label,i)};
 const ref={};
 const file=(name,text,type)=>{$('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name}).click()};
@@ -85,25 +93,28 @@ function draw(){
   const next=exams[0];out.push(card('محاضراتك ومهامك',
    ...(next?[Object.assign(line(`${/^امتحان/.test(next.name)?'':'امتحان '}${next.name} بعد ${left(next)} يوم`),{className:'big'}),...(left(next)<=14?progress(next):[])]:[]),
    ...(lectures.length?lectures.map(x=>line(`${x.time} · ${cs.find(c=>c.id===x.courseId)?.name||''} ${x.room||''}`)):[line('مفيش محاضرات النهارده')]),
-   line(`بطاقات للمراجعة: ${due} · مهام مفتوحة: ${open.length}`),
+   btn(`🃏 للمراجعة: ${due}`,()=>notes('cards')),btn(`✅ مهام: ${open.length}`,()=>notes('tasks')),btn('➕ محاضرة',()=>cs.some(c=>c.name!=='ملاحظاتي')?location.hash='courses':addCourse()),
    ...exams.slice(1,3).map(c=>line(`${/^امتحان/.test(c.name)?'':'امتحان '}${c.name}: فاضل ${left(c)} يوم`)),
    Object.assign(btn('ابدأ مذاكرة',()=>location.hash='timer'),{className:'main'}),btn('ضيف المواعيد لتقويم الموبايل',()=>ics(s))));out.at(-1).classList.add('hero');
-  if(open.length)out.push(card('مواعيد التسليم',...open.map(t=>field(t.title,{type:'date',value:t.due,id2:t.id},v=>edit(n=>n.tasks.find(x=>x.id===t.id).due=v)))));
+  if(open.length)out.push(card('مواعيد تسليم مهامك',...open.map(t=>field(t.title+' (سلّمها يوم)',{type:'date',value:t.due,id2:t.id},v=>edit(n=>n.tasks.find(x=>x.id===t.id).due=v)))));
   cs.filter(c=>c.name!=='ملاحظاتي').forEach(c=>{const m=c.marks||{},need=(m.target??85)-(+m.work||0)-(+m.mid||0),max=m.final??60,left=(c.maxAbsent??3)-(c.absent||0);
    const num=(label,key,v)=>field(label,{type:'number',min:0,max:100,value:v??'',id2:c.id},val=>{if(val!=='')val=String(Math.min(100,Math.max(0,+val)));edit(n=>{const x=n.courses.find(y=>y.id===c.id);if(key==='maxAbsent')x.maxAbsent=val===''?3:+val;else x.marks={...x.marks,[key]:val===''?undefined:+val}})});
    out.push(forCourses(card(c.name,...progress(c),num('أعمال السنة','work',m.work),num('ميدتيرم','mid',m.mid),num('الفاينل من','final',max),num('هدفك من 100','target',m.target??85),
     Object.assign(line(m.work==null&&m.mid==null?'اكتب درجاتك عشان أحسب المطلوب':need<=0?'وصلت لهدفك قبل الفاينل (راجع حد النجاح في الفاينل عندكم)':need>max?`الهدف مش ممكن: محتاج ${need} من ${max}`:`محتاج ${need} من ${max} في الفاينل`),{className:'res'}),
     line(left<0?'⚠️ عديت حد الغياب':left<=1?`⚠️ فاضل ${left} غياب قبل الحد`:`الغياب: ${c.absent||0} من ${c.maxAbsent??3}`),
     num('حد الغياب','maxAbsent',c.maxAbsent??3),...[['+ سجّل غياب',1],['شيل غياب',-1]].map(([t,d])=>btn(t,()=>edit(n=>{const x=n.courses.find(y=>y.id===c.id);x.absent=Math.max(0,(x.absent||0)+d)}))),
+    ...lectures_(s,c),
     field('ميعاد الامتحان',{type:'date',value:(c.examDate||'').slice(0,10),id2:c.id},v=>edit(n=>n.courses.find(y=>y.id===c.id).examDate=v)),btn('شارك ملخصاتها وبطاقاتها',()=>share(c)),...pickFile('استقبل ملف',x=>receive(x,c)))));
   });
   if(cs.some(c=>c.name!=='ملاحظاتي'))out.push(forCourses(card('خلص الترم؟',btn('أرشف المواد وابدأ ترم جديد',newTerm))));
  }
  const fmt=()=>ref.t?`${ref.a||''} (${ref.y||'n.d.'}). ${ref.t}. ${ref.p||''}.`:'',cite=line(fmt());
  out.push(forCourses(card('مرجع APA لكتاب',...[['a','المؤلف'],['y','السنة'],['t','العنوان'],['p','الناشر']].map(([k,l])=>field(l,{type:'text',value:ref[k]||''},v=>{ref[k]=v.trim();cite.textContent=fmt()})),cite,btn('انسخ',()=>navigator.clipboard.writeText(cite.textContent)))));
- const stale=s&&(s.pages?.length||s.tasks?.length||s.courses.some(c=>c.name!=='ملاحظاتي'))&&Date.now()-(+localStorage.getItem('uniBak')||0)>14*864e5;
+ const stale=s&&(s.pages?.length||s.tasks?.length||s.courses.some(c=>c.name!=='ملاحظاتي'))&&Date.now()-(+localStorage.getItem('uniBak')||+localStorage.getItem('uniFirst'))>14*864e5;
+ if(s&&!s.courses.some(c=>c.name!=='ملاحظاتي'))out.splice(1,0,card('ابدأ من هنا',line('١. ضيف أول مادة  ٢. ضيف محاضراتها  ٣. حدد ميعاد امتحانها'),btn('ضيف أول مادة',addCourse)));
+ const bc=window.batchCard?.();if(bc)out.push(bc);
  out.push(card('نسخة احتياطية (بالصور والمرفقات)',...(stale?[line('⚠️ مفيش نسخة من أسبوعين أو أكتر.')]:[]),btn('نزّل نسخة',backup),...pickFile('رجّع من ملف',restore)));
- const k=document.activeElement?.dataset?.k;const inC=out.filter(c=>c.dataset.to);mine.replaceChildren(...(inC.length>1?inC:[card('موادي',line('لسه مفيش مواد.'),btn('ضيف مادة من مدوّن',()=>location.hash='mudawen')),...inC]));box.replaceChildren(...out.filter(c=>!c.dataset.to));if(k)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
+ const k=document.activeElement?.dataset?.k;const inC=out.filter(c=>c.dataset.to);mine.replaceChildren(...(inC.length>1?[card('مادة جديدة',btn('➕ ضيف مادة',addCourse)),...inC]:[card('موادي',line('لسه مفيش مواد.'),btn('➕ ضيف مادة',addCourse)),...inC]));box.replaceChildren(...out.filter(c=>!c.dataset.to));if(k)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
 }
 document.querySelector('main').append(box,mine);
 const link=$('a',{href:'#uni'});link.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/></svg>النهارده';const l2=$('a',{href:'#courses'});l2.innerHTML=link.innerHTML.replace('النهارده','موادي').replace(/<path.*<\/svg>/,'<path d="M4 5a2 2 0 012-2h14v16H6a2 2 0 00-2 2z"/></svg>');document.querySelector('nav a[href="#stats"]').before(l2);document.querySelector('nav a[href="#stats"]').before(link);

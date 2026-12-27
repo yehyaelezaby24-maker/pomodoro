@@ -61,5 +61,5 @@ if(!window.FB_CONFIG)return say('مش متفعّلة. التطبيق شغال ع
 say('مش مسجّل دخول.');
 const maybe=()=>{if(localStorage.getItem('mz_sync_on')||location.hash==='#look')load()};
 addEventListener('hashchange',maybe);maybe();
-addEventListener('online',()=>{maybe();sync()});document.addEventListener('visibilitychange',sync);
+addEventListener('online',()=>{maybe();sync()});let last=0;document.addEventListener('visibilitychange',()=>{if(Date.now()-last>6e5){last=Date.now();sync()}});
 })();

@@ -21,7 +21,7 @@ const setup=el('div',{className:'aisetup'},el('h2',{textContent:'المساعد 
  try{const r=await fetch(URLS,{headers:{'x-goog-api-key':k}});if([400,401,403].includes(r.status))return note.textContent='المفتاح مش شغال، انسخه تاني.'}catch(e){}
  try{localStorage.setItem('aiKey',k)}catch(e){return note.textContent='المتصفح مش راضي يحفظ. افتح التطبيق من لينك GitHub Pages مش من الملفات.'}
  key.value=note.textContent='';navigator.storage?.persist?.();screen()},'go'),btn('امسح المفتاح',()=>{localStorage.removeItem('aiKey');screen()}));
-const gate=el('div',{className:'aisetup'},el('p',{textContent:'المساعد محتاج مفتاح مجاني، بتكتبه مرة واحدة في الإعدادات.'}),btn('افتح الإعدادات',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='look';setup.scrollIntoView()},'go'));
+const gate=el('div',{className:'aisetup'},el('p',{textContent:'المساعد محتاج مفتاح مجاني، بتكتبه مرة واحدة في الإعدادات.'}),el('p',{textContent:'الخطوات: افتح الإعدادات، دوس «هات مفتاح مجاني» وادخل بحساب Google، انسخ المفتاح، الصقه ودوس «احفظ المفتاح».'}),btn('افتح الإعدادات',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());location.hash='look';setup.scrollIntoView()},'go'));
 /* صفحة المساعد: محادثة لكل نوت أو محاضرة */
 let src='',snap=null,busy=false,H=[],files=[];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},store=()=>{try{localStorage.setItem('aiChat:'+src,JSON.stringify(H=H.slice(-20)))}catch(e){}};

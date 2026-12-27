@@ -11,7 +11,8 @@ nav .brand{order:-2}nav a[data-main]{order:-1}#more-link{display:none}
 @media(max-width:859px){html body nav[aria-label] a[href]:not([data-main]){display:none}html body nav[aria-label] a[data-main],html body nav #more-link{display:flex}}`}));
 const more=el('section',{id:'vmore',hidden:true});document.querySelector('main').append(more);
 const ml=el('a',{id:'more-link',href:'#more',innerHTML:svg('M4 6h16M4 12h16M4 18h16')+'المزيد'});ml.dataset.main=1;nav.append(ml);
-['#uni','#courses','#timer'].forEach(h=>{const a=nav.querySelector(`a[href="${h}"]`);if(a){a.dataset.main=1;nav.append(a)}});nav.append(ml);
+const nl=nav.querySelector('a[href="#mudawen"]');if(nl)nl.lastChild.textContent='ملاحظاتي';
+['#uni','#courses','#timer','#mudawen'].forEach(h=>{const a=nav.querySelector(`a[href="${h}"]`);if(a){a.dataset.main=1;nav.append(a)}});nav.append(ml);
 views.more=more;titles.more='كل الأقسام';
 const fill=()=>{more.replaceChildren(...[...nav.querySelectorAll('a:not([data-main])')].map(a=>el('a',{href:a.getAttribute('href'),innerHTML:a.innerHTML})));
  const h=location.hash||'#timer';if(!nav.querySelector(`a[data-main][href="${h}"]`))ml.setAttribute('aria-current','page')};

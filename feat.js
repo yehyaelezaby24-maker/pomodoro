@@ -47,7 +47,7 @@ document.body.append(el('button',{id:'toolfab',textContent:'🧰 أدوات',onc
 (()=>{
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e},btn=(t,f)=>el('button',{type:'button',textContent:t,onclick:f});
 let L;try{L=JSON.parse(localStorage.getItem('sites'))}catch(e){}
-L=L||['https://yehyaelezaby24-maker.github.io/critcal/#lec-cs-1'];
+L=L||[];
 const keep=()=>{try{localStorage.setItem('sites',JSON.stringify(L))}catch(e){}};
 const fix=t=>{try{const u=new URL(/^https?:/.test(t)?t:'https://'+t);
  if(u.hostname==='github.com'){const[,user,repo,kind,,...path]=u.pathname.split('/');if(!repo)return;return`https://${user}.github.io/${repo}/${kind==='blob'?path.join('/'):''}${u.hash}`}

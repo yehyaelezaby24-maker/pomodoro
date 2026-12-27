@@ -218,7 +218,7 @@
 button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:768px){input,select,textarea{font-size:16px!important;min-width:0}header button,aside button{min-height:40px;min-width:40px}}
 </style>
-</head>
+<style>main{padding-bottom:84px!important}</style></head>
 <body class="overflow-hidden">
   <div id="app" class="flex h-screen w-screen overflow-hidden relative">
 
@@ -891,10 +891,13 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
       return fallback ? fallback.points : 0;
     }
 
+    const realCourses=()=>state.courses.filter(c=>c.name!=='ملاحظاتي');
+    const graded=c=>c.gradeSet||(c.grade&&c.grade!=='A / A+');
+    const gpaText=v=>realCourses().some(graded)||Number(state.gpaConfig.prevCredits)>0?v.toFixed(2):'—';
     function computeGpaMetrics() {
       let semCredits = 0;
       let semPoints = 0;
-      state.courses.forEach(c => {
+      realCourses().filter(graded).forEach(c => {
         const cr = Math.max(0, Number(c.credits) || 0);
         const pts = getGradePoints(c.grade);
         semCredits += cr;
@@ -928,7 +931,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
     }
 
     function renderSidebar() {
-      document.getElementById('navCoursesCount').textContent = state.courses.length;
+      document.getElementById('navCoursesCount').textContent = realCourses().length;
       document.getElementById('navFilesCount').textContent = state.files.length;
       const totalCards = state.pages.reduce((s, p) => s + p.blocks.filter(b => b.type === 'toggle').length, 0);
       document.getElementById('navCardsCount').textContent = totalCards;
@@ -1155,12 +1158,12 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="p-4 rounded-2xl bg-sidebar border border-theme cursor-pointer hover:shadow-sm" data-jump-view="gpa">
               <div class="text-[11px] text-muted">المعدل الفصلي (GPA)</div>
-              <div class="text-2xl font-bold mt-0.5" style="color: var(--accent);">${metrics.semGpa.toFixed(2)}</div>
+              <div class="text-2xl font-bold mt-0.5" style="color: var(--accent);">${gpaText(metrics.semGpa)}</div>
               <div class="text-[10px] text-muted">${metrics.semCredits} ساعة معتمدة</div>
             </div>
             <div class="p-4 rounded-2xl bg-sidebar border border-theme cursor-pointer hover:shadow-sm" data-jump-view="courses">
               <div class="text-[11px] text-muted">المواد المسجلة</div>
-              <div class="text-2xl font-bold text-primary mt-0.5">${state.courses.length}</div>
+              <div class="text-2xl font-bold text-primary mt-0.5">${realCourses().length}</div>
               <div class="text-[10px] text-muted">${state.pages.length} محاضرة</div>
             </div>
             <div class="p-4 rounded-2xl bg-sidebar border border-theme cursor-pointer hover:shadow-sm" data-jump-view="flashcardsHub">
@@ -1186,7 +1189,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
                 <span class="text-[11px] text-muted">الحضور • المحاضرات • المهام</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${state.courses.map(c => {
+                ${realCourses().map(c => {
                   const totalAtt = (c.attended || 0) + (c.absent || 0);
                   const attRate = totalAtt > 0 ? Math.round(((c.attended || 0) / totalAtt) * 100) : 100;
                   const lecCount = state.pages.filter(p => p.courseId === c.id).length;
@@ -1303,7 +1306,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 
           <!-- Courses Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            ${state.courses.map(c => {
+            ${realCourses().map(c => {
               const pCount = state.pages.filter(p => p.courseId === c.id).length;
               const fCount = state.files.filter(f => f.courseId === c.id).length;
               return `
@@ -1678,7 +1681,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
           <div class="rounded-2xl bg-sidebar border border-theme p-4 space-y-3">
             <h2 class="text-sm font-bold text-primary">سجل الحضور والغياب</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${state.courses.map(c => {
+              ${realCourses().map(c => {
                 const danger = c.absent >= c.maxAbsent;
                 const warn = !danger && c.absent === c.maxAbsent - 1;
                 return `
@@ -1710,7 +1713,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
             </div>
             <div>
               <label class="block text-[11px] text-secondary mb-1">الوقت</label>
-              <input id="sTime" required placeholder="09:00 - 10:30" class="w-full bg-app border border-theme rounded-lg px-2.5 py-2 text-xs text-primary outline-none" />
+              <input id="sTime" type="time" required placeholder="09:00 - 10:30" class="w-full bg-app border border-theme rounded-lg px-2.5 py-2 text-xs text-primary outline-none" />
             </div>
             <div>
               <label class="block text-[11px] text-secondary mb-1">المادة</label>
@@ -2274,7 +2277,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
         }));
         document.querySelectorAll('[data-gpa-grade]').forEach(sel => sel.addEventListener('change', () => {
           const c = getCourse(sel.getAttribute('data-gpa-grade'));
-          if (c) { c.grade = sel.value; saveState(); render(); }
+          if (c) { c.grade = sel.value; c.gradeSet = true; saveState(); render(); }
         }));
         return;
       }
