@@ -79,3 +79,5 @@ const draw=()=>list.replaceChildren(...L.map(u=>{const x=new URL(u),b=btn(x.path
 const dlg=el('dialog',{id:'sitedlg'},el('div',{className:'fx'},btn('✕',()=>dlg.close()),input,btn('افتح واحفظ',()=>{const u=fix(input.value.trim());if(!u)return alert('اللينك مش صحيح');if(!L.includes(u))L.push(u);keep();input.value='';open(u)}),btn('مسح المفتوحة',()=>{L=L.filter(u=>u!==cur);keep();cur='';frame.src='about:blank';draw()}),out),list,frame);
 document.body.append(dlg,el('button',{id:'sitefab',textContent:'🌐 صفحاتي',onclick:()=>{dlg.showModal();if(!cur&&L[0])open(L[0]);else draw()}}));
 })();
+/* أزرار الاختصارات في الهيدر عشان ما تغطيش المحتوى */
+{const d=document.createElement('div');d.id='fabs';d.append(...['aifab','sitefab','toolfab'].map(i=>document.getElementById(i)));document.querySelector('header').append(d)}

@@ -19,10 +19,19 @@ dlg=el('dialog',{id:'aidlg'},el('button',{textContent:'✕ اقفل',onclick:()=
  el('a',{href:'https://aistudio.google.com/apikey',target:'_blank',textContent:'هات مفتاح مجاني من هنا'}),out,q,
  el('label',{},use,' ابعت النوت المفتوحة مع السؤال'),f,send,add);
 document.body.append(dlg,el('button',{id:'aifab',textContent:'✨ المساعد',onclick:()=>dlg.showModal()}));
+/* المفتاح مرة واحدة */
+const help=key.nextElementSibling,save=el('button',{textContent:'احفظ المفتاح'}),change=el('button',{textContent:'غيّر المفتاح'});
+const saved=on=>{key.hidden=help.hidden=save.hidden=on;change.hidden=!on};
+save.onclick=async()=>{const k=key.value.trim();if(!k)return out.textContent='الصق المفتاح الأول.';out.textContent='بتأكد من المفتاح…';
+ try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models',{headers:{'x-goog-api-key':k}});if([400,401,403].includes(r.status))return out.textContent='المفتاح مش شغال، انسخه تاني.'}catch(e){}
+ try{localStorage.setItem('aiKey',k)}catch(e){return out.textContent='المتصفح مش راضي يحفظ المفتاح.'}
+ key.value=k;navigator.storage?.persist?.();saved(true);out.textContent='اتحفظ. مش هتحتاج تكتبه تاني على الجهاز ده.'};
+change.onclick=()=>{saved(false);key.value='';key.focus()};
+help.after(save,change);saved(!!key.value);
 const note=()=>!$('editor').hidden?$('nbody'):!$('lone').hidden?$('lnotes'):null;
 send.onclick=async()=>{
- if(!key.value||!q.value.trim())return out.textContent='اكتب المفتاح والسؤال الأول.';
- localStorage.setItem('aiKey',key.value.trim());send.disabled=true;out.textContent='بيفكر…';
+ if(!key.value||!q.value.trim())return out.textContent=key.value?'اكتب السؤال الأول.':'احفظ المفتاح الأول.';
+ send.disabled=true;out.textContent='بيفكر…';
  try{const parts=[{text:q.value}],n=use.checked&&note();if(n&&n.value)parts.push({text:'النوت:\n'+n.value});
   const file=f.files[0];if(file){if(file.size>14e6)throw Error('الملف أكبر من ١٤ ميجا');
    const url=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(file)});
