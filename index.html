@@ -412,17 +412,19 @@ const pad=n=>String(n).padStart(3,'0'),verses=()=>$('ayat').querySelectorAll('[d
 const full=()=>qaris[$('qari').value][1].startsWith('http');
 const url=k=>full()?qaris[$('qari').value][1]+pad(cur+1)+'.mp3':'https://everyayah.com/data/'+qaris[$('qari').value][1]+'/'+pad(cur+1)+pad(k+1)+'.mp3';
 function ui(on){const was=reciting;reciting=on;$('listen').textContent=on?'⏸ وقّف':'▶ استماع';$('mplay').textContent=on?'⏸':'▶';if(on!==was)play()}
-// تشغيل متصل: كل آية بتتفك وتتقص من السكوت، والتالية بتتجدول على نهاية الحالية بالظبط
-let rc=null,gen=0,voices=[],live=false,noFetch=false;const clips=new Map(),count=()=>Q[cur][1].length;
+// تشغيل متصل: الآيات بتتحمّل وتتجدول قدّام بكام آية، وكل واحدة بتبدأ على نهاية اللي قبلها بالظبط
+let rc=null,gen=0,voices=[],live=false,noFetch=false,fetched=false;const clips=new Map(),count=()=>Q[cur][1].length;
 function load(u){
  let c=clips.get(u);if(c)return c;
- c=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(x=>new Promise((y,n)=>rc.decodeAudioData(x,y,n))).then(buf=>{
+ const get=()=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
+ // لو تحميل آية وقع، بنجرّب تاني قبل ما نستسلم
+ c=get().catch(e=>{if(!fetched)throw e;return new Promise(r=>setTimeout(r,800)).then(get)}).then(x=>{fetched=true;return x}).then(x=>new Promise((y,n)=>rc.decodeAudioData(x,y,n))).then(buf=>{
   const d=buf.getChannelData(0),r=buf.sampleRate,w=Math.round(r*.02),p=[];
   for(let i=0;i<d.length;i+=w){let m=0;for(let k=i;k<i+w&&k<d.length;k++)m=Math.max(m,Math.abs(d[k]));p.push(m)}
   const t=Math.max(.012,p.reduce((x,y)=>Math.max(x,y),0)*.035);let i=0,k=p.length-1;while(i<k&&p[i]<t)i++;while(k>i&&p[k]<t)k--;
   const from=Math.max(0,i*.02-.03);return{buf,from,len:Math.min(buf.duration,(k+1)*.02+.08)-from};
  });
- clips.set(u,c);c.catch(()=>clips.delete(u));if(clips.size>5)clips.delete(clips.keys().next().value);return c;
+ clips.set(u,c);c.catch(()=>clips.delete(u));if(clips.size>12)clips.delete(clips.keys().next().value);return c;
 }
 function silence(){gen++;live=false;voices.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});voices=[];a.pause();a.removeAttribute('src')}
 function hush(){if(live)rc.suspend();else a.pause();ui(false)}
@@ -434,19 +436,28 @@ function mark(){
  if(!$('mushaf').hidden&&$('mushaf').open)verses()[ay].scrollIntoView({block:'center',behavior:'smooth'});
 }
 // الطريقة الاحتياطية لو المتصفح منع قراءة الملف
-let pl=1;function plainPlay(){pl=+$('rep').value;ui(true);a.src=url(ay);a.play().catch(e=>{if(e.name!=='AbortError')fail()})}
+const spare=new Audio();spare.preload='auto';
+let pl=1;function plainPlay(){pl=+$('rep').value;ui(true);a.src=url(ay);a.play().catch(e=>{if(e.name!=='AbortError')fail()});if(ay+1<count())spare.src=url(ay+1)}
 a.onended=()=>{if(--pl>0){a.currentTime=0;a.play()}else if(full()){if(cur<113){show(cur+1);recite(0)}else drop()}else if(ay+1<count())recite(ay+1);else drop()};a.onerror=()=>{if(a.getAttribute('src'))fail()};
-function chain(k,clip,at,g,left){
- const nk=left>1?k:k+1;
- const n=rc.createBufferSource(),end=at+clip.len;let next=null,done=false,bad=false;
- n.buffer=clip.buf;n.connect(rc.destination);n.start(at,clip.from,clip.len);voices=[...voices.slice(-2),n];
- const go=()=>{ay=nk;mark();next()};
- n.onended=()=>{if(g!==gen)return;done=true;if(nk>=count())drop();else if(next)go();else if(bad)recite(nk)};
- return()=>{
-  $('amsg').textContent='';if(nk>=count())return;
-  load(url(nk)).then(c=>{if(g!==gen)return;next=chain(nk,c,Math.max(end,rc.currentTime+.02),g,left>1?left-1:+$('rep').value);if(done)go()},()=>{bad=true;if(done&&g===gen)recite(nk)});
-  if(k+2<count())load(url(k+2)).catch(()=>{});
+function queue(k,g){
+ const q=[];let nk=k,left=+$('rep').value,end=0,busy=false,dead=false;
+ const now=()=>{ay=q[0];mark()};
+ const plain=()=>{noFetch=!fetched;silence();ay=nk;mark();plainPlay()};
+ const fill=async()=>{
+  if(busy||dead)return;busy=true;
+  while(g===gen&&nk<count()&&q.length<10&&(q.length<3||end-rc.currentTime<30)){
+   for(let j=nk+1;j<Math.min(nk+5,count());j++)load(url(j)).catch(()=>{});
+   let c;try{c=await load(url(nk))}catch(e){dead=true;break}
+   if(g!==gen)return;
+   const n=rc.createBufferSource(),at=Math.max(end,rc.currentTime+.03);
+   n.buffer=c.buf;n.connect(rc.destination);n.start(at,c.from,c.len);end=at+c.len;voices.push(n);q.push(nk);
+   n.onended=()=>{if(g!==gen)return;voices.shift();q.shift();if(q.length)now();else if(nk>=count())return drop();else if(dead)return plain();fill()};
+   if(q.length===1)now();
+   if(--left<=0){nk++;left=+$('rep').value}
+  }
+  busy=false;if(dead&&g===gen&&!q.length)plain();
  };
+ fill();
 }
 function recite(k){
  if(full()){const u=url(0);ay=0;$('mini').hidden=false;if(a.getAttribute('src')!==u){silence();pl=+$('rep').value;a.src=u}
@@ -455,8 +466,7 @@ function recite(k){
  if(noFetch||!(window.AudioContext||window.webkitAudioContext))return plainPlay();
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  rc=rc||new (window.AudioContext||window.webkitAudioContext)();rc.resume();ui(true);
- const g=gen;
- load(url(k)).then(c=>{if(g!==gen)return;live=true;chain(k,c,rc.currentTime+.03,g,+$('rep').value)()},()=>{if(g===gen){noFetch=true;plainPlay()}});
+ live=true;queue(k,gen);
 }
 const toggle=()=>{
  if(reciting)hush();
@@ -469,6 +479,7 @@ const jump=d=>{if(cur+d>=0&&cur+d<114){show(cur+d);recite(0)}};
 $('mprev').onclick=()=>full()?jump(-1):recite(Math.max(0,ay-1));
 $('mnext').onclick=()=>{if(full())return jump(1);if(ay+1<count())recite(ay+1)};
 $('mclose').onclick=drop;
+$('rep').onchange=()=>{if(reciting&&live)recite(ay)};
 $('qari').onchange=()=>{try{localStorage.setItem('pomoQari',$('qari').value)}catch(e){}if(reciting)recite(ay);else silence()};
 function show(i){
  drop();ay=0;
