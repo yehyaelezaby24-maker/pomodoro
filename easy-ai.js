@@ -76,8 +76,8 @@ addEventListener('hashchange',e=>{try{from=new URL(e.oldURL).hash.slice(1).split
 const gate=()=>el('div',{className:'lecture',style:'max-width:620px'},el('div',{className:'t',textContent:'فعّل المساعد مرة واحدة'}),el('ol',{className:'steps'},['افتح «هات مفتاح مجاني» وادخل بحساب Google.','اعمل مفتاح وانسخه.','الصقه هنا ودوس «احفظ المفتاح».'].map(t=>el('li',{textContent:t}))),window.aiSetup(),el('p',{className:'note',textContent:'المفتاح بيفضل على جهازك إنت بس.'}));
 screen('ai','المساعد',(s,id)=>{if(!localStorage.getItem('aiKey'))return gate();
  const last=sessionStorage.getItem('eAsk')||'',want=id==='all'?'':id||(from[0]==='course'&&from[2]?from[2]:last),p=s.pages.find(p=>p.id===want);ctx=p?want:'';sessionStorage.setItem('eAsk',ctx);
- if(window.aiShot){snap=window.aiShot;window.aiShot=null}else if(from[0]==='quran'&&from!==shown){const t=$('ayat').textContent;if(t.trim())snap=['السورة المفتوحة',{text:'السورة المفتوحة:\n'+t.slice(0,30000)}]}else if(from[0]==='adhkar'&&from!==shown){const t=$('apage')?.textContent;if(t?.trim())snap=['الأذكار المفتوحة',{text:'الأذكار المفتوحة:\n'+t.slice(0,30000)}]}
- shown=from;H=busy&&running.k===key(p)?running.H:readChat(p);setTimeout(()=>{draw();if(H.length)down()});return ask});
+ if(window.aiShot){snap=window.aiShot;window.aiShot=null}else if(!E.returning&&from[0]==='quran'&&from!==shown){const t=$('ayat').textContent;if(t.trim())snap=['السورة المفتوحة',{text:'السورة المفتوحة:\n'+t.slice(0,30000)}]}else if(!E.returning&&from[0]==='adhkar'&&from!==shown){const t=$('apage')?.textContent;if(t?.trim())snap=['الأذكار المفتوحة',{text:'الأذكار المفتوحة:\n'+t.slice(0,30000)}]}
+ shown=from;H=busy&&running.k===key(p)?running.H:readChat(p);const back=E.returning;if(back)draw();else setTimeout(()=>{draw();if(H.length)down()});return ask});
 addEventListener('storage',e=>{if(e.key===key(page())&&!busy&&hash()[0]==='ai'){H=readChat(page());draw()}});
 addEventListener('aikey',()=>hash()[0]==='ai'&&paint());
 E.askAbout=id=>to('ai',id);

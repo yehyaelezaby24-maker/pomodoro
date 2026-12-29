@@ -122,25 +122,52 @@ const undoBar=()=>undo&&Date.now()-undo.at<3e5?el('div',{className:'err calm wid
 const main=document.querySelector('main'),nav=document.querySelector('nav'),screens={};
 const hash=()=>location.hash.slice(1).split('/').map(decodeURIComponent);
 const to=(...a)=>{const h=a.filter(x=>x!=null&&x!=='').map(encodeURIComponent).join('/');location.hash.slice(1)===h?paint():location.hash=h};
-const screen=(n,title,fn,parent)=>{const v=el('section',{id:'v'+n+'E',className:'e',hidden:true});main.append(v);if(views[n])views[n].hidden=true;views[n]=v;titles[n]=title;screens[n]={v,fn,parent};return v};
+const screen=(n,title,fn,parent,stay)=>{const v=el('section',{id:'v'+n+'E',className:'e',hidden:true});main.append(v);if(views[n])views[n].hidden=true;views[n]=v;titles[n]=title;screens[n]={v,fn,parent,stay};return v};
 const broken=()=>[el('div',{className:'err'},el('span',{},el('b',{textContent:'بيانات المواد مش بتتقري. '}),'مش هنكتب فوقها. نزّلها زي ما هي، أو رجّع نسخة احتياطية من الإعدادات.'),btn('نزّلها',()=>el('a',{href:URL.createObjectURL(new Blob([localStorage.getItem(K)||''])),download:'mozakra-data.json'}).click()))];
 const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||document.activeElement?.isContentEditable;
-let focusOn='';
+let focusOn='',moved=false;const drawn={};
+/* الخانات اللي الطالب كتب فيها ولسه ما ضافهاش: لو خرج ورجع لنفس الصفحة يلاقيها زي ما سابها. الأول = القيمة وقت الرسم */
+const born=new WeakMap(),val=f=>f.tagName==='DETAILS'?f.open:f.value,fields=v=>{const n={};return[...v.querySelectorAll('input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range]),textarea,select,details')].map(f=>{const k=[f.tagName,f.type,f.getAttribute('aria-label')||f.ariaLabel,f.placeholder,f.dataset.f,f.querySelector?.('summary')?.textContent].join('|');n[k]=(n[k]||0)+1;return[k+n[k],f]})};
+const half=v=>new Map(fields(v).filter(([,f])=>born.has(f)&&val(f)!==born.get(f)).map(([k,f])=>[k,{f,was:born.get(f),now:val(f)}]));
+const refill=(v,m)=>fields(v).forEach(([k,f])=>{const h=m.get(k);if(!h||h.f===f||val(f)!==h.was)return;if(f.tagName==='DETAILS')return f.open=h.now;f.value=h.now;f.dispatchEvent(new Event('input',{bubbles:true}));if(f.type==='date'||f.tagName==='SELECT')f.dispatchEvent(new Event('change',{bubbles:true}))});
 function paint(){const[h,...a]=hash(),x=screens[h||'uni'];
  document.querySelectorAll('nav a').forEach(l=>{const t=l.dataset.act?'':l.getAttribute('href')?.slice(1),on=[h||'uni',x?.parent!=='more'&&x?.parent];t&&on.includes(t)?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current')});
  if(!nav.querySelector('a[data-main][aria-current]'))$('more-link')?.setAttribute('aria-current','page');
- if(!x)return;const s=load();if(!s)return x.v.replaceChildren(...broken());organize(s);E.examMoved=false;
- x.v.replaceChildren(...[undoBar(),x.fn(s,...a)].flat(3).filter(Boolean));x.v.querySelectorAll('textarea').forEach(grow);
+ if(!x)return backNow();const s=load(),here=location.hash,same=moved&&drawn[h||'uni']===here;if(!s)return x.v.replaceChildren(...broken());organize(s);E.examMoved=false;
+ /* الأدوات نتيجتها على الشاشة بس (أسئلة أو تقييم)، فالرجوع ليها بيلاقيها زي ما هي */
+ if(same&&E.returning&&x.stay?.(...a))return backNow();
+ const typed=same&&half(x.v);drawn[h||'uni']=here;
+ x.v.replaceChildren(...[undoBar(),x.fn(s,...a)].flat(3).filter(Boolean));fields(x.v).forEach(([,f])=>born.set(f,val(f)));if(typed?.size)refill(x.v,typed);x.v.querySelectorAll('textarea').forEach(grow);backNow();
  if(focusOn){const f=x.v.querySelector('[data-f="'+CSS.escape(focusOn)+'"]');focusOn='';if(f){f.focus();f.scrollIntoView?.({block:'center'})}}}
 const focus=k=>{focusOn=k};
 const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight||28)+'px'};
 const wide=()=>matchMedia('(min-width:860px)').matches;
-addEventListener('hashchange',()=>{settle();paint()});
+
+/* ---------- رجوع: للمكان اللي كنت فيه بالظبط. كل صفحة بتتفتح ليها رقم ومكان جت منه، وزرار الموبايل وزرار المتصفح بيمشوا على نفس الترتيب ---------- */
+const MAIN=['uni','courses','timer','ai','more'],scrolls={},plain=h=>{try{return decodeURIComponent(h||'uni')}catch(e){return h}};
+let spot=Number.isInteger(history.state?.i)?{i:history.state.i,from:history.state.from}:{i:0,from:''},swapping=false,moves=0;
+try{history.scrollRestoration='manual';history.replaceState(spot,'')}catch(e){}
+addEventListener('hashchange',e=>{moves++;const st=history.state,known=Number.isInteger(st?.i);if(swapping){swapping=false;E.returning=false;delete scrolls[spot.i];return}
+ scrolls[spot.i]=scrollY;let from='';try{from=new URL(e.oldURL).hash.slice(1)}catch(x){}
+ E.returning=known;if(known)spot={i:st.i,from:st.from};else{spot={i:spot.i+1,from};delete scrolls[spot.i];history.replaceState(spot,'')}},true);
+/* بدّل الصفحة دي بصفحة تانية من غير ما تتحسب خطوة */
+const swap=(...a)=>{const oldURL=location.href;history.replaceState(spot,'','#'+a.filter(x=>x!=null&&x!=='').map(encodeURIComponent).join('/'));swapping=true;dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}))};
+const goBack=()=>{if(spot.i<1)return swap('uni');const n=moves,to_=spot.from;history.back();
+ /* لو المتصفح ما رجعش (صفحة تانية كانت مفتوحة جوه التطبيق مثلًا) نروح للمكان بالاسم */
+ setTimeout(()=>{if(moves!==n)return;spot={i:0,from:''};swap(...(to_||'uni').split('/').map(plain))},450)};
+/* خلصت من شاشة مؤقتة زي «تعديل المادة»: لو جاي من نفس المكان ارجع له، ولو لأ حط المكان الجديد بدلها */
+const leave=(...a)=>spot.i>0&&plain(spot.from)===a.join('/')?goBack():swap(...a);
+const backB=el('button',{type:'button',id:'backB',hidden:true,innerHTML:ico('M5 12h14M13 6l6 6-6 6',20),onclick:goBack},'رجوع'),head=document.querySelector('header');head.prepend(backB);
+const backNow=()=>{const h=hash()[0]||'uni',from=plain(spot.from),c=screens[h]?.v.querySelector('.crumb');
+ backB.hidden=spot.i>0?MAIN.includes(h)&&MAIN.includes(from.split('/')[0])||!!c&&plain(c.getAttribute('href').slice(1))===from:MAIN.includes(h)||!!c;head.classList.toggle('hb',!backB.hidden)};
+/* «كل المواد» واسم المادة فوق المحاضرة: لو جاي منهم، يبقى رجوع عادي لنفس المكان في القايمة */
+document.addEventListener('click',e=>{const c=e.target.closest?.('.crumb');if(c&&spot.i>0&&!e.metaKey&&!e.ctrlKey&&plain(c.getAttribute('href').slice(1))===plain(spot.from)){e.preventDefault();goBack()}});
+addEventListener('hashchange',()=>{settle();moved=true;paint();moved=false;const y=E.returning?scrolls[spot.i]||0:0;E.returning=false;if(y){scrollTo(0,y);const i=spot.i;requestAnimationFrame(()=>i===spot.i&&scrollTo(0,y))}});
 addEventListener('mdchange',()=>{if(!wait.length&&settle()&&!typing())paint()});
 addEventListener('storage',e=>{if(e.key===K&&!typing()){settle();paint()}});
 
 Object.assign(E,{libBlob,K,$,el,btn,ico,uid,ar,iso,today,isDate,daysTo,when,many,clock,mins,DAYS,dow,digits,flat,sameName,COLORS,GEN,read,load,edit,setPage,type,flush,real,course,lecs,notes,loose,name,sign,label,nextLec,nextN,mark,col,newPage,organize,settle,
- fdb,ldb,readFiles,filesOf,files:()=>FILES,ext,putFile,dropFile,backFile,size,fcard,named,sheet,openFile,setUndo,hash,to,screen,paint,focus,grow,wide,typing,views:screens});
+ fdb,ldb,readFiles,filesOf,files:()=>FILES,ext,putFile,dropFile,backFile,size,fcard,named,sheet,openFile,setUndo,hash,to,swap,goBack,leave,screen,paint,focus,grow,wide,typing,views:screens});
 /* آخر ملف بينده البداية بعد ما كل الشاشات تتسجل */
 E.start=async()=>{try{await migrate()}catch(e){ready=true;toast('الترتيب اتأجل، بياناتك زي ما هي.')}try{await moveBig()}catch(e){}await readFiles();route();paint()};
 })();

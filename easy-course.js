@@ -36,7 +36,7 @@ screen('edit','موادي',(s,id='')=>{if(!D||D.id!==id){const c=course(s,id);if
  const same=()=>real(s).find(c=>c.id!==f.id&&f.name.trim()&&sameName(c.name)===sameName(f.name)),taken=()=>sameName(f.name)===sameName('ملاحظاتي');
  const field=(t,...c)=>el('div',{className:'field'},el('label',{textContent:t}),...c);
  /* التنبيهات بس اللي بتتغير، والخانات بتفضل مكانها عشان اللي بتكتبه ما يضيعش */
- const tell=()=>{tab.textContent=f.name.trim()||'مادة جديدة';const x=same();nameHint.replaceChildren(...(x?[hint('عندك مادة بالاسم ده.'),btn('افتحها',()=>{D=null;to('course',x.id)},'quiet')]:taken()?[hint('الاسم ده محجوز للنوت العامة، اختار اسم تاني.')]:[]));
+ const tell=()=>{tab.textContent=f.name.trim()||'مادة جديدة';const x=same();nameHint.replaceChildren(...(x?[hint('عندك مادة بالاسم ده.'),btn('افتحها',()=>{D=null;E.swap('course',x.id)},'quiet')]:taken()?[hint('الاسم ده محجوز للنوت العامة، اختار اسم تاني.')]:[]));
   examHint.replaceChildren(f.exam?hint(f.exam<today()?'التاريخ ده فات.':'الامتحان '+when(f.exam)+'.',f.exam<today()):hint('ممكن تسيبه فاضي وتحدده بعدين.',false));
   f.slots.forEach(x=>{if(!x.note)return;const w=x.time&&s.schedule.find(y=>y.courseId!==f.id&&course(s,y.courseId)&&dow(y.day)===dow(x.day)&&mins(y.time)===mins(x.time)),two=x.time&&f.slots.find(y=>y!==x&&dow(y.day)===dow(x.day)&&mins(y.time)===mins(x.time));x.note.replaceChildren(...(w?[hint('نفس ميعاد '+course(s,w.courseId).name+'.')]:two?[hint('الميعاد ده مكتوب مرتين.')]:!x.time&&x.touched?[hint('اختار الوقت عشان الميعاد يتحفظ.')]:[]))})};
  const live=k=>({oninput(){f[k]=this.value;tell()},onchange(){f[k]=this.value;tell()}});
@@ -49,13 +49,13 @@ screen('edit','موادي',(s,id='')=>{if(!D||D.id!==id){const c=course(s,id);if
   const ok=edit(n=>{let c=course(n,id);if(!c)n.courses.push(c={id,grade:'A / A+',attended:0,absent:0});
    Object.assign(c,{name:v,code:f.code.trim(),color:f.color,colorSet:true,examDate:f.exam,maxAbsent:Math.max(0,Math.min(60,Math.round(+f.max)||0)),credits:Math.max(0,Math.min(20,f.hours===''?3:+f.hours||0)),instructor:f.doc.trim(),own:true});
    n.schedule=[...n.schedule.filter(x=>x.courseId!==id),...slots.map(x=>({id:x.batch||!x.id?uid('l'):x.id,courseId:id,day:x.day,time:time24(x.time),room:(x.room||'').trim()}))]},false);
-  if(ok){D=null;toast(isNew?'اتضافت '+v:'اتحفظت التعديلات');to('course',id)}};
+  if(ok){D=null;toast(isNew?'اتضافت '+v:'اتحفظت التعديلات');E.leave('course',id)}};
  box.append(tab,el('div',{className:'sheet form'},
   field('اسم المادة',el('input',{id:'ename2',value:f.name,maxLength:80,placeholder:'مثلًا: فسيولوجي',ariaLabel:'اسم المادة',...live('name')}),nameHint),field('لونها',swatch),field('محاضراتها كل أسبوع',slotsBox),
   field('الامتحان',el('input',{type:'date',value:f.exam,ariaLabel:'ميعاد الامتحان',...live('exam')}),examHint),
   el('div',{className:'two'},field('حد الغياب',el('input',{type:'number',min:0,max:60,inputMode:'numeric',value:f.max,ariaLabel:'حد الغياب',...live('max')})),field('الساعات المعتمدة',el('input',{type:'number',min:0,max:20,inputMode:'numeric',value:f.hours,ariaLabel:'الساعات المعتمدة',...live('hours')}))),
   el('details',{className:'fold',open:!!(f.doc||f.code)},el('summary',{textContent:'الدكتور والكود (اختياري)'}),el('div',{className:'two'},field('اسم الدكتور',el('input',{value:f.doc,ariaLabel:'اسم الدكتور',...live('doc')})),field('كود المادة',el('input',{value:f.code,ariaLabel:'كود المادة',dir:'auto',...live('code')})))),
-  el('div',{className:'acts'},btn(isNew?'ضيف المادة':'احفظ التعديلات',done,'go'),btn('إلغاء',()=>{const id=f.id;D=null;id?to('course',id):to('courses')}))));
+  el('div',{className:'acts'},btn(isNew?'ضيف المادة':'احفظ التعديلات',done,'go'),btn('إلغاء',()=>{const id=f.id;D=null;id?E.leave('course',id):E.goBack()}))));
  drawSlots();paintSw();
  let end_=null;if(f.id){const pg=s.pages.filter(p=>p.courseId===f.id),fl=pg.flatMap(filesOf).length+files().filter(x=>x.lec==='course:'+f.id).length+s.files.filter(x=>x.courseId===f.id).length,tk=s.tasks.filter(t=>t.courseId===f.id).length,sl=s.schedule.filter(x=>x.courseId===f.id).length;
   const what=[pg.length&&many(pg.length,'صفحة واحدة','صفحتين','صفحات','صفحة'),fl&&many(fl,'ملف واحد','ملفين','ملفات','ملف'),sl&&many(sl,'ميعاد واحد','ميعادين','مواعيد','ميعاد'),tk&&many(tk,'مهمة واحدة','مهمتين','مهام','مهمة')].filter(Boolean).join('، ').replace(/، ([^،]*)$/,' و$1');
@@ -65,10 +65,10 @@ const openFormQuiet=(s,c)=>{D={id:c.id,name:c.name,color:c.color||COLORS[0],exam
 const wipe=async id=>{const s=load(),c=course(s,id),pages=s.pages.filter(p=>p.courseId===id),fl=[...pages.flatMap(filesOf),...files().filter(x=>x.lec==='course:'+id)],by=k=>s[k].filter(x=>x.courseId===id),old={schedule:by('schedule'),tasks:by('tasks'),files:by('files')};
  if(!edit(s=>{s.courses=s.courses.filter(x=>x.id!==id);s.pages=s.pages.filter(p=>p.courseId!==id);for(const k of ['schedule','tasks','files'])s[k]=s[k].filter(x=>x.courseId!==id);s.gone=[...(s.gone||[]),sameName(c.name)]},false))return;
  for(const f of fl)await dropFile(f);D=null;asked=false;
- setUndo('اتمسحت '+c.name+' وكل اللي فيها.',async()=>{edit(s=>{s.courses.push(c);s.pages.push(...pages);for(const k in old)s[k]=[...s[k],...old[k]];s.gone=(s.gone||[]).filter(x=>x!==sameName(c.name))},false);for(const f of fl)await backFile(f)});to('courses')};
+ setUndo('اتمسحت '+c.name+' وكل اللي فيها.',async()=>{edit(s=>{s.courses.push(c);s.pages.push(...pages);for(const k in old)s[k]=[...s[k],...old[k]];s.gone=(s.gone||[]).filter(x=>x!==sameName(c.name))},false);for(const f of fl)await backFile(f)});E.swap('courses')};
 
 /* ---------- صفحة المادة ---------- */
-let seg='';
+const seg={};
 const ST=['لسه','بذاكرها','خلصت'];
 const addPage=(c,kind)=>{let p;if(edit(s=>{p=newPage(s,c.loose?null:course(s,c.id),kind)},false)){focus('title');to('course',c.id,p.id)}};
 const pinTop=l=>[...l].sort((a,b)=>!!b.pinned-!!a.pinned);
@@ -96,15 +96,15 @@ const blockIn=(p,b,first)=>{const set=k=>v=>type(p.id,x=>{const y=x.blocks.find(
 const addBlock=(p,t,more,k='content')=>{const id=uid('b');focus(id+k);setPage(p.id,x=>x.blocks.push({id,type:t,...more}))};
 const status=el('small',{className:'saved',role:'status'});E.saved=ok=>{status.textContent=ok==null?'بيتحفظ…':ok?'اتحفظ ✓':'ما اتحفظش: المساحة اتملت';status.classList.toggle('soon',ok===false)};
 const wipePage=async(c,p)=>{const f=filesOf(p),shared=load().pages.some(x=>x.id!==p.id&&x.lecId===p.lecId);if(!edit(s=>{s.pages=s.pages.filter(x=>x.id!==p.id)},false))return;if(!shared)for(const x of f)await dropFile(x);
- setUndo('اتمسحت «'+label(p)+'».',async()=>{edit(s=>s.pages.push(p),false);if(!shared)for(const x of f)await backFile(x)});to('course',c.id)};
+ setUndo('اتمسحت «'+label(p)+'».',async()=>{edit(s=>s.pages.push(p),false);if(!shared)for(const x of f)await backFile(x)});E.leave('course',c.id)};
 const lecture=(s,c,p)=>{const f=filesOf(p).filter(x=>!x.inline),isLec=p.kind==='lec';status.textContent='بيتحفظ لوحده';status.classList.remove('soon');
  if(p.lecId==null){const L=uid('L');p.lecId=L;setPage(p.id,x=>x.lecId=L,false)}
  const add=async list=>{let n=0;for(const x of list)if(await putFile(p.lecId,x))n++;if(n)toast(n===1?'اتضاف الملف':'اتضافت '+ar(n)+' ملفات');paint()};
  const pick=el('input',{type:'file',multiple:true,hidden:true,accept:'.pdf,.docx,.pptx,.doc,.ppt,.txt,.md,image/*',onchange(){add([...this.files])}});
  const num=el('input',{type:'number',min:1,max:200,inputMode:'numeric',value:p.n||1,ariaLabel:'رقم المحاضرة',onchange(){const n=Math.round(+this.value);if(!(n>0))return;setPage(p.id,(x,s)=>{const y=s.pages.find(y=>y.courseId===x.courseId&&y.kind==='lec'&&y.n===n&&y.id!==x.id);if(y)y.n=x.n;x.n=n},false);this.blur();setTimeout(paint)}});
- const move=el('select',{ariaLabel:'المادة',onchange(){const v=this.value;setPage(p.id,(x,s)=>{const k=v?course(s,v):null;x.courseId=k?k.id:GEN;if(!k)x.kind='note';else if(x.kind==='lec'){x.n=0;x.n=nextN(s,k)}},false);to('course',v||'loose',p.id)}},el('option',{value:'',textContent:'من غير مادة',selected:!!c.loose}),c.old?new Option(c.name,c.id,false,true):null,real(s).map(x=>new Option(x.name,x.id,false,x.id===c.id)));
+ const move=el('select',{ariaLabel:'المادة',onchange(){const v=this.value;setPage(p.id,(x,s)=>{const k=v?course(s,v):null;x.courseId=k?k.id:GEN;if(!k)x.kind='note';else if(x.kind==='lec'){x.n=0;x.n=nextN(s,k)}},false);E.swap('course',v||'loose',p.id)}},el('option',{value:'',textContent:'من غير مادة',selected:!!c.loose}),c.old?new Option(c.name,c.id,false,true):null,real(s).map(x=>new Option(x.name,x.id,false,x.id===c.id)));
  const v=el('div',{className:'lecture',...col(c),ondragover(e){e.preventDefault()},ondrop(e){e.preventDefault();add([...e.dataTransfer.files])}},
-  E.pageHead(p),el('div',{className:'lhead'},el('b',{textContent:sign(p)+(isLec?'محاضرة '+ar(p.n):'نوت')}),status,wide()?btn('اقفل',()=>to('course',c.id),'quiet'):null),
+  E.pageHead(p),el('div',{className:'lhead'},el('b',{textContent:sign(p)+(isLec?'محاضرة '+ar(p.n):'نوت')}),status,wide()?btn('اقفل',()=>E.leave('course',c.id),'quiet'):null),
   el('textarea',{className:'t',rows:1,value:name(p)==='من غير عنوان'?'':name(p),placeholder:isLec?'المحاضرة عن إيه؟':'عنوان النوت',ariaLabel:'العنوان',data:{f:'title'},onkeydown(e){if(e.key==='Enter'){e.preventDefault();this.blur()}},oninput(){const t=this.value.replace(/\n/g,' ');type(p.id,x=>x.title=t);grow(this)}}),
   isLec?el('div',{className:'acts'},btn('ذاكرها',()=>E.study(c,p),'go'),btn('اسأل المساعد',()=>E.askAbout(p.id)),btn(p.status||'لسه',()=>setPage(p.id,x=>E.mark(x)),'st',{data:{s:p.status||'لسه'}})):el('div',{className:'acts'},btn('اسأل المساعد',()=>E.askAbout(p.id))),E.reviews(p),
   el('h3',{textContent:'الملفات'}),f.map(x=>named(fcard(x,size(x.blob)+(x.note?'، '+x.note:''),'',btn('افتح',()=>openFile(x)),btn('✕',async()=>{await dropFile(x);setUndo('اتمسح «'+x.name+'».',()=>backFile(x));paint()},'x',{ariaLabel:'امسح '+x.name})),x)),
@@ -114,7 +114,7 @@ const lecture=(s,c,p)=>{const f=filesOf(p).filter(x=>!x.inline),isLec=p.kind==='
   el('h3',{textContent:'بطاقات المراجعة'}),(p.blocks||[]).filter(b=>b.type==='toggle').map(b=>blockEl(p,b)),
   el('div',{className:'tools'},btn('+ سؤال وإجابته',()=>addBlock(p,'toggle',{question:'',answer:'',open:false},'question')),window.genCards?btn('خلي المساعد يعملهم',()=>{E.flush();window.genCards(p.id)}):null),
   el('details',{className:'fold'},el('summary',{textContent:'خيارات'}),el('div',{className:'form'},el('div',{className:'two'},isLec?el('div',{className:'field'},el('label',{textContent:'رقم المحاضرة'}),num):null,el('div',{className:'field'},el('label',{textContent:'المادة'}),move)),
-   E.pageOptions(s,c,p),el('div',{className:'tools'},c.loose||c.old?null:btn(isLec?'خليها نوت عامة':'خليها محاضرة',()=>{setPage(p.id,(x,s)=>{if(isLec){x.kind='note';delete x.n}else{x.kind='lec';x.n=0;x.n=nextN(s,course(s,c.id))}},false);seg='';paint()}),btn(isLec?'امسح المحاضرة':'امسح النوت',()=>wipePage(c,p),'red')))));
+   E.pageOptions(s,c,p),el('div',{className:'tools'},c.loose||c.old?null:btn(isLec?'خليها نوت عامة':'خليها محاضرة',()=>{setPage(p.id,(x,s)=>{if(isLec){x.kind='note';delete x.n}else{x.kind='lec';x.n=0;x.n=nextN(s,course(s,c.id))}},false);delete seg[c.id];paint()}),btn(isLec?'امسح المحاضرة':'امسح النوت',()=>wipePage(c,p),'red')))));
  return v};
 
 /* الدرجات والغياب: الحسبة بتتغير من غير ما الخانات تتعاد */
@@ -141,15 +141,15 @@ const receive=async(f,c)=>{let d;try{if(f.size>2e7)throw 0;d=JSON.parse(await f.
 const rowsOf=(s,c)=>c.loose?loose(s):null;
 screen('course','موادي',(s,id='',pid='')=>{const c=id==='loose'?LOOSE:id?course(s,id):real(s)[0];if(!c)return el('div',{className:'empty'},el('b',{textContent:id?'المادة دي مش موجودة. ممكن تكون اتمسحت.':'ضيف مادة الأول.'}),id?btn('افتح موادي',()=>to('courses')):E.courseAdder());
  const cf=files().filter(x=>c.loose?String(x.lec).startsWith('course:')&&!course(s,x.lec.slice(7))||x.lec==='course:'+E.GEN:x.lec==='course:'+c.id),lib=c.loose?s.files.filter(f=>!course(s,f.courseId)||course(s,f.courseId).general):libOf(s,c),nf=cf.length+lib.length;
- const l=lecs(s,c),n=c.loose?loose(s):notes(s,c),nx=nextLec(s,c),done=l.filter(p=>p.status==='خلصت').length,p=pid?(c.loose?n:[...l,...n]).find(p=>p.id===pid):null,seg_=c.loose&&!nf?'note':c.loose&&!p&&seg==='loose|files'?'files':c.loose?'note':p?(p.kind==='lec'?'lec':'note'):seg.startsWith(c.id+'|')?seg.split('|')[1]:'lec';
- if(p&&!wide())return[el('a',{className:'crumb',href:'#course/'+encodeURIComponent(c.id),textContent:'› '+c.name}),lecture(s,c,p)];
- const pick=k=>()=>{seg=c.id+'|'+k;pid?to('course',c.id):paint()},up=isDate(c.examDate)&&daysTo(c.examDate)>=0;
+ const l=lecs(s,c),n=c.loose?loose(s):notes(s,c),nx=nextLec(s,c),done=l.filter(p=>p.status==='خلصت').length,p=pid?(c.loose?n:[...l,...n]).find(p=>p.id===pid):null,seg_=c.loose&&!nf?'note':c.loose&&!p&&seg.loose==='files'?'files':c.loose?'note':p?(p.kind==='lec'?'lec':'note'):seg[c.id]||'lec';
+ if(p&&!wide())return[el('a',{className:'crumb',href:'#course/'+encodeURIComponent(c.id),textContent:'‹ '+c.name}),lecture(s,c,p)];
+ const pick=k=>()=>{seg[c.id]=k;pid?E.leave('course',c.id):paint()},up=isDate(c.examDate)&&daysTo(c.examDate)>=0;
  
  const list=rows=>el('div',{},rows.length?el('div',{className:'list'},rows.map(x=>row(s,c,x,x===p,nx))):el('div',{className:'empty',textContent:seg_==='note'?'النوت اللي مش تبع محاضرة معينة بتتحط هنا.':'ضيف أول محاضرة، وهتترقّم لوحدها.'}),seg_==='note'?btn('+ نوت جديدة',()=>addPage(c,'note'),'addlec'):btn('+ محاضرة '+ar(nextN(s,c)),()=>addPage(c,'lec'),'addlec'));
  const fileTab=()=>{const inp=el('input',{type:'file',multiple:true,hidden:true,async onchange(){for(const x of this.files)await putFile('course:'+(c.loose?E.GEN:c.id),x);paint()}});return el('div',{className:'lecture'},el('p',{className:'note',textContent:c.loose?'ملفات مش تبع مادة.':'ملفات المادة كلها: المنهج، الكتاب، امتحانات قديمة. ملف المحاضرة مكانه جواها.'}),cf.map(x=>named(fcard(x,size(x.blob)+(x.note?'، '+x.note:''),'',btn('افتح',()=>openFile(x)),btn('✕',async()=>{await dropFile(x);setUndo('اتمسح «'+x.name+'».',()=>backFile(x));paint()},'x',{ariaLabel:'امسح '+x.name})),x)),lib.map(x=>fcard(x,'من مكتبة الملفات القديمة','',btn('افتح',()=>E.openLib(x)))),btn('+ ضيف ملف',()=>inp.click(),'addlec',{style:'margin:0'}),inp)};
  const body=seg_==='marks'?grades(s,c):seg_==='files'?fileTab():list(seg_==='note'?pinTop(n):l);
  const get=el('input',{type:'file',accept:'.json',hidden:true,onchange(){if(this.files[0])receive(this.files[0],c);this.value=''}});
- return[wide()?null:el('div',{className:'crumbs'},el('a',{className:'crumb',href:'#courses',textContent:'› كل المواد'}),c.loose||c.old?null:btn('تعديل المادة',()=>openForm(c.id),'quiet')),
+ return[wide()?null:el('div',{className:'crumbs'},el('a',{className:'crumb',href:'#courses',textContent:'‹ كل المواد'}),c.loose||c.old?null:btn('تعديل المادة',()=>openForm(c.id),'quiet')),
   el('div',{...col(c)},el('span',{className:'tab',textContent:c.name}),el('div',{className:'sheet'},c.loose?el('p',{textContent:'نوت ومحاضرات مش تبع مادة. افتح أي واحدة، ومن «خيارات» انقلها لمادتها.'}):el('div',{className:'facts'},el('div',{},el('b',{textContent:up?when(c.examDate):isDate(c.examDate)?'فات':'مش متحدد'}),el('small',{textContent:'الامتحان'})),el('div',{},el('b',{textContent:ar(done)+' من '+ar(l.length)}),el('small',{textContent:'محاضرات خلصت'})),el('div',{},el('b',{className:(c.absent||0)>=(c.maxAbsent??3)&&c.absent?'soon':'',textContent:ar(c.absent||0)+' من '+ar(c.maxAbsent??3)}),el('small',{textContent:'غياب'})),c.old?el('p',{className:'note',textContent:'من ترم قديم في الأرشيف.'}):wide()?btn('تعديل',()=>openForm(c.id),'edit'):null))),
   c.loose&&!nf?null:el('div',{className:'seg',role:'group',...col(c)},[['lec','المحاضرات'],['note',c.loose?'النوت':'نوت عامة'],['files','ملفات'+(nf?' '+ar(nf):'')],['marks','الدرجات والغياب']].filter(([k])=>!c.loose||k==='note'||k==='files').map(([k,t])=>btn(t,pick(k),'',{ariaPressed:String(seg_===k)}))),
   el('div',{className:'split'+(p?' two':''),...col(c)},el('div',{className:'e'},body),p?lecture(s,c,p):null),

@@ -41,7 +41,7 @@ const IC={exam:'M9 11l2 2 4-4M5 3h14v18H5z',explain:'M4 5h16v11H9l-5 4z',topics:
 screen('tools','أدوات المذاكرة',(s,k)=>{if(T[k])return[el('div',{className:'crumbs'},el('a',{className:'crumb',href:'#tools',textContent:'‹ كل الأدوات'})),el('h2',{textContent:T[k][0]}),T[k][2](s)].flat();
  return[el('div',{className:'list'},Object.entries(T).map(([k,[t,sub]])=>el('a',{className:'line',href:'#tools/'+k,innerHTML:ico(IC[k])},el('span',{className:'b'},el('b',{textContent:t}),el('small',{textContent:sub}))))),
   card('وإنت بتذاكر',el('div',{className:'tools'},btn(rest?'وقّف تذكير راحة العين':'فكّرني أريّح عيني كل ٢٠ دقيقة',()=>{if(rest){clearInterval(rest);rest=0}else rest=setInterval(()=>ring('ريّح عينك: بص بعيد ٢٠ ثانية'),12e5);paint()},'',{ariaPressed:String(!!rest)}),
-   btn(lock&&!lock.released?'رجّع الشاشة تنام عادي':'خلي الشاشة منوّرة',async()=>{try{if(lock&&!lock.released)await lock.release();else lock=await navigator.wakeLock.request('screen')}catch(e){return toast('المتصفح ده مش بيسمح بيها.')}paint()},'',{ariaPressed:String(!!lock&&!lock.released)})),p('الاتنين بيشتغلوا طول ما التطبيق مفتوح.'))]},'more');
+   btn(lock&&!lock.released?'رجّع الشاشة تنام عادي':'خلي الشاشة منوّرة',async()=>{try{if(lock&&!lock.released)await lock.release();else lock=await navigator.wakeLock.request('screen')}catch(e){return toast('المتصفح ده مش بيسمح بيها.')}paint()},'',{ariaPressed:String(!!lock&&!lock.released)})),p('الاتنين بيشتغلوا طول ما التطبيق مفتوح.'))]},'more',k=>!!T[k]&&!['find','sessions'].includes(k));
 
 /* ---------- عاداتي وعبادتي: نفس مفاتيح التخزين القديمة ---------- */
 const dayN=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
@@ -67,14 +67,16 @@ const fix=t=>{try{const u=new URL(/^https?:/.test(t)?t:'https://'+t);
  return u.protocol==='https:'&&u.hostname.includes('.')?u.href:undefined}catch(e){}};
 const siteName=u=>{const x=new URL(u);return decodeURIComponent(x.pathname.split('/').filter(Boolean)[0]||x.hostname)};
 /* الإطار بيفضل مكانه عشان الصفحة المفتوحة ما تعيدش التحميل مع كل رسمة */
-const frame=el('iframe',{title:'الصفحة المفتوحة',allow:'fullscreen; clipboard-write'});frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads');
+let frame=el('iframe',{title:'الصفحة المفتوحة',allow:'fullscreen; clipboard-write'});frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads');
 const site=el('dialog',{id:'sitedlg'},el('div',{className:'fbar'},btn('إغلاق',()=>site.close()),el('b',{id:'sname2',dir:'auto'}),el('a',{target:'_blank',rel:'noopener',textContent:'افتح بره',className:'quietlink'})),frame);document.body.append(site);
-const openSite=u=>{if(cur!==u){cur=u;frame.src=u}$('sname2').textContent=siteName(u);site.querySelector('a').href=u;site.showModal()};
+/* إطار جديد لكل صفحة: من غير كده زرار الرجوع بتاع الموبايل بيرجع جوه الإطار */
+const load_=u=>{cur=u;const f=frame.cloneNode();u?f.src=u:f.removeAttribute('src');frame.replaceWith(f);frame=f};
+const openSite=u=>{if(cur!==u)load_(u);$('sname2').textContent=siteName(u);site.querySelector('a').href=u;site.showModal()};
 screen('pages','صفحاتي',()=>{const i=el('input',{type:'url',dir:'ltr',placeholder:'https://',ariaLabel:'لينك الصفحة',onkeydown(e){if(e.key==='Enter')add()}}),add=()=>{const u=fix(i.value.trim());if(!u)return toast('اللينك مش صحيح.');if(!L.includes(u))L.push(u);put('sites',L);paint();openSite(u)};
- return[L.length?el('div',{className:'list'},L.map(u=>el('div',{className:'line'},el('button',{type:'button',className:'b plainb',onclick(){openSite(u)}},el('b',{textContent:siteName(u),dir:'auto'}),el('small',{textContent:new URL(u).hostname,dir:'ltr'})),btn('✕',()=>{const old=[...L];setUndo('اتشالت «'+siteName(u)+'».',()=>{L=old;put('sites',L)});L=L.filter(x=>x!==u);put('sites',L);if(cur===u){cur='';frame.src='about:blank'}paint()},'x',{ariaLabel:'شيل '+siteName(u)})))):null,
+ return[L.length?el('div',{className:'list'},L.map(u=>el('div',{className:'line'},el('button',{type:'button',className:'b plainb',onclick(){openSite(u)}},el('b',{textContent:siteName(u),dir:'auto'}),el('small',{textContent:new URL(u).hostname,dir:'ltr'})),btn('✕',()=>{const old=[...L];setUndo('اتشالت «'+siteName(u)+'».',()=>{L=old;put('sites',L)});L=L.filter(x=>x!==u);put('sites',L);if(cur===u)load_('');paint()},'x',{ariaLabel:'شيل '+siteName(u)})))):null,
   card('ضيف صفحة',p('أي صفحة مذاكرة على النت تتفتح من هنا، زي موقع ملخصات أو صفحة على GitHub.'),el('div',{className:'addrow'},i,btn('ضيفها',add,'go')))]},'more');
 
 /* مشاركة من أي تطبيق للنوت */
 const u=new URLSearchParams(location.search),shared=['title','text','url'].map(k=>u.get(k)).filter(Boolean);
-if(shared.length){const id=MD.add(u.get('title')||'مشاركة',shared.join('\n'));if(id){history.replaceState(null,'','./');MD.open('page',id)}}
+if(shared.length){const id=MD.add(u.get('title')||'مشاركة',shared.join('\n'));if(id){history.replaceState(history.state,'','./');MD.open('page',id)}}
 })();
