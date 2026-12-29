@@ -18,7 +18,7 @@ const play=async()=>{const v=get('adhanVoice')||'a9';au.pause();if(v==='off')ret
 let src=V[v]&&`https://cdn.aladhan.com/audio/adhans/${V[v][1]}.mp3`;
 if(v==='file'){const f=await db('readonly',s=>s.get('adhan'));if(!f)return toast('اختار ملف الأذان الأول');src=URL.createObjectURL(f)}
 au.src=src;au.play().catch(()=>toast('المتصفح منع الصوت أو مفيش نت. دوس «جرّب الأذان»'))};
-const sel=h('select',{},...Object.entries(V).map(([k,x])=>new Option(x[0],k)),new Option('ملف من جهازي','file'),new Option('من غير أذان','off'));
+const sel=h('select',{ariaLabel:'صوت الأذان'},...Object.entries(V).map(([k,x])=>new Option(x[0],k)),new Option('ملف من جهازي','file'),new Option('من غير أذان','off'));
 sel.value=get('adhanVoice')||'a9';sel.onchange=()=>set('adhanVoice',sel.value);
 const file=h('input',{type:'file',accept:'audio/*'});
 file.onchange=async()=>{if(!file.files[0])return;await db('readwrite',s=>s.put(file.files[0],'adhan'));sel.value='file';sel.onchange();toast('اتحفظ صوت الأذان')};

@@ -28,6 +28,6 @@ fetch('adhkar.json').then(r=>r.json()).then(async A=>{
  const quran=Object.entries(lib).map(([k,v])=>tile('📖',k,num(v.length),()=>{page.replaceChildren(el('h2',{textContent:k}),...v.map(([t,s])=>el('div',{className:'acard'},el('p',{textContent:t}),el('small',{textContent:s}))));show('page')}));
  const left=[...A],groups=G.map(([icon,title,re])=>{const mine=left.filter(c=>re.test(plain(c[1])));mine.forEach(c=>left.splice(left.indexOf(c),1));return{icon,title,mine}});
  const body=el('div'),all=()=>body.replaceChildren(section('أهم الأذكار',main),section('قرآن وحديث',quran),...[7,0,4,2,3,5,1,6,8].map(i=>groups[i]).filter(g=>g.mine.length).map(g=>el('details',{className:'agroup'},el('summary',{textContent:`${g.icon} ${g.title} (${num(g.mine.length)})`}),el('div',{className:'agrid'},...g.mine.map(c=>catTile(g.icon,c))))));
- const search=el('input',{type:'search',placeholder:'دوّر على ذكر أو مناسبة',oninput(){const q=plain(this.value.trim());if(!q)return all();body.replaceChildren(el('div',{className:'agrid'},...A.filter(c=>plain(c[1]).includes(q)).map(c=>catTile('📿',c))))}});
+ const search=el('input',{type:'search',ariaLabel:'بحث في الأذكار',placeholder:'دوّر على ذكر أو مناسبة',oninput(){const q=plain(this.value.trim());if(!q)return all();body.replaceChildren(el('div',{className:'agrid'},...A.filter(c=>plain(c[1]).includes(q)).map(c=>catTile('📿',c))))}});
  home.append(search,body,el('small',{textContent:'باقي الأقسام من كتاب حصن المسلم.'}));all()});
 })();
