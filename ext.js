@@ -52,14 +52,13 @@ const draw=()=>{log.replaceChildren(...(H.length?H.map(m=>{const b=el('div',{cla
 const b64=blob=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(blob)});
 const ask=async()=>{const k=localStorage.getItem('aiKey'),text=q.value.trim()||(att.length||files.length?'لخّص الملفات المرفقة':'');if(!text||busy)return;busy=true;const at=src;
  const item=found();H.push({r:'user',t:text});q.value='';draw();const wait=el('div',{className:'msg model',textContent:'بيكتب…'});log.append(wait);
- try{const contents=H.slice(-10).map(m=>({role:m.r,parts:[{text:m.t}]}));while(contents[0].role!=='user')contents.shift();const parts=contents.at(-1).parts;
+ try{const contents=H.slice(-20).map(m=>({role:m.r,parts:[{text:m.t}]}));while(contents[0].role!=='user')contents.shift();const parts=contents.at(-1).parts;
   if(item){const body=MD.text(item);parts.push({text:`عنوان: ${item.name||item.title}\nالنوتس:\n${(body||'').slice(0,30000)}`})}
   if(snap&&use.checked)parts.push(snap[1]);
   const blobs=[...files.map(x=>[x.blob,x.name]),...att.map(x=>[x,x.name])];if(blobs.reduce((n,[b])=>n+b.size,0)>14e6)throw Error('الملفات أكبر من ١٤ ميجا، اختار أقل.');
   for(const x of blobs)parts.push(await part(x));
-  const r=await aiFetch(URLS+'/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents})}),j=await r.json();
-  if(!r.ok)throw Error(r.status===429?'خلصت الحصة المجانية دلوقتي، جرّب بعد شوية.':j.error?.message||r.status);
-  const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(!t)throw Error('المساعد ما ردش، جرّب تسأل بطريقة تانية.');
+  let t='';await aiStream(contents,d=>{t+=d;if(src===at){wait.textContent=t;log.scrollTop=log.scrollHeight}});
+  if(!t)throw Error('المساعد ما ردش، جرّب تسأل بطريقة تانية.');
   const reply={r:'model',t};
   if(src===at){H.push(reply);store();draw()}else{try{localStorage.setItem('aiChat:'+at,JSON.stringify([...get('aiChat:'+at),{r:'user',t:text},reply]))}catch(e){}}}
  catch(e){if(src===at){H.pop();draw();q.value=text;log.append(el('p',{className:'aihint',textContent:'ما نفعش: '+e.message}))}}

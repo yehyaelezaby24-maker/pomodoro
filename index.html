@@ -411,7 +411,11 @@ let a=new Audio(),ay=0,reciting=false;
 const pad=n=>String(n).padStart(3,'0'),verses=()=>$('ayat').querySelectorAll('[data-v]');
 const full=()=>qaris[$('qari').value][1].startsWith('http');
 const url=k=>full()?qaris[$('qari').value][1]+pad(cur+1)+'.mp3':'https://everyayah.com/data/'+qaris[$('qari').value][1]+'/'+pad(cur+1)+pad(k+1)+'.mp3';
-function ui(on){const was=reciting;reciting=on;$('listen').textContent=on?'⏸ وقّف':'▶ استماع';$('mplay').textContent=on?'⏸':'▶';if(on!==was)play()}
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const keeper=new Audio();keeper.loop=true;
+function keep(on){if(!on)return keeper.pause();if(!keeper.src){const h=new DataView(new ArrayBuffer(80044)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0))),n=(o,v)=>h.setUint32(o,v,true);w(0,'RIFF');n(4,80036);w(8,'WAVEfmt ');n(16,16);n(20,65537);n(24,8000);n(28,8000);n(32,524289);w(36,'data');n(40,80000);new Uint8Array(h.buffer,44).fill(128);keeper.src=URL.createObjectURL(new Blob([h],{type:'audio/wav'}))}keeper.play().catch(()=>{})}
+function meta(){const m=navigator.mediaSession;if(!m)return;m.metadata=new MediaMetadata({title:$('mtitle').textContent,artist:qaris[$('qari').value][0],album:'المصحف الشريف',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});m.playbackState=reciting?'playing':'paused'}
+function ui(on){if(live){keep(on);if(navigator.mediaSession)navigator.mediaSession.playbackState=on?'playing':'paused'}const was=reciting;reciting=on;$('listen').textContent=on?'⏸ وقّف':'▶ استماع';$('mplay').textContent=on?'⏸':'▶';if(on!==was)play()}
 // تشغيل متصل: الآيات بتتحمّل وتتجدول قدّام بكام آية، وكل واحدة بتبدأ على نهاية اللي قبلها بالظبط
 let rc=null,gen=0,voices=[],live=false,noFetch=false,fetched=false,fails=0;const clips=new Map(),count=()=>Q[cur][1].length;
 function load(u){
@@ -429,19 +433,20 @@ function load(u){
  });
  clips.set(u,c);c.catch(()=>clips.delete(u));if(clips.size>12)clips.delete(clips.keys().next().value);return c;
 }
-function silence(){gen++;live=false;voices.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});voices=[];a.pause();a.removeAttribute('src')}
+function silence(){keeper.pause();gen++;live=false;voices.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});voices=[];a.pause();a.removeAttribute('src')}
 function hush(){if(live)rc.suspend();else a.pause();ui(false)}
 function drop(){silence();ui(false);$('mini').hidden=true}
 function fail(){silence();ui(false);$('amsg').textContent='التلاوة ما اشتغلتش. اتأكد من الإنترنت، ولو إنت جوه Claude نزّل ملف الصفحة وافتحه في المتصفح.';$('mtitle').textContent='التلاوة ما اشتغلتش'}
 function mark(){
  verses().forEach((s,k)=>s.classList.toggle('now',k===ay));
- $('mtitle').textContent=Q[cur][0]+'، آية '+num(ay+1);
+ $('mtitle').textContent=Q[cur][0]+'، آية '+num(ay+1);meta();
  if(!$('mushaf').hidden&&$('mushaf').open)verses()[ay].scrollIntoView({block:'center',behavior:'smooth'});
 }
 // الطريقة الاحتياطية لو المتصفح منع قراءة الملف
 const spare=new Audio();spare.preload='auto';
-let pl=1;function plainPlay(){pl=+$('rep').value;ui(true);a.src=url(ay);$('amsg').textContent='وضع احتياطي: ممكن تلاقي وقفة صغيرة بين الآيات.';a.play().catch(e=>{if(e.name!=='AbortError')fail()});if(ay+1<count())spare.src=url(ay+1)}
-a.onended=()=>{if(--pl>0){a.currentTime=0;a.play()}else if(full()){if(cur<113){show(cur+1);recite(0)}else drop()}else if(ay+1<count())recite(ay+1);else drop()};a.onerror=()=>{if(a.getAttribute('src'))fail()};
+const ready=new Map(),prefetch=u=>{if(ready.has(u))return;ready.set(u,'');fetch(u).then(r=>r.ok?r.blob():Promise.reject()).then(b=>ready.set(u,URL.createObjectURL(b))).catch(()=>ready.delete(u));if(ready.size>12){const[k,v]=ready.entries().next().value;if(v)URL.revokeObjectURL(v);ready.delete(k)}};
+let pl=1;function plainPlay(){pl=+$('rep').value;ui(true);a.src=ready.get(url(ay))||url(ay);$('amsg').textContent='';a.play().catch(e=>{if(e.name!=='AbortError')fail()});for(let j=ay+1;j<Math.min(ay+3,count());j++)prefetch(url(j))}
+a.onended=()=>{if(--pl>0){a.currentTime=0;a.play()}else if(full()){if(cur<113){show(cur+1);recite(0)}else drop()}else if(ay+1<count())recite(ay+1);else if(cur<113){show(cur+1);recite(0)}else drop()};a.onerror=()=>{if(a.getAttribute('src'))fail()};
 function queue(k,g){
  const q=[];let nk=k,left=+$('rep').value,end=0,busy=false,dead=false;
  const now=()=>{ay=q[0];mark()};
@@ -471,10 +476,10 @@ function recite(k){
  if(full()){const u=url(0);ay=0;$('mini').hidden=false;if(a.getAttribute('src')!==u){silence();pl=+$('rep').value;a.src=u}
   verses().forEach(v=>v.classList.remove('now'));$('mtitle').textContent=Q[cur][0]+' (سورة كاملة)';$('amsg').textContent='';ui(true);a.play().catch(e=>{if(e.name!=='AbortError')fail()});return}
  silence();ay=k;$('mini').hidden=false;mark();
- if(noFetch||!(window.AudioContext||window.webkitAudioContext))return plainPlay();
+ if(ios||noFetch||!(window.AudioContext||window.webkitAudioContext))return plainPlay();
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  rc=rc||new (window.AudioContext||window.webkitAudioContext)();rc.resume();ui(true);
- $('amsg').textContent='';live=true;queue(k,gen);
+ $('amsg').textContent='';live=true;keep(true);queue(k,gen);
 }
 const toggle=()=>{
  if(reciting)hush();
@@ -487,7 +492,12 @@ const jump=d=>{if(cur+d>=0&&cur+d<114){show(cur+d);recite(0)}};
 $('mprev').onclick=()=>full()?jump(-1):recite(Math.max(0,ay-1));
 $('mnext').onclick=()=>{if(full())return jump(1);if(ay+1<count())recite(ay+1)};
 $('mclose').onclick=drop;
-$('rep').onchange=()=>{if(reciting&&live)recite(ay)};
+const ms=navigator.mediaSession;
+a.onplaying=()=>{if(!reciting)ui(true);meta()};
+a.onpause=()=>{if(a.paused&&!a.ended&&a.getAttribute('src')){if(ms)ms.playbackState='paused';ui(false)}};
+a.ontimeupdate=()=>$('mini').style.setProperty('--p',(a.duration?a.currentTime/a.duration*100:0)+'%');
+if(ms)Object.entries({play:()=>{if(!reciting)toggle()},pause:()=>{if(reciting)hush()},previoustrack:()=>$('mprev').onclick(),nexttrack:()=>$('mnext').onclick(),stop:drop,seekto:e=>{a.currentTime=e.seekTime}}).forEach(([k,f])=>{try{ms.setActionHandler(k,f)}catch(e){}});
+$('rep').onchange=()=>{if(reciting&&live)recite(ay);else pl=+$('rep').value};
 $('qari').onchange=()=>{try{localStorage.setItem('pomoQari',$('qari').value)}catch(e){}if(reciting)recite(ay);else silence()};
 function show(i){
  drop();ay=0;
