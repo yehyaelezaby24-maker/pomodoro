@@ -409,8 +409,23 @@ $('qari').append(...qaris.map((q,i)=>new Option(q[0],i)));
 $('qari').value=+read('pomoQari')||0;
 let a=new Audio(),ay=0,reciting=false;
 const pad=n=>String(n).padStart(3,'0'),verses=()=>$('ayat').querySelectorAll('[data-v]');
-const full=()=>qaris[$('qari').value][1].startsWith('http');
-const url=k=>full()?qaris[$('qari').value][1]+pad(cur+1)+'.mp3':'https://everyayah.com/data/'+qaris[$('qari').value][1]+'/'+pad(cur+1)+pad(k+1)+'.mp3';
+/* السورة ملف واحد + توقيت الآيات من mp3quran */
+const API='https://mp3quran.net/api/v3/ayat_timing';
+let reads=[],tm=null,tmKey='',tmP=Promise.resolve();
+try{reads=JSON.parse(localStorage.getItem('qReads'))||[]}catch(e){}
+fetch(API+'/reads').then(r=>r.json()).then(x=>{const l=x.map(r=>({id:r.id,name:r.name,rewaya:r.rewaya,folder_url:r.folder_url}));try{localStorage.setItem('qReads',JSON.stringify(l))}catch(e){}if(!reciting)reads=l}).catch(()=>{});
+const words=n=>n.replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/عبد /g,'عبد').split(/\s+/).filter(w=>w&&w!=='بن'&&w!=='شيخ');
+const same=u=>u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/?$/,'/');
+function readOf(){const[n,u]=qaris[$('qari').value];
+ if(u.startsWith('http'))return reads.find(r=>same(r.folder_url)===same(u));
+ if(/\(|warsh/.test(n+u))return;
+ const w=words(n);return reads.find(r=>/حفص/.test(r.rewaya)&&w.every(x=>words(r.name).includes(x)))}
+const folder=()=>{const u=qaris[$('qari').value][1];if(u.startsWith('http'))return u;const r=readOf();return r&&'https://'+same(r.folder_url)};
+const full=()=>!!folder();
+function timings(){const r=readOf(),s=cur+1,k=(r&&r.id)+':'+s;if(k===tmKey)return tmP;tmKey=k;tm=null;
+ return tmP=!r?Promise.resolve():fetch(API+'?surah='+s+'&read='+r.id).then(x=>x.json()).then(x=>{if(k===tmKey)tm=x.filter(t=>t.ayah>0&&t.end_time>t.start_time)}).catch(()=>{tmKey=''})}
+const startOf=k=>tm&&tm.find(t=>t.ayah===k+1);
+const url=k=>full()?folder()+pad(cur+1)+'.mp3':'https://everyayah.com/data/'+qaris[$('qari').value][1]+'/'+pad(cur+1)+pad(k+1)+'.mp3';
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const keeper=new Audio();keeper.loop=true;
 function keep(on){if(!on)return keeper.pause();if(!keeper.src){const h=new DataView(new ArrayBuffer(80044)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0))),n=(o,v)=>h.setUint32(o,v,true);w(0,'RIFF');n(4,80036);w(8,'WAVEfmt ');n(16,16);n(20,65537);n(24,8000);n(28,8000);n(32,524289);w(36,'data');n(40,80000);new Uint8Array(h.buffer,44).fill(128);keeper.src=URL.createObjectURL(new Blob([h],{type:'audio/wav'}))}keeper.play().catch(()=>{})}
@@ -433,23 +448,24 @@ function load(u){
  });
  clips.set(u,c);c.catch(()=>clips.delete(u));if(clips.size>12)clips.delete(clips.keys().next().value);return c;
 }
-function silence(){keeper.pause();gen++;live=false;voices.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});voices=[];a.pause();a.removeAttribute('src')}
+function pos(d){try{navigator.mediaSession.setPositionState(d?{duration:d,position:0,playbackRate:1}:undefined)}catch(e){}}
+function silence(){pos();keeper.pause();gen++;live=false;voices.forEach(n=>{n.onended=null;try{n.stop()}catch(e){}});voices=[];a.pause();a.removeAttribute('src')}
 function hush(){if(live)rc.suspend();else a.pause();ui(false)}
 function drop(){silence();ui(false);$('mini').hidden=true}
 function fail(){silence();ui(false);$('amsg').textContent='التلاوة ما اشتغلتش. اتأكد من الإنترنت، ولو إنت جوه Claude نزّل ملف الصفحة وافتحه في المتصفح.';$('mtitle').textContent='التلاوة ما اشتغلتش'}
 function mark(){
  verses().forEach((s,k)=>s.classList.toggle('now',k===ay));
- $('mtitle').textContent=Q[cur][0]+'، آية '+num(ay+1);meta();
+ $('mtitle').textContent=Q[cur][0]+'، آية '+num(ay+1);meta();if(live)$('mini').style.setProperty('--p',(ay+1)/count()*100+'%');
  if(!$('mushaf').hidden&&$('mushaf').open)verses()[ay].scrollIntoView({block:'center',behavior:'smooth'});
 }
 // الطريقة الاحتياطية لو المتصفح منع قراءة الملف
 const spare=new Audio();spare.preload='auto';
 const ready=new Map(),prefetch=u=>{if(ready.has(u))return;ready.set(u,'');fetch(u).then(r=>r.ok?r.blob():Promise.reject()).then(b=>ready.set(u,URL.createObjectURL(b))).catch(()=>ready.delete(u));if(ready.size>12){const[k,v]=ready.entries().next().value;if(v)URL.revokeObjectURL(v);ready.delete(k)}};
 let pl=1;function plainPlay(){pl=+$('rep').value;ui(true);a.src=ready.get(url(ay))||url(ay);$('amsg').textContent='';a.play().catch(e=>{if(e.name!=='AbortError')fail()});for(let j=ay+1;j<Math.min(ay+3,count());j++)prefetch(url(j))}
-a.onended=()=>{if(--pl>0){a.currentTime=0;a.play()}else if(full()){if(cur<113){show(cur+1);recite(0)}else drop()}else if(ay+1<count())recite(ay+1);else if(cur<113){show(cur+1);recite(0)}else drop()};a.onerror=()=>{if(a.getAttribute('src'))fail()};
+a.onended=()=>{if(--pl>0){const t=full()&&startOf(ay);a.currentTime=t?t.start_time/1000:0;a.play()}else if(full()){if(cur<113){show(cur+1);recite(0)}else drop()}else if(ay+1<count())recite(ay+1);else if(cur<113){show(cur+1);recite(0)}else drop()};a.onerror=()=>{if(a.getAttribute('src'))fail()};
 function queue(k,g){
  const q=[];let nk=k,left=+$('rep').value,end=0,busy=false,dead=false;
- const now=()=>{ay=q[0];mark()};
+ const dur={},now=()=>{ay=q[0];mark();pos(dur[ay])};
  const plain=()=>{if(!fetched&&++fails>1)noFetch=true;silence();ay=nk;mark();plainPlay()};
  const fill=async()=>{
   if(busy||dead)return;busy=true;
@@ -460,7 +476,7 @@ function queue(k,g){
    const n=rc.createBufferSource(),at=Math.max(end,rc.currentTime+.03);
    const v=rc.createGain(),g1=v.gain,hold=Math.max(.02,Math.min(c.body+.15,c.len-.05));
    g1.setValueAtTime(0,at);g1.linearRampToValueAtTime(1,at+.015);g1.setValueAtTime(1,at+hold);g1.linearRampToValueAtTime(0,at+c.len);
-   n.buffer=c.buf;n.connect(v);v.connect(rc.destination);n.start(at,c.from,c.len);end=at+c.body;q.push(nk);
+   n.buffer=c.buf;n.connect(v);v.connect(rc.destination);n.start(at,c.from,c.len);end=at+c.body;q.push(nk);dur[nk]=c.body;
    // m: مؤقّت صامت بيقول «الآية خلصت»؛ آخر آية بنستنى صداها كله
    const m=rc.createBufferSource(),last=nk===count()-1&&left<=1;m.buffer=rc.createBuffer(1,128,rc.sampleRate);m.loop=true;m.connect(rc.destination);m.start(at);m.stop(at+(last?c.len:c.body));
    voices.push(n,m);n.onended=()=>{voices=voices.filter(x=>x!==n)};
@@ -473,8 +489,9 @@ function queue(k,g){
  fill();
 }
 function recite(k){
- if(full()){const u=url(0);ay=0;$('mini').hidden=false;if(a.getAttribute('src')!==u){silence();pl=+$('rep').value;a.src=u}
-  verses().forEach(v=>v.classList.remove('now'));$('mtitle').textContent=Q[cur][0]+' (سورة كاملة)';$('amsg').textContent='';ui(true);a.play().catch(e=>{if(e.name!=='AbortError')fail()});return}
+ if(full()){const u=url(0);$('mini').hidden=false;if(a.getAttribute('src')!==u){silence();a.src=u}
+  ay=k;pl=+$('rep').value;mark();$('amsg').textContent='';ui(true);a.play().catch(e=>{if(e.name!=='AbortError')fail()});
+  timings().then(()=>{if(a.getAttribute('src')!==u)return;const t=startOf(k);if(t){ay=k;a.currentTime=k?t.start_time/1000:0;mark()}else if(!tm){$('mtitle').textContent=Q[cur][0]+' (سورة كاملة)';meta()}});return}
  silence();ay=k;$('mini').hidden=false;mark();
  if(ios||noFetch||!(window.AudioContext||window.webkitAudioContext))return plainPlay();
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -489,14 +506,17 @@ const toggle=()=>{
 };
 $('listen').onclick=$('mplay').onclick=toggle;
 const jump=d=>{if(cur+d>=0&&cur+d<114){show(cur+d);recite(0)}};
-$('mprev').onclick=()=>full()?jump(-1):recite(Math.max(0,ay-1));
-$('mnext').onclick=()=>{if(full())return jump(1);if(ay+1<count())recite(ay+1)};
+$('mprev').onclick=()=>full()&&!tm?jump(-1):recite(Math.max(0,ay-1));
+$('mnext').onclick=()=>{if(full()&&!tm)return jump(1);if(ay+1<count())recite(ay+1)};
 $('mclose').onclick=drop;
 const ms=navigator.mediaSession;
 a.onplaying=()=>{if(!reciting)ui(true);meta()};
 a.onpause=()=>{if(a.paused&&!a.ended&&a.getAttribute('src')){if(ms)ms.playbackState='paused';ui(false)}};
-a.ontimeupdate=()=>$('mini').style.setProperty('--p',(a.duration?a.currentTime/a.duration*100:0)+'%');
-if(ms)Object.entries({play:()=>{if(!reciting)toggle()},pause:()=>{if(reciting)hush()},previoustrack:()=>$('mprev').onclick(),nexttrack:()=>$('mnext').onclick(),stop:drop,seekto:e=>{a.currentTime=e.seekTime}}).forEach(([k,f])=>{try{ms.setActionHandler(k,f)}catch(e){}});
+a.ontimeupdate=()=>{$('mini').style.setProperty('--p',(a.duration?a.currentTime/a.duration*100:0)+'%');
+ if(!tm||!full())return;const now=a.currentTime*1000,c=startOf(ay);
+ if(reciting&&pl>1&&c&&now>=c.end_time-300&&now<c.end_time+700){pl--;a.currentTime=c.start_time/1000;return}
+ const t=tm.findLast(t=>t.start_time<=now+50);if(t&&t.ayah-1!==ay&&t.ayah<=count()){ay=t.ayah-1;pl=+$('rep').value;mark()}};
+if(ms)Object.entries({play:()=>{if(!reciting)toggle()},pause:()=>{if(reciting)hush()},previoustrack:()=>full()?jump(-1):$('mprev').onclick(),nexttrack:()=>full()?jump(1):$('mnext').onclick(),stop:drop,seekto:e=>{a.currentTime=e.seekTime}}).forEach(([k,f])=>{try{ms.setActionHandler(k,f)}catch(e){}});
 $('rep').onchange=()=>{if(reciting&&live)recite(ay);else pl=+$('rep').value};
 $('qari').onchange=()=>{try{localStorage.setItem('pomoQari',$('qari').value)}catch(e){}if(reciting)recite(ay);else silence()};
 function show(i){
