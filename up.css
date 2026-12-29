@@ -5,16 +5,6 @@ button,input,select,textarea{line-height:1.6}
 #time{line-height:1.2}
 header h1{min-width:0}
 @media(max-width:700px){nav{overflow-x:auto;scrollbar-width:none;gap:2px}nav a{flex:1 0 68px;white-space:nowrap;line-height:1.8}}
-.aichat{display:flex;flex-direction:column;gap:10px}
-#aiout{display:flex;flex-direction:column;gap:10px;min-height:42dvh;max-height:58dvh;overflow-y:auto}
-#aiout .msg{max-width:92%;padding:10px 14px;border-radius:18px;line-height:1.9;text-align:start}
-#aiout .msg.user{align-self:flex-start;background:var(--a);color:var(--on);border-end-start-radius:4px;white-space:pre-wrap}
-#aiout .msg.model{align-self:flex-end;background:var(--bg);border:1px solid var(--line);border-end-end-radius:4px}
-.msg.model .md{white-space:normal}.md p{margin:6px 0}.md h4{margin:10px 0 4px}.md ul{margin:4px 0;padding-inline-start:20px}.md code{direction:ltr;unicode-bidi:isolate}
-.msg button{font-size:.8rem;min-height:32px;padding:2px 10px;margin:6px 0 0 6px}
-.aichips{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px}.aichips button{flex:none;border-radius:99px}
-.aibar{display:flex;gap:6px;align-items:center}.aibar textarea,.aibar select{flex:1;min-width:0}
-.aibar textarea{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px;resize:none;field-sizing:content;max-height:130px}
 .prov{display:grid;gap:8px}.prov a{color:var(--a)}.prov select,.prov input{width:100%}
 #todo{margin-bottom:0}#todo progress{width:100%;accent-color:var(--a)}
 #todo label{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}#todo label span{flex:1}#todo input[type=checkbox]{min-height:0}
@@ -29,10 +19,7 @@ header h1{min-width:0}
 #dlist .dua .count,#apage .acount{width:100%;height:52px;border-radius:12px;border:0;margin:0;font-weight:700;font-size:1.05rem;color:var(--ink);background:linear-gradient(to left,color-mix(in srgb,var(--a) 45%,var(--card)) var(--p,0%),color-mix(in srgb,var(--a) 16%,var(--card)) var(--p,0%))}
 #dlist .dua .count::before,#dlist .dua .count::after{display:none}
 #apage .acard.done{border-color:var(--a);opacity:.6}
-#newver{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--a);color:var(--on)}
 
 #mini{position:fixed;top:auto;inset-inline:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);max-width:560px;margin:0 auto;padding:10px 14px 12px;box-shadow:0 6px 24px #0005;overflow:hidden}
-#mini::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--a)}
+#mini::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--btn)}
 body:has(#mini:not([hidden])) main{padding-bottom:90px}
-#vai #aiout{min-height:240px;height:calc(100dvh - 370px);max-height:none}
-#vai .aichat:has(.msg) .aichips{display:none!important}

@@ -23,20 +23,15 @@ sel.value=get('adhanVoice')||'a9';sel.onchange=()=>set('adhanVoice',sel.value);
 const file=h('input',{type:'file',accept:'audio/*'});
 file.onchange=async()=>{if(!file.files[0])return;await db('readwrite',s=>s.put(file.files[0],'adhan'));sel.value='file';sel.onchange();toast('اتحفظ صوت الأذان')};
 document.getElementById('vprayer').append(h('h2',{textContent:'صوت الأذان'}),sel,
-h('div',{className:'chips'},h('button',{textContent:'▶ جرّب الأذان',onclick:play}),h('button',{textContent:'⏹ وقّف',onclick:()=>au.pause()})),
-h('label',{},'أو ارفع أذانك: ',file),h('p',{textContent:'فعّل التنبيهات وسيب البرنامج مفتوح علشان الأذان يشتغل.'}));
+h('div',{className:'chips'},h('button',{textContent:'جرّب الأذان',onclick:play}),h('button',{textContent:'وقّفه',onclick:()=>au.pause()})),
+h('label',{},'أو ارفع أذانك: ',file),h('p',{textContent:'الأذان بيشتغل لما التنبيهات تكون شغالة والتطبيق مفتوح.'}));
 const oldRing=ring;ring=m=>{oldRing(m);if(m.startsWith('حان الآن'))play()};
 document.getElementById('alert').addEventListener('click',e=>{if(e.target.closest('button'))au.pause()});
 
 /* وضع التركيز: الشاشة تفضل منورة ونعدّ مرات الخروج */
 let lock,away=0;const oldZen=zen;
 const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
-zen=on=>{const was=document.body.classList.contains('zen');oldZen(on);if(on&&!was){away=0;wake()}else if(!on&&was){lock?.release();if(away)toast(`خرجت من التركيز ${away} مرة`)}};
-document.addEventListener('visibilitychange',()=>{if(!document.body.classList.contains('zen'))return;if(document.hidden)away++;else{wake();toast('ارجع لتركيزك 💪')}});
+zen=on=>{const was=document.body.classList.contains('zen');oldZen(on);if(on&&!was){away=0;wake()}else if(!on&&was){lock?.release();if(away)toast(`خرجت من التركيز ${E.many(away,'مرة واحدة','مرتين','مرات','مرة')}`)}};
+document.addEventListener('visibilitychange',()=>{if(!document.body.classList.contains('zen'))return;if(document.hidden)away++;else{wake();toast('ارجع لتركيزك')}});
 
-/* أدوات زي NotebookLM فوق المساعد */
-const chips=document.querySelector('.aichips');if(!chips)return;
-const chat=chips.parentElement,go=chat.querySelector('.aibar .go'),q=go.parentElement.querySelector('textarea,input:not([type=file])');
-[['📘 دليل مذاكرة','اعمل دليل مذاكرة: أهم المفاهيم والتعريفات وأسئلة متوقعة'],['🗺️ خريطة ذهنية','اعمل خريطة ذهنية نصية متفرعة'],['🎙️ بودكاست','اكتب حوار بودكاست قصير بالعامية المصرية بين اتنين بيشرحوا المحتوى']]
-.forEach(([t,p])=>chips.append(h('button',{type:'button',textContent:t,onclick:()=>{q.value=p+'. '+q.value;go.click()}})));
 })();

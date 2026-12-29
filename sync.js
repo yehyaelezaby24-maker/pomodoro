@@ -56,7 +56,7 @@ const btn=(t,f,p={})=>el('button',{type:'button',textContent:t,onclick:f,...p});
 const login=btn('سجّل دخول بـ Google',()=>F.signInWithPopup(auth,new F.GoogleAuthProvider()).catch(e=>say('الدخول ما تمّش: '+e.code)),{disabled:true});
 const now=btn('زامن دلوقتي',sync,{hidden:true}),out=btn('خروج',()=>{localStorage.removeItem('mz_sync_on');F.signOut(auth)},{hidden:true});
 const bak=btn('نزّل آخر نسخة قبل المزامنة',async()=>{const b=(await idb('readonly',s=>s.get('bak')))?.[0];if(!b)return toast('مفيش نسخة لسه');el('a',{href:URL.createObjectURL(new Blob([b],{type:'application/json'})),download:'before-sync.json'}).click()});
-document.getElementById('vset').append(el('div',{className:'sblock'},el('h2',{textContent:'المزامنة بين الأجهزة (اختيارية)'}),note,...(window.FB_CONFIG?[login,now,out,bak,el('small',{textContent:'الملفات والصور المرفقة ومفاتيح الذكاء مش بتتزامن.'})]:[])));
+window.syncCard=window.FB_CONFIG?el('div',{className:'lecture'},el('h3',{textContent:'المزامنة بين الأجهزة'}),note,login,now,out,bak,el('small',{textContent:'الملفات والصور ومفتاح المساعد مش بيتزامنوا.'})):null;
 if(!window.FB_CONFIG)return say('مش متفعّلة. التطبيق شغال على الجهاز ده عادي.');
 say('مش مسجّل دخول.');
 const maybe=()=>{if(localStorage.getItem('mz_sync_on')||location.hash==='#look')load()};
