@@ -1,7 +1,7 @@
 (()=>{
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 /* التحديث: النسخة الجديدة بتنزل كلها في الخلفية، وبتشتغل لما الطالب يدوس، أو أول ما يفتح التطبيق تاني */
-const VER='app-v45',swc=navigator.serviceWorker;let asked=false;
+const VER='app-v46',swc=navigator.serviceWorker;let asked=false;
 const newBar=()=>{if(!$('newver'))document.body.append(el('button',{type:'button',id:'newver',textContent:'فيه نسخة جديدة. دوس للتحديث',onclick:()=>updateNow()}))};
 window.updateNow=async()=>{window.E?.flush?.();const r=await swc?.getRegistration();if(r?.waiting){asked=true;r.waiting.postMessage('go')}else location.reload()};
 if(swc){const had=!!swc.controller,watch=(r,w)=>{const hit=()=>{if(w.state==='installed')setTimeout(()=>{if(r.waiting===w&&swc.controller)newBar()},1500)};hit();w.addEventListener('statechange',hit)};

@@ -18,5 +18,6 @@ screen('guide','الدليل',(_,want='')=>{const f=find(want)||(wide.matches?[g
  const menu=q=>{const w=plain(q).split(/\s+/).filter(Boolean),hit=s=>{const t=plain(s.t+' '+s.d+' '+X.body[s.id].flat().join(' '));return w.every(x=>t.includes(x))},out=groups.map(g=>({g,s:g.s.filter(hit)})).filter(x=>x.s.length);
   list.replaceChildren(...(out.length?out.map(({g,s})=>el('div',{style:'--c:'+g.c},el('span',{className:'gd-tab',textContent:g.t}),el('div',{className:'gd-list'},s.map(s=>el('a',{href:'#guide/'+s.id,cur:s.id===id},el('b',{textContent:s.t}),el('small',{textContent:s.d})))))):[el('p',{className:'gd-none',textContent:'مفيش حاجة بالكلمة دي. جرّب كلمة تانية، أو امسحها وشوف القايمة كلها.'})]))};
  menu('');const input=el('input',{type:'search',className:'gd-find',placeholder:'بتدوّر على إيه؟',ariaLabel:'دوّر في الدليل',oninput(){menu(this.value)}});
- return el('div',{className:'gd'+(find(want)?' open':'')},el('div',{className:'gd-side'},input,list),el('div',{className:'gd-main'},f?article(...f):null))},'more');
+ const tour=(t,i)=>el('button',{type:'button',className:'gd-tour',textContent:t,onclick(){E.tourAt=null;E.tour(i,true)}}),at=E.tourAt;
+ return el('div',{className:'gd'+(find(want)?' open':'')},el('div',{className:'gd-side'},tour('جولة سريعة على الأقسام',1),input,list),el('div',{className:'gd-main'},at&&find(want)?tour('كمّل الجولة',at):null,f?article(...f):null))},'more');
 })();

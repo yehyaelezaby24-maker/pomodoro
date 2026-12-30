@@ -4,6 +4,7 @@
 .gd a:focus-visible,.gd input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .gd-side,.gd-groups{display:grid;gap:18px;align-content:start}
 .gd-find{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;padding:0 16px}
+.gd-tour{min-height:48px;border:1px solid var(--a);border-radius:12px;background:none;color:var(--a);font:inherit;font-weight:600;padding:8px 18px;cursor:pointer}.gd-main>.gd-tour{margin-bottom:14px}
 .gd-tab{display:inline-block;background:var(--c);color:#fff;font-weight:700;border-radius:12px 12px 0 0;padding:6px 18px;margin-inline-start:16px}
 .gd-list{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:14px;overflow:hidden}
 .gd-list a{display:block;color:var(--ink);text-decoration:none;padding:12px 18px;border-top:1px solid var(--line)}.gd-list a:first-child{border-top:0}
