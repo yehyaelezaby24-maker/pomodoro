@@ -34,7 +34,7 @@ let wait=[],timer=0;
 const flush=()=>{clearTimeout(timer);if(!wait.length||E.leaving)return true;const jobs=wait;wait=[];const s=MD.load();if(!s)return false;jobs.forEach(f=>f(s));const ok=MD.save(s);E.saved?.(ok);return ok};
 const later=f=>{wait.push(f);E.saved?.(null);clearTimeout(timer);timer=setTimeout(flush,350)};
 for(const n of ['pagehide','hashchange'])addEventListener(n,flush,true);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
-const load=()=>{flush();const s=MD.load();if(s){s.schedule=s.schedule||[];s.tasks=s.tasks||[];s.files=s.files||[]}return s};
+const load=()=>{flush();const s=MD.load();if(s){s.schedule=s.schedule||[];s.tasks=s.tasks||[];s.files=s.files||[];s.exams=s.exams||[]}return s};
 const edit=(f,draw=true)=>{const s=load();if(!s)return false;f(s);const ok=MD.save(s);if(draw)paint();return ok};
 const setPage=(id,f,draw=true)=>edit(s=>{const p=s.pages.find(p=>p.id===id);if(p){f(p,s);p.updatedAt=today()}},draw);
 const type=(id,f)=>later(s=>{const p=s.pages.find(p=>p.id===id);if(p){f(p,s);p.updatedAt=today()}});
@@ -104,7 +104,7 @@ const size=b=>{const m=(b?.size||0)/1048576;return m>=1?ar(m.toFixed(1))+' مي�
 const fcard=(f,sub,cls='',...more)=>el('div',{className:'fcard '+cls},el('span',{className:'ext '+ext(f.name),textContent:(ext(f.name)||'ملف').toUpperCase().slice(0,4)}),el('span',{className:'b'},el('b',{textContent:f.name.replace(/\.[^.]+$/,''),dir:'auto'}),el('small',{textContent:sub})),...more);
 /* اسم الملف وملاحظته */
 const fileInfo=f=>{const x=ext(f.name),n=el('input',{value:f.name.replace(/\.[^.]+$/,''),ariaLabel:'اسم الملف',dir:'auto'}),t=el('textarea',{className:'boxy',rows:3,value:f.note||'',placeholder:'مثلًا: الأسئلة من صفحة ١٢',ariaLabel:'ملاحظة على الملف'});
- const d=sheet('الملف',el('label',{className:'numf'},'الاسم',n),el('label',{className:'numf'},'ملاحظة',t),el('div',{className:'acts'},btn('احفظ',async()=>{const v=n.value.trim();if(!v)return n.focus();const y={...f,name:v+(x?'.'+x:''),note:t.value.trim()};try{await fdb('readwrite',o=>o.put(y))}catch(e){return toast('ما اتحفظش، المساحة خلصت.')}Object.assign(f,y);d.close();paint()},'go'),btn('نزّله',()=>el('a',{href:URL.createObjectURL(f.blob),download:f.name}).click())))};
+ const d=sheet('الملف',el('label',{className:'numf'},'الاسم',n),el('label',{className:'numf'},'ملاحظة',t),el('div',{className:'acts'},btn('احفظ',async()=>{const v=n.value.trim();if(!v)return n.focus();const y={...f,name:v+(x?'.'+x:''),note:t.value.trim()};try{await fdb('readwrite',o=>o.put(y))}catch(e){return toast('ما اتحفظش، المساحة خلصت.')}Object.assign(f,y);d.close();paint()},'go'),E.fileMore?.(f,()=>d.close()),btn('نزّله',()=>el('a',{href:URL.createObjectURL(f.blob),download:f.name}).click())))};
 const named=(c,f)=>{if(f.pic)return c;const b=c.querySelector('.b');b.classList.add('tapme');b.setAttribute('role','button');b.tabIndex=0;b.title='الاسم والملاحظة';b.onclick=()=>fileInfo(f);b.onkeydown=e=>{if(e.key==='Enter')fileInfo(f)};return c};
 const sheet=(title,...c)=>{const d=el('dialog',{className:'edlg'},el('div',{className:'dhead2'},el('b',{textContent:title,dir:'auto'}),btn('✕',()=>d.close(),'x',{ariaLabel:'اقفل'})),...c);d.onclose=()=>d.remove();document.body.append(d);d.showModal();return d};
 const openFile=async f=>{const x=ext(f.name);if(/^(pdf|docx|pptx)$/.test(x))return window.viewFile(f);const url=URL.createObjectURL(f.blob);
@@ -169,5 +169,5 @@ addEventListener('storage',e=>{if(e.key===K&&!typing()){settle();paint()}});
 Object.assign(E,{libBlob,K,$,el,btn,ico,uid,ar,iso,today,isDate,daysTo,when,many,clock,mins,DAYS,dow,digits,flat,sameName,COLORS,GEN,read,load,edit,setPage,type,flush,real,course,lecs,notes,loose,name,sign,label,nextLec,nextN,mark,col,newPage,organize,settle,
  fdb,ldb,readFiles,filesOf,files:()=>FILES,ext,putFile,dropFile,backFile,size,fcard,named,sheet,openFile,setUndo,hash,to,swap,goBack,leave,screen,paint,focus,grow,wide,typing,views:screens});
 /* آخر ملف بينده البداية بعد ما كل الشاشات تتسجل */
-E.start=async()=>{try{await migrate()}catch(e){ready=true;toast('الترتيب اتأجل، بياناتك زي ما هي.')}try{await moveBig()}catch(e){}await readFiles();route();paint()};
+E.start=async()=>{try{await migrate()}catch(e){ready=true;toast('الترتيب اتأجل، بياناتك زي ما هي.')}try{await moveBig()}catch(e){}await readFiles();try{E.papers.heal()}catch(e){}route();paint()};
 })();

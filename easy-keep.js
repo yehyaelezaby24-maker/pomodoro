@@ -1,7 +1,7 @@
 /* الشكل الجديد (6): النسخة الاحتياطية، تقويم الموبايل، الترم الجديد، ودفعتي */
 (()=>{
 const{K,$,el,btn,uid,ar,iso,today,isDate,daysTo,many,mins,dow,sameName,COLORS,read,load,edit,real,course,lecs,notes,fdb,ldb,readFiles,setUndo,to,paint}=E;
-const save_=(name,text,type)=>{const f=new File([text],name,{type}),u=URL.createObjectURL(f);el('a',{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),2e4)};
+const save_=(name,text,type)=>{const f=new File([text].flat(),name,{type}),u=URL.createObjectURL(f);el('a',{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),2e4)};
 const box=(mode,run)=>new Promise((ok,no)=>{const o=indexedDB.open('mzBackup',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=no;o.onsuccess=()=>{const t=o.result.transaction('s',mode),r=run(t.objectStore('s'));t.oncomplete=()=>{o.result.close();ok(r?.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
 
 /* ---------- نسخة واحدة فيها كل حاجة، وبتقرا كل الأنواع القديمة ---------- */
@@ -9,10 +9,13 @@ const SKIP=/aiKey|^firebase|^mz_backup_v1$|^mz_sync/i;
 const asUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 const pack=async v=>{if(v instanceof Blob)return{__blob:await asUrl(v)};if(Array.isArray(v))return Promise.all(v.map(pack));if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=await pack(v[k]);return o}return v};
 const toBlob=u=>{const m=/^data:([^;,]*)[^,]*,(.*)$/s.exec(String(u));if(!m)throw Error('blob');const a=atob(m[2]),n=new Uint8Array(a.length);for(let i=0;i<a.length;i++)n[i]=a.charCodeAt(i);return new Blob([n],{type:m[1]})};
-const unpack=v=>{if(v?.__blob)return toBlob(v.__blob);if(Array.isArray(v))return v.map(unpack);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=unpack(v[k]);return o}return v};
+const unpack=v=>{if(v instanceof Blob)return v;if(v?.__blob)return toBlob(v.__blob);if(Array.isArray(v))return v.map(unpack);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=unpack(v[k]);return o}return v};
 const all=()=>Object.fromEntries(Object.keys(localStorage).filter(k=>!SKIP.test(k)).map(k=>[k,localStorage.getItem(k)]));
-const backup=async()=>{E.flush();const db={pomoStudy:await pack(await ldb('readonly',o=>o.getAll())||[]),pomoFiles:await pack(await fdb('readonly',o=>o.getAll())||[])};
- save_(APP.file+'-'+today()+'.json',JSON.stringify({app:'pomo-full',at:Date.now(),ls:all(),db}),'application/json');localStorage.setItem('uniBak',Date.now());toast('النسخة نزلت. احفظها في مكان بره الجهاز ده.');paint()};
+/* كل ملف في سطر لوحده: امتحانات بصور كتير ما تملاش ذاكرة الموبايل، لا وهي بتنزل ولا وهي بترجع */
+const V2='{"app":"pomo-full","v":2,';
+const backup=async()=>{E.flush();const F=await fdb('readonly',o=>o.getAll())||[];if(F.length>15)toast('النسخة بتتجهز…');const parts=[JSON.stringify({app:'pomo-full',v:2,at:Date.now(),n:F.length,ls:all(),db:{pomoStudy:await pack(await ldb('readonly',o=>o.getAll())||[])}}).slice(0,-2)+',"pomoFiles":[\n'];
+ for(const[i,f]of F.entries())parts.push(new Blob([JSON.stringify(await pack(f))+(i<F.length-1?',\n':'\n')]));parts.push(']}}');
+ save_(APP.file+'-'+today()+'.json',parts,'application/json');localStorage.setItem('uniBak',Date.now());toast('النسخة نزلت. احفظها في مكان بره الجهاز ده.');paint()};
 const text=v=>typeof v==='string'?v:JSON.stringify(v);
 /* أي نسخة بتتحول لنفس الشكل: {ls, db} */
 const readBackup=d=>{let ls={},db={pomoStudy:[],pomoFiles:[]};
@@ -27,7 +30,12 @@ const readBackup=d=>{let ls={},db={pomoStudy:[],pomoFiles:[]};
  const s=ls[K]&&JSON.parse(ls[K]);if(ls[K]&&!(Array.isArray(s?.pages)&&Array.isArray(s?.courses)))return null;if(ls.pomo3&&typeof JSON.parse(ls.pomo3)?.days!=='object')return null;
  if(!Object.keys(ls).length&&!db.pomoStudy.length&&!db.pomoFiles.length)return null;return{ls,db,s}};
 let ready=null,busy='';
-const pickBackup=async f=>{let b=null;try{b=readBackup(JSON.parse(await f.text()))}catch(e){}if(!b)return toast('الملف ده مش نسخة من التطبيق ده، أو فيه جزء ناقص.');
+const openBackup=async f=>{if(!(await f.slice(0,40).text()).startsWith(V2))return readBackup(JSON.parse(await f.text()));
+ let head=null,buf=[];const files=[],line=l=>{if(!head)head=JSON.parse(l+']}}');else files.push(unpack(JSON.parse(l.replace(/,$/,''))))},rd=f.stream().getReader(),dec=new TextDecoder();
+ for(;;){const{done,value}=await rd.read();let t=done?dec.decode():dec.decode(value,{stream:true}),i;while((i=t.indexOf('\n'))>=0){line(buf.join('')+t.slice(0,i));buf=[];t=t.slice(i+1)}buf.push(t);if(done)break}
+ /* نسخة نزلت ناقصة: ما نرجّعش نصها */
+ if(buf.join('').trim()!==']}}'||files.length!==head.n)return null;return readBackup({...head,db:{...head.db,pomoFiles:files}})};
+const pickBackup=async f=>{let b=null;try{b=await openBackup(f)}catch(e){}if(!b)return toast('الملف ده مش نسخة من التطبيق ده، أو فيه جزء ناقص.');
  const s=b.s,parts=[s&&many(s.courses.filter(c=>!c.general&&c.name!=='ملاحظاتي').length,'مادة','مادتين','مواد','مادة'),s&&many(s.pages.length,'صفحة','صفحتين','صفحات','صفحة'),b.db.pomoStudy.length&&many(b.db.pomoStudy.length,'محاضرة قديمة','محاضرتين قديمتين','محاضرات قديمة','محاضرة قديمة'),b.db.pomoFiles.length&&many(b.db.pomoFiles.length,'ملف','ملفين','ملفات','ملف'),b.ls.pomo3&&'سجل المذاكرة'].filter(Boolean);
  ready={...b,name:f.name,what:parts.join(' و')||'إعداداتك'};paint()};
 const doRestore=async()=>{const b=ready;busy='بترجع…';paint();const before=all();

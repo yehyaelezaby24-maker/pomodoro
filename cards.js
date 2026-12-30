@@ -8,7 +8,7 @@ window.genCards=pageId=>{
  const src=el('select',{ariaLabel:'المصدر',onchange:()=>sync()},new Option('ملف من جهازي',''),...s.pages.map(p=>new Option(p.title||'بدون عنوان',p.id)));
  src.value=pageId||'';
  const sub=el('select',{ariaLabel:'المادة'},...s.courses.map(c=>new Option(c.name,c.id))),file=el('input',{type:'file',accept:'.pdf,.docx,.pptx,.txt,.md,image/*'});
- const num=el('select',{ariaLabel:'عدد البطاقات'},...[5,10,20,30].map(n=>new Option(n+' بطاقات'.replace(n>10?'بطاقات':'','بطاقة'),n)));num.value=10;
+ const num=el('select',{ariaLabel:'عدد البطاقات'},...[5,10,20,30].map(n=>new Option(n.toLocaleString('ar-EG')+(n>10?' بطاقة':' بطاقات'),n)));num.value=10;
  const fileBox=el('div',{},file,el('label',{},'تتحفظ في مادة ',sub)),sync=()=>fileBox.hidden=!!src.value;sync();
  const out=el('div'),note=el('p');
  const go=el('button',{type:'button',className:'go',textContent:'اعمل البطاقات',onclick:async()=>{
