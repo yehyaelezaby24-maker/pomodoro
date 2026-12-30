@@ -45,6 +45,6 @@ window.aiSetup=()=>{const note=el('p',{className:'note'}),link=el('a',{target:'_
   try{await models(cur,k)}catch(e){if([400,401,403].includes(e.status))return note.textContent='المفتاح ده مش شغال. انسخه تاني كله وجرّب.';msg='المفتاح اتحفظ، بس ما قدرتش أتأكد منه دلوقتي. جرّب تسأل المساعد لما النت يظبط.'}
   keys[cur]=k;if(!put('aiKeys',keys))return note.textContent='المتصفح مش راضي يحفظ. جرّب من غير وضع التصفح الخفي.';ls.setItem('aiKey',k);navigator.storage?.persist?.();show(msg);dispatchEvent(new Event('aikey'))};
  key.onkeydown=e=>{if(e.key==='Enter')save()};show();
- return el('div',{className:'prov'},sel,link,key,el('button',{type:'button',className:'go',textContent:'احفظ المفتاح',onclick:save}),model,note,del)};
+ return el('div',{className:'prov'},sel,link,el('a',{className:'quietlink',href:'#guide/key',textContent:'مش عارف تجيبه؟ شوف الخطوات بالصور'}),key,el('button',{type:'button',className:'go',textContent:'احفظ المفتاح',onclick:save}),model,note,del)};
 if(ls.getItem('aiKey')==null&&keys[cur])ls.setItem('aiKey',keys[cur]);
 })();

@@ -6,7 +6,7 @@ const WHAT='كل محاضراتك وملفاتك ونوتك في مكان واح
 const steps=()=>el('ol',{className:'wsteps'},STEPS.map(([t,d],i)=>el('li',{style:'--c:'+COL[i]},el('span',{className:'n',textContent:ar(i+1)}),el('span',{},el('b',{textContent:t}),el('small',{textContent:d})))));
 /* الآيفون بيفصل بين سفاري والأيقونة: اللي يتحفظ في واحد مش بيظهر في التاني */
 const phone=old=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?el('p',{className:'ios'},el('b',{textContent:'معاك آيفون؟ '}),'من سفاري دوس «مشاركة»، وبعدها «إضافة إلى الشاشة الرئيسية»، وابدأ من الأيقونة. اللي تكتبه هنا مش بيظهر جواها'+(old?'، فانقل اللي عندك بـ«نسخة احتياطية».':'.')):null;
-screen('intro','تعريف بالتطبيق',()=>[el('p',{className:'note',textContent:WHAT}),phone(has()),steps()],'more');
+screen('intro','تعريف بالتطبيق',()=>[el('p',{className:'note',textContent:WHAT}),phone(has()),steps(),el('a',{className:'quietlink',href:'#guide',textContent:'عايز شرح كل حاجة بالصور؟ افتح الدليل'})],'more');
 /* لو التخزين مقفول ما نظهرهاش، عشان ما تطلعش كل مرة */
 const seen=()=>{try{return!!localStorage.getItem(KEY)}catch(e){return true}};
 /* بتفرّق بين طالب جديد وطالب عنده شغل قديم، ومش بتلمس بيانات حد */
